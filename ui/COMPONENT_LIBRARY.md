@@ -51,6 +51,14 @@ Range `unit` defaults to `%`; `format="note"` uses `base-note + value`. Invalid 
 
 Piano shortcuts are defined by `KIT_SHORTCUTS`: A/W/S/E/D/F/T/G/Y/H/U/J/K/O/L/P/;/′ cover C4 through F5. Focused keys also support chromatic arrow navigation, endpoints and Enter/Space. Letter labels are not a full computer-keyboard mapping for every visible key. Pointer release/cancel, blur and visibility cleanup stop notes.
 
+### Instrument Viewport
+
+Wrap either or both canonical instruments in a `div.nk-instrument-viewport` from `kit.css`. Keep the instruments as direct children and set `hidden` on the inactive instrument. The lesson room uses this pattern to switch instruments in place. The [Piano](/library#piano) and [Fretboard](/library#fretboard) previews include the instrument selector, a Compact width setting, and copyable markup.
+
+The viewport fills the width of its parent and aligns both playing surfaces at the top. Its surface height is based on the taller of six fret rows with 40 px of fretboard trim and the nominal 191 px keyboard scaled by `--nk-scale` with 39 px of piano trim. The viewport also includes surface padding and space for the scroll control, even when all notes fit. Set the available width on the parent and let the viewport take its intrinsic height.
+
+`--nk-scale` scales visual details and the nominal keyboard height. `--nk-hit` controls the minimum note target and is also used to size the fret rows and scroll control. Default targets are 44 px for PC and at least 56 px for coarse pointers, with the kit's explicit PC mode available. At narrow widths the note surfaces scroll horizontally, preserving playable keys and frets. The viewport has no height or aspect-ratio attribute. Both instruments retain their fixed note ranges. Keep changing host feedback in a stable region outside the viewport. The lesson monitor supports reserving feedback height through `setPractice({count, message, status, reserveMessages})`, where the optional `reserveMessages` array contains the possible localized strings.
+
 ## Implemented learning components
 
 ### `nota-rhythm-pad`

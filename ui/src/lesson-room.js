@@ -47,7 +47,7 @@ class NotaLessonRoom extends HTMLElement {
       button.setAttribute('aria-controls',`room-${button.dataset.roomView}`);
     });
     this.querySelector('.room-completion').classList.toggle('is-complete',this.completed);
-    this.querySelector('.room-success').hidden=!this.completed;
+    this.querySelector('.room-success').classList.toggle('is-visible',this.completed);
     this.dataset.phase=this.phase;
   }
   show(phase){
