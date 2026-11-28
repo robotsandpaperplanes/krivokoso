@@ -8,3 +8,13 @@ dist/
 !.env.example
 *.zip
 .vercel/
+.DS_Store
+node_modules/
+.playwright-cli/
+output/
+dist/
+.env
+.env.*
+!.env.example
+*.zip
+.vercel/
