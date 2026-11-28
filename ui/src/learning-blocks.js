@@ -1,6 +1,7 @@
 import { blockRegistry } from './learning-block-registry.js';
 import { createExerciseState, collectNote, submitAnswer, canSubmit } from './exercise-engine.js';
 import { kitNote } from './kit-i18n.js';
+import './kit-explainer.js';
 export function node(tag,text,className) {const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
 export function kitButton(label,handler,tone='ivory') {const b=node('nota-button');b.setAttribute('label',label);b.setAttribute('tone',tone);b.addEventListener('activate',handler);return b;}
 function copy(root,c) {
@@ -14,6 +15,12 @@ function exerciseBlock(root,b,ctx) {
   const e=ctx.exercises[b.config.exerciseId];
   const state=ctx.state.exercise ||= createExerciseState(e);
   root.append(node('p',e.objective,'block-objective'),node('p',e.instructions));
+  if(e.type==='choice'&&(e.audio||e.referenceAudio)){
+    const listening=node('div',undefined,'block-actions');
+    if(e.referenceAudio)listening.append(kitButton('Listen to root',()=>ctx.play(e.referenceAudio)));
+    if(e.audio)listening.append(kitButton('Listen',()=>ctx.play(e.audio)));
+    root.append(listening);
+  }
   let control;
   if(e.type==='note-selection') {
     control=node(e.interaction.instrument==='piano'?'nota-piano':'nota-fretboard');control.setAttribute('labels','');
@@ -61,6 +68,11 @@ const blockRenderers={
       const readout=node('p');const update=()=>{readout.textContent=`${knob.value} semitones`;};
       knob.addEventListener('input',()=>{ctx.state.value=knob.value;update();ctx.complete();});
       root.append(knob,readout,kitButton('Listen',()=>{ctx.play({notes:[c.rootMidi,c.rootMidi+knob.value],pattern:'sequence',durationMs:500});ctx.complete();},'amber'));update();
+    }else if(c.component==='explainer'){
+      const explainer=node('nota-explainer');
+      explainer.setAttribute('interval-structure',JSON.stringify(c.intervalStructure));
+      explainer.addEventListener('explainstart',()=>ctx.complete());
+      root.append(explainer);
     }else{const instrument=node(c.component==='piano'?'nota-piano':'nota-fretboard');instrument.setAttribute('labels','');instrument.addEventListener('noteon',()=>ctx.complete());root.append(instrument);}
   },
   exercise:exerciseBlock,

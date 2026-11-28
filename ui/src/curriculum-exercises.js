@@ -10,7 +10,7 @@ const curriculumDifficultyOptions = { introductory: 2, mixed: 3, challenge: 4 };
 const curriculumExerciseTasks = ['build-chord', 'spell-chord', 'identify-quality', 'identify-inversion'];
 const curriculumQuestionSettings = new Set([
   'task', 'roots', 'qualities', 'octaves', 'inversions', 'questionCount', 'difficulty', 'support',
-  'hints', 'validation', 'seed', 'fixed'
+  'hints', 'validation', 'pattern', 'seed', 'fixed'
 ]);
 
 function isCurriculumSeed(value) {
@@ -59,19 +59,22 @@ function readCurriculumQuestionSettings(config) {
   }
   const {
     task, roots, qualities, octaves = [4], inversions = [0], support = 'guided',
-    difficulty = 'mixed', hints = true, seed = '', fixed
+    difficulty = 'mixed', hints = true, pattern, seed = '', fixed
   } = config;
   requireCurriculumSetting(curriculumExerciseTasks.includes(task), 'unknown question task');
   requireCurriculumSetting(Object.hasOwn(curriculumSupportBlocks, support), 'unknown instructional support');
   requireCurriculumSetting(Object.hasOwn(curriculumDifficultyOptions, difficulty), 'unknown difficulty');
   requireCurriculumSetting(typeof hints === 'boolean', 'hints must be true or false');
+  const listens = task === 'identify-quality' || task === 'identify-inversion';
+  requireCurriculumSetting(pattern === undefined || listens, 'pattern is only supported for listening questions');
+  requireCurriculumSetting(pattern === undefined || ['sequence', 'together'].includes(pattern), 'pattern must be sequence or together');
   requireCurriculumSetting(isCurriculumSeed(seed), 'seed must be a string or safe integer');
   requireCurriculumSetting(
     fixed === undefined || Array.isArray(fixed) && fixed.length > 0,
     'fixed must be a nonempty array of question targets'
   );
   const settings = {
-    task, support, difficulty, hints: hints && support !== 'independent', seed, fixed,
+    task, support, difficulty, hints: hints && support !== 'independent', pattern: pattern ?? 'together', seed, fixed,
     roots: curriculumPool(roots, normalizeCurriculumSpelling, 'roots'),
     qualities: curriculumPool(qualities, quality => {
       requireCurriculumSetting(typeof quality === 'string' && Object.hasOwn(chordQualityDefinitions, quality), `unknown quality ${quality}`);
@@ -250,7 +253,11 @@ function makeCurriculumRecognition(settings, target, objective, random) {
   const intervalShape = chordQualityDefinitions[quality].intervals.map(({ semitones }) => semitones).join(', ');
   const chordRoot = showCurriculumSpelling(root);
   const qualityName = chordQualityDefinitions[quality].name;
-  const audio = { notes: notes.map(note => note.midi), pattern: 'together', durationMs: 900 };
+  const audio = {
+    notes: notes.map(note => note.midi),
+    pattern: settings.pattern,
+    durationMs: settings.pattern === 'sequence' ? 450 : 900
+  };
   const referenceAudio = { notes: [pitchCurriculumNote(root, octave).midi], pattern: 'together', durationMs: 650 };
   const spellingList = notes.map(note => showCurriculumSpelling(note.spelling)).join(' – ');
   if (settings.task === 'identify-quality') {

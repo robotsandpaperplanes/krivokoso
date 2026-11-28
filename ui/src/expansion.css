@@ -1,0 +1,11 @@
+#course-selection > label { margin-top: 0; color: var(--ink); }
+#course-status:empty { display: none; }
+.course-outline { margin: 0; padding-left: 1.4rem; }
+.course-outline > li { padding: 0.45rem 0; }
+.course-lesson-link { color: var(--ink); }
+.course-lesson-link[aria-current] { color: var(--amber); font-weight: 700; }
+.course-lesson-detail { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.85rem; }
+.course-meta { color: var(--muted); }
+.course-coverage > div { margin: 0.8rem 0; }
+.course-coverage dt { font-weight: 700; }
+.course-coverage dd { margin-left: 0; line-height: 1.6; }

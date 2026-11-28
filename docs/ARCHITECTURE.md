@@ -71,3 +71,10 @@ The user's “Pilot Course Implementation” request on 2026-11-28 authorizes a 
 `LessonSession.exportState()` and `LessonSession.restore()` serialize and validate lesson-local state, including position, block completion, answers, attempts and hints. The renderer reports navigation and interaction changes to its host. The pilot adapter records first submissions separately from later attempts, hint usage, completion and learning session timestamps. Course completion reflects all ten locally completed lessons; it is not a mastery threshold. All lessons remain selectable and the 12-day schedule is advisory. Browser storage is device and origin specific; an export is the portable research record, not an import or account sync.
 
 The static `/pilot.html` page and self-contained `nota-pilot.html` bundle use the same registry, blocks, Exercise Engine, renderer and UI Kit. See the [implementation plan](IMPLEMENTATION_PLAN.md#pilot-course-implementation--2026-11-28) and [validation record](LESSON_FRAMEWORK_VALIDATION.md) for verification.
+
+
+## Experimental curriculum
+
+`/courses` is the experimental catalog linked from Student Preview. `expansion-content.js` authors the course map and schema-v1 lesson data. Course and lesson prerequisites describe recommended study order. The catalog passes ordinary and materialized lesson definitions to the shared renderer. `curriculum-music.js` owns the spelled-pitch and voicing rules, and `curriculum-exercises.js` turns constrained authoring sets into concrete practice steps before a session starts.
+
+`expansion-progress.js` saves each lesson's seed, cursor, exercise state and completion credit together under `nota-experimental-courses-v1:`. A lesson restart reuses the seed. Choosing another set advances it and retains completion credit. A content revision that changes generated IDs or answers must bump the affected lesson's content version so an older cursor cannot be applied to a different question. The first practice set is reproducible across browsers. Storage is browser- and origin-local. The preview is also available as `nota-courses.html` alongside the other standalone entries.

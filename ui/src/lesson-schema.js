@@ -1,4 +1,5 @@
 import { blockRegistry, exerciseBlockTypes } from './learning-block-registry.js';
+import { validateIntervalStructure } from './kit-interval-layout.js';
 const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const textValue = v => typeof v === 'string' && v.trim().length > 0;
 const strings = v => Array.isArray(v) && v.every(textValue);
@@ -9,6 +10,12 @@ const unique = v => new Set(v).size === v.length;
 export function validateLesson(lesson, {knownLessonIds} = {}) {
   const errors = [];
   const check = (ok,path,message) => { if (!ok) errors.push(`${path}: ${message}`); };
+  const audio=(c,path)=>{
+    if(!record(c)){check(false,path,'expected audio configuration');return;}
+    check(notes(c.notes),path+'.notes','1–32 MIDI pitches required');
+    check(['sequence','together'].includes(c.pattern),path+'.pattern','sequence or together required');
+    check(Number.isFinite(c.durationMs)&&c.durationMs>=100&&c.durationMs<=5000,path+'.durationMs','100–5000 ms required');
+  };
   if (!record(lesson)) return ['lesson: expected an object'];
   check(lesson.schemaVersion===1,'schemaVersion','supported version is 1');
   for (const key of ['contentVersion','id','title','description']) check(textValue(lesson[key]),key,'required nonempty string');
@@ -44,12 +51,13 @@ export function validateLesson(lesson, {knownLessonIds} = {}) {
       check(Array.isArray(options)&&options.length>=2&&options.length<=4&&options.every(o=>record(o)&&textValue(o.value)&&textValue(o.label))&&unique(options.map(o=>o.value)),path+'.interaction.options','2–4 unique labeled choices required');
       check(textValue(e.answer)&&Array.isArray(options)&&options.some(o=>o?.value===e.answer),path+'.answer','must reference a choice');
       check(record(e.initial)&&(e.initial.choice===null || (Array.isArray(options)&&options.some(o=>o?.value===e.initial.choice))),path+'.initial','choice must be null or a valid option');
+      if(e.audio!==undefined)audio(e.audio,path+'.audio');
+      if(e.referenceAudio!==undefined)audio(e.referenceAudio,path+'.referenceAudio');
     } else check(false,path+'.type',`unsupported exercise type ${e.type}`);
   }
   const blocks=Array.isArray(lesson.blocks)?lesson.blocks:[];
   check(blocks.length>0,'blocks','at least one block required');
   const ids=[];
-  const audio=(c,path)=>{check(notes(c.notes),path+'.notes','1–32 MIDI pitches required');check(['sequence','together'].includes(c.pattern),path+'.pattern','sequence or together required');check(Number.isFinite(c.durationMs)&&c.durationMs>=100&&c.durationMs<=5000,path+'.durationMs','100–5000 ms required');};
   for(const [index,b] of blocks.entries()) {
     const path=`blocks[${index}]`;
     if(!record(b)){check(false,path,'expected object');continue;}
@@ -66,7 +74,15 @@ export function validateLesson(lesson, {knownLessonIds} = {}) {
     check(c.details===undefined||textValue(c.details),path+'.config.details','expected nonempty string');
     if(b.type==='definition')check(textValue(c.term),path+'.config.term','required string');
     if(b.type==='feedback')check(['success','retry'].includes(c.tone),path+'.config.tone','success or retry required');
-    if(b.type==='interactive-demonstration'){check(['piano','fretboard','interval'].includes(c.component),path+'.config.component','unsupported control');check(c.value===undefined||(Number.isInteger(c.value)&&c.value>=0&&c.value<=12),path+'.config.value','interval 0–12 required');if(c.component==='interval')check(Number.isInteger(c.rootMidi)&&c.rootMidi>=0&&c.rootMidi<=115,path+'.config.rootMidi','MIDI root 0–115 required');}
+    if(b.type==='interactive-demonstration'){
+      check(['piano','fretboard','interval','explainer'].includes(c.component),path+'.config.component','unsupported control');
+      check(c.value===undefined||(Number.isInteger(c.value)&&c.value>=0&&c.value<=12),path+'.config.value','interval 0–12 required');
+      if(c.component==='interval')check(Number.isInteger(c.rootMidi)&&c.rootMidi>=0&&c.rootMidi<=115,path+'.config.rootMidi','MIDI root 0–115 required');
+      if(c.component==='explainer'){
+        try{validateIntervalStructure(c.intervalStructure);}
+        catch(error){check(false,path+'.config.intervalStructure',error.message);}
+      }
+    }
     if(b.type==='audio-example')audio(c,path+'.config');
     if(b.type==='comparison') {
       check(Array.isArray(c.examples)&&c.examples.length===2,path+'.config.examples','two examples required');

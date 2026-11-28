@@ -45,6 +45,7 @@ The [curriculum materializer](../ui/src/curriculum-exercises.js) expands a `gene
 | Setting | Supported values and behavior |
 | --- | --- |
 | `task` | `build-chord` selects pitches on the Piano. `spell-chord` selects an exact spelling from enharmonic alternatives. `identify-quality` recognizes a sounded chord of a named root. `identify-inversion` recognizes the bass relationship to the named chord. Both listening tasks include independent root and chord playback. |
+| `pattern` | Listening tasks can sound the voicing `together` (default) or play each note from bass to top with `sequence`. Root reference playback is available in either mode. |
 | `roots`, `qualities` | Required pools of unique written roots and [quality keys](../ui/src/curriculum-music.js). Accidentals may use ASCII or Unicode. Targets that sound alike for the same quality are deduplicated across enharmonic root names for pitch and listening tasks. Spelling tasks retain written distinctions. |
 | `octaves`, `inversions` | Defaults are `[4]` for the written root octave and `[0]` for root position. The generator skips impossible voicings, including third inversions of triads and exact MIDI construction outside the Piano range of 60–84. |
 | `questionCount` | Positive count, default 1. Each generated set samples distinct targets without replacement. An oversized count produces an authoring error. Identical pitch-class builds across octaves count as one target. |

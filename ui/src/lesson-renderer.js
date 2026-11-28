@@ -15,13 +15,20 @@ export class LessonRenderer {
     const on=(target,event,fn)=>target.addEventListener(event,fn,{signal:this.lifecycle.signal});
     on(host,'noteon',event=>{event.stopPropagation();const {detail}=event;this.audio.startNote(detail.midi,detail.timbre,detail.voiceId);});
     on(host,'noteoff',event=>{event.stopPropagation();this.audio.endNote(event.detail.voiceId);});
+    on(host,'explainstart',()=>{this.stopAudio();this.audio.ensure();});
+    on(host,'explainframe',event=>{
+      const {notes,duration}=event.detail;
+      for(const note of notes??[])this.audio.note(note,'piano',duration);
+    });
+    on(host,'explainstop',()=>this.audio.stopPreviews());
     // Block controls mutate their local state during these events. Report after their
     // handlers finish so a course host can save hints, selections, and the cursor.
     for(const event of ['activate','change','input','noteon'])on(host,event,()=>queueMicrotask(()=>this.session.report()));
     on(window,'blur',()=>this.stop());on(window,'pagehide',()=>this.stop());on(document,'visibilitychange',()=>{if(document.hidden)this.stop();});
     this.render();this.session.report();
   }
-  stop(){this.timers.forEach(clearTimeout);this.timers.clear();this.audio.stopAll();this.host.querySelectorAll('nota-piano,nota-fretboard').forEach(el=>el.allNotesOff());}
+  stopAudio(){this.timers.forEach(clearTimeout);this.timers.clear();this.audio.stopAll();this.host.querySelectorAll('nota-piano,nota-fretboard').forEach(el=>el.allNotesOff());}
+  stop(){this.host.querySelectorAll('nota-explainer').forEach(el=>el.stop());this.stopAudio();}
   play(c){
     this.stop();this.audio.ensure();
     c.notes.forEach((n,i)=>{const delay=c.pattern==='sequence'?i*c.durationMs:0;if(!delay)this.audio.note(n,'piano',c.durationMs);else{const timer=setTimeout(()=>{this.timers.delete(timer);this.audio.note(n,'piano',c.durationMs);},delay);this.timers.add(timer);}});
