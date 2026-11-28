@@ -1,0 +1,199 @@
+/* A single work surface: lesson and controls above, one full-width instrument below. */
+.nota-lesson { --nk-scale:1; --nk-hit:44px; }
+.lesson-header { height:78px; max-width:1920px; margin:auto; padding:0 28px; display:flex; align-items:center; gap:27px; border-bottom:1px solid #73869225; }
+.lesson-header .kit-brand { font-size:38px; }
+.lesson-heading { border-left:1px solid #75848b44; padding-left:24px; }
+.lesson-heading>span { color:#8ea2ae; font:8px var(--mono); letter-spacing:1.8px; }
+.lesson-heading h1 { margin:5px 0 0; font:500 19px/1.2 var(--serif); letter-spacing:0; }
+.lesson-preferences { margin-left:auto; display:flex; align-items:center; gap:18px; }
+.lesson-preferences .preference-picker button { padding:8px 12px; font-size:10px; }
+.lesson-kit-link { font-size:10px; color:#9db0bb; padding:12px 0 12px 5px; }
+.lesson-kit-link span { color:#d4b17a; margin-left:10px; }
+main.lesson-workspace { max-width:1920px; padding:20px 28px 0; min-height:calc(100dvh - 78px); display:grid; grid-template-rows:minmax(355px,1fr) auto 22px; gap:16px; }
+.lesson-upper { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:16px; min-height:0; }
+.lesson-main-panel { padding:15px; display:flex; flex-direction:column; gap:12px; }
+.lesson-main-panel nota-lesson-display { display:flex; flex-direction:column; flex:1; min-height:0; }
+.lesson-main-panel .nk-digital-screen { padding:16px 22px; border-width:5px; flex:1; display:flex; flex-direction:column; }
+.lesson-main-panel .nk-screen-topline { padding-bottom:11px; font-size:7px; letter-spacing:1px; }
+.lesson-main-panel .nk-screen-lesson { grid-template-columns:77px 1fr; gap:23px; min-height:95px; padding:18px 0; flex:1; }
+.lesson-main-panel .nk-screen-step { font-size:7px; letter-spacing:.4px; }
+.lesson-main-panel .nk-screen-counter { gap:8px; }
+.lesson-main-panel .nk-lesson-sentence { font-size:clamp(17px,min(1.5vw,2.4vh),26px); line-height:1.5; max-width:950px; }
+.lesson-main-panel .nk-lesson-progress { margin-bottom:12px; }
+.lesson-main-panel .nk-screen-readouts { padding-top:12px; gap:24px; grid-template-columns:1fr 1fr; }
+.lesson-main-panel .nk-screen-label { font-size:8px; letter-spacing:1px; }
+.lesson-main-panel .nk-screen-interval-body { margin:12px 0 4px; gap:18px; }
+.lesson-main-panel .nk-screen-distance { transform:scale(.65); transform-origin:left center; width:52px; margin-right:-17px; }
+.lesson-main-panel .nk-screen-interval-name { font-size:13px; }
+.lesson-main-panel .nk-screen-interval-notes { font-size:10px; }
+.lesson-main-panel .nk-screen-interval>small { font-size:6px; }
+.lesson-main-panel .nk-screen-chord-name { font-size:clamp(22px,2vw,32px); margin:10px 0 3px; }
+.lesson-main-panel .nk-screen-playing-notes { font-size:10px; }
+.lesson-main-panel .nk-screen-controls { margin-top:10px; gap:10px; }
+.lesson-main-panel .nk-screen-controls>.nk-widget-hint { display:none; }
+.lesson-main-panel .nk-screen-controls>div { display:flex; width:100%; gap:8px; flex-wrap:nowrap; }
+.lesson-main-panel .nk-screen-controls .nk-button { font-size:11px; padding:8px 13px; min-width:120px; flex:0 1 auto; }
+.lesson-main-panel .nk-screen-controls [data-action=example] { margin-right:auto; }
+.lesson-task { border-top:1px solid #738b9944; padding:12px 3px 0; }
+.lesson-task-heading { display:flex; align-items:center; gap:15px; }
+.lesson-task-heading .nk-engraved { color:#c4a976; font-size:7px; white-space:nowrap; }
+.lesson-task h2 { font:500 15px/1.4 var(--sans); color:#eadbc0; }
+.lesson-task-count { font:9px var(--mono); color:#9cacb2; margin-left:auto; white-space:nowrap; }
+.lesson-task-body { display:flex; align-items:center; gap:24px; margin:9px 0 7px; }
+.lesson-task .nk-chord-sockets { margin:0; gap:7px; }
+.lesson-task .nk-chord-sockets span { width:53px; min-height:38px; font-size:16px; }
+.lesson-task-actions { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.lesson-task-actions .nk-button { font-size:11px; padding:8px 12px; }
+.lesson-task-actions .nk-text-button { padding:6px; font-size:10px; }
+.lesson-task-feedback { min-height:18px; color:#9fb4c0; font:11px/1.5 var(--sans); }
+.lesson-task[data-result=success] .lesson-task-feedback { color:#b6d8c7; }
+.lesson-task[data-result=retry] .lesson-task-feedback { color:#edc58a; }
+.lesson-controls { padding:18px 18px 15px; display:flex; flex-direction:column; gap:17px; }
+.lesson-controls-title { display:flex; align-items:center; justify-content:space-between; }
+.lesson-controls-title .nk-engraved { font-size:8px; }
+.lesson-control-group>.control-caption { display:block; margin-bottom:10px; font-size:7px; }
+.lesson-control-group .nk-segment { font-size:11px; }
+.lesson-dials { display:grid; grid-template-columns:1fr 1fr; gap:13px; border-top:1px solid #71849133; border-bottom:1px solid #71849133; padding:14px 0; }
+.lesson-dials>div { display:flex; flex-direction:column; align-items:center; gap:12px; min-width:0; }
+.lesson-dials .control-caption { font-size:7px; }
+.lesson-dials nota-knob,.lesson-dials nota-fader { --nk-dial-size:101px; }
+.lesson-dials .nk-fader { height:101px; }
+.lesson-dials .nk-knob-output { margin-top:7px; }
+.lesson-dials .nk-value { font-size:17px; }
+.lesson-dials .nk-position,.lesson-dials .nk-knob-output small { display:none; }
+.lesson-switches { display:flex; flex-direction:column; gap:9px; }
+.lesson-switches .nk-switch { gap:12px; width:100%; }
+.lesson-switches .nk-switch-copy { display:flex; align-items:center; justify-content:space-between; gap:10px; flex:1; }
+.lesson-switches .nk-switch-copy strong { font-size:11px; }
+.lesson-switches .nk-switch-copy small { font-size:7px; }
+.lesson-control-hint { margin-top:auto; color:#94a8b4; font:11px/1.6 var(--serif); }
+.lesson-instrument { margin:0; padding:12px 15px 8px; min-width:0; border-radius:10px; background:var(--grain),linear-gradient(135deg,#35424c,#23343f); }
+.lesson-instrument-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:4px; }
+.lesson-instrument-heading>div:first-child { display:flex; align-items:center; gap:13px; min-width:0; }
+.lesson-instrument-heading h2 { font:500 17px var(--serif); }
+.lesson-instrument-heading .nk-engraved { font-size:7px; margin-left:9px; }
+.lesson-instrument-heading .note-readout { height:28px; }
+.lesson-instrument .nk-keyboard { height:clamp(160px,22vh,235px); }
+.lesson-instrument .nk-white-key { padding-bottom:22px; gap:5px; }
+.lesson-instrument .nk-note-lamp { bottom:9px; }
+.lesson-instrument .nk-instrument-scroll { padding-bottom:3px; }
+.lesson-instrument .nk-piano-shell { width:100%; }
+.lesson-instrument-footer { display:flex; justify-content:space-between; align-items:center; gap:20px; font:9px/1.5 var(--mono); color:#91a8b7; padding:3px 2px; }
+.lesson-session-lamp { display:flex; align-items:center; gap:7px; white-space:nowrap; }
+.lesson-session-lamp i { width:4px; height:4px; border-radius:50%; background:#bbad84; box-shadow:0 0 6px #c7ad6644; }
+.lesson-footer { display:flex; align-items:center; justify-content:space-between; font:6px var(--mono); letter-spacing:1px; color:#6f8a99; padding:0 2px 7px; }
+@media(min-width:1600px) and (min-height:1080px) { .lesson-header{height:90px;padding:0 44px}.lesson-heading h1{font-size:23px}main.lesson-workspace{padding:24px 44px 0;min-height:calc(100dvh - 90px);gap:20px;grid-template-rows:minmax(390px,1fr) auto 24px}.lesson-upper{grid-template-columns:minmax(0,1fr) 320px;gap:20px}.lesson-main-panel{padding:17px;gap:12px}.lesson-main-panel .nk-digital-screen{padding:16px 30px}.lesson-main-panel .nk-screen-lesson{min-height:140px}.lesson-main-panel .nk-screen-controls .nk-button{font-size:12px}.lesson-controls{padding:20px;gap:16px}.lesson-dials{padding:20px 0}.lesson-dials nota-knob,.lesson-dials nota-fader{--nk-dial-size:125px}.lesson-dials .nk-fader{height:125px}.lesson-switches{gap:16px}.lesson-switches .nk-switch-copy strong{font-size:13px}.lesson-task{padding-top:12px}.lesson-task h2{font-size:17px}.lesson-task-body{margin:9px 0 7px}.lesson-task .nk-chord-sockets span{width:64px;min-height:44px}.lesson-task-feedback{font-size:12px}.lesson-instrument{padding:16px 20px 10px}.lesson-instrument-heading{margin-bottom:9px}.lesson-instrument-footer{font-size:10px} }
+@media(min-width:1000px) and (max-height:850px) { .lesson-header{height:65px}main.lesson-workspace{min-height:calc(100dvh - 65px);padding-top:12px;gap:10px;grid-template-rows:minmax(335px,1fr) auto 18px}.lesson-main-panel{padding:11px;gap:8px}.lesson-main-panel .nk-digital-screen{padding:10px 17px}.lesson-main-panel .nk-screen-lesson{min-height:78px;padding:12px 0}.lesson-main-panel .nk-screen-readouts{padding-top:9px}.lesson-main-panel .nk-screen-interval-body{margin-top:6px}.lesson-main-panel .nk-screen-topline{padding-bottom:8px}.lesson-main-panel .nk-screen-controls{margin-top:7px}.lesson-task{padding-top:8px}.lesson-task-body{margin:6px 0}.lesson-controls{padding:14px 16px;gap:12px}.lesson-dials{padding:10px 0}.lesson-control-hint{font-size:10px}.lesson-instrument{padding:8px 12px 6px}.lesson-instrument .nk-keyboard{height:155px}.lesson-instrument-heading{margin-bottom:0} }
+@media(max-width:1100px) { .lesson-header{gap:18px;padding:0 20px}.lesson-heading{padding-left:18px}.lesson-preferences{gap:9px}.lesson-kit-link{display:none}main.lesson-workspace{padding-left:18px;padding-right:18px}.lesson-upper{grid-template-columns:minmax(0,1fr) 235px}.lesson-task-body{gap:12px}.lesson-task-actions .nk-button{font-size:10px;padding:8px}.lesson-main-panel .nk-screen-controls .nk-button{min-width:0}.lesson-task-heading{gap:10px}.lesson-task h2{font-size:13px}.lesson-task .nk-chord-sockets span{width:44px}.lesson-instrument .nk-piano-shell{width:max-content;min-width:100%} }
+@media(max-width:900px) { .lesson-header{height:auto;min-height:90px;flex-wrap:wrap;padding:13px 18px;gap:12px}.lesson-heading{flex:1}.lesson-preferences{width:100%;margin:0;justify-content:space-between}.lesson-preferences .mode-picker{width:auto}.lesson-workspace .lesson-upper{grid-template-columns:1fr}.lesson-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px}.lesson-controls-title{grid-column:1/-1}.lesson-dials{grid-column:2;grid-row:2/4;padding:0;border:0}.lesson-switches{grid-column:1}.lesson-control-hint{grid-column:1/-1}.lesson-main-panel .nk-screen-topline>span:last-child{display:none}.lesson-main-panel .nk-screen-controls>div{width:100%}.lesson-task-body{flex-wrap:wrap}.lesson-task-actions{margin-left:0}.lesson-instrument-heading .nk-engraved{display:none}.lesson-instrument-footer{font-size:8px}.lesson-instrument-footer .lesson-session-lamp{display:none}main.lesson-workspace{min-height:0;padding:14px 12px 0}.lesson-footer{font-size:5px} }
+@media(max-width:560px) { .lesson-heading h1{font-size:17px}.lesson-preferences{flex-wrap:wrap}.lesson-preferences .preference-picker:last-of-type{flex:1}.lesson-main-panel .nk-screen-lesson{grid-template-columns:1fr;gap:15px;padding:17px 0}.lesson-main-panel .nk-screen-counter{flex-direction:row}.lesson-main-panel .nk-screen-readouts{grid-template-columns:1fr}.lesson-main-panel .nk-screen-interval{border-right:0}.lesson-main-panel .nk-screen-controls>div{flex-wrap:wrap}.lesson-main-panel .nk-screen-controls [data-action=example]{flex-basis:100%;margin:0}.lesson-main-panel .nk-screen-controls .nk-button{flex:1}.lesson-task-heading{flex-wrap:wrap}.lesson-task-heading .nk-engraved{width:100%}.lesson-task-actions{flex-wrap:wrap}.lesson-controls{padding:15px 12px}.lesson-dials{gap:6px}.lesson-dials nota-knob,.lesson-dials nota-fader{--nk-dial-size:85px}.lesson-dials .nk-fader{height:85px}.lesson-controls-title .nk-engraved{font-size:7px} }
+/* Bound the desktop grid to the available display, with a compact cockpit on laptops. */
+@media(min-width:1000px) {
+  main.lesson-workspace { height:calc(100dvh - 78px); }
+}
+@media(min-width:1600px) and (min-height:1080px) { main.lesson-workspace { height:calc(100dvh - 90px); } }
+@media(min-width:1000px) and (max-height:850px) {
+  main.lesson-workspace { height:calc(100dvh - 65px); grid-template-rows:minmax(320px,1fr) auto 15px; }
+  .lesson-controls { gap:10px; }
+  .lesson-controls .control-caption { margin-bottom:6px; }
+  .lesson-dials { padding:8px 0; }
+  .lesson-dials>div { gap:7px; }
+  .lesson-dials nota-knob,.lesson-dials nota-fader { --nk-dial-size:80px; }
+  .lesson-dials .nk-fader { height:80px; }
+  .lesson-switches { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .lesson-switches .nk-switch { flex-direction:column; align-items:flex-start; gap:8px; }
+  .lesson-switches .nk-switch-copy strong { font-size:10px; }
+  .lesson-switches .nk-switch-copy small { display:none; }
+  .lesson-control-hint { display:none; }
+  .lesson-main-panel .nk-screen-distance { transform:none; zoom:.65; width:auto; margin:0; }
+  .lesson-main-panel .nk-screen-interval-body { min-height:35px; }
+  [data-instrument=guitar] .lesson-main-panel nota-lesson-display { display:grid; grid-template-columns:minmax(0,1fr) 125px; gap:9px; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-controls { margin:0; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-controls>div { flex-direction:column; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-controls .nk-button { width:100%; margin:0; min-width:0; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-topline>span:last-child { display:none; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-lesson { min-height:66px; padding:9px 0; gap:15px; }
+  [data-instrument=guitar] .lesson-main-panel .nk-lesson-sentence { font-size:16px; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-label { font-size:7px; letter-spacing:.4px; flex-wrap:wrap; gap:3px; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-label>span { font-size:6px; }
+  [data-instrument=guitar] .lesson-main-panel .nk-lesson-progress { margin-bottom:8px; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-chord-name { font-size:20px; }
+  [data-instrument=guitar] .lesson-instrument-footer { display:none; }
+  [data-instrument=guitar] .nk-fret-numbers { height:19px; }
+}
+@media(min-width:1000px) {
+  .lesson-main-panel,.lesson-controls { min-height:0; }
+}
+@media(min-width:1000px) and (max-height:850px) {
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-counter .nk-seven-display { zoom:.7; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-lesson { min-height:56px; padding:5px 0; }
+  [data-instrument=guitar] .lesson-main-panel .nk-digital-screen { padding-top:8px; padding-bottom:8px; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-interval>small { display:none; }
+}
+@media(min-width:1000px) {
+  .lesson-task,.lesson-main-panel .nk-screen-controls { flex-shrink:0; }
+  .lesson-main-panel .nk-digital-screen { min-height:0; }
+  [data-instrument=guitar] .lesson-main-panel nota-lesson-display { display:grid; grid-template-columns:minmax(0,1fr) 125px; gap:9px; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-controls { margin:0; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-controls>div { flex-direction:column; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-controls .nk-button { width:100%; margin:0; min-width:0; }
+}
+@media(min-width:1000px) and (min-height:851px) {
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-lesson { min-height:88px; padding:12px 0; }
+  [data-instrument=guitar] .lesson-controls { gap:16px; padding:20px; }
+  [data-instrument=guitar] .lesson-dials { padding:12px 0; }
+  [data-instrument=guitar] .lesson-dials nota-knob,[data-instrument=guitar] .lesson-dials nota-fader { --nk-dial-size:105px; }
+  [data-instrument=guitar] .lesson-dials .nk-fader { height:105px; }
+  [data-instrument=guitar] .lesson-control-hint { display:none; }
+}
+@media(min-width:1000px) and (min-height:851px) and (max-height:1079px) {
+  .lesson-controls,[data-instrument=guitar] .lesson-controls { gap:10px; padding:14px 16px; }
+  .lesson-controls .control-caption { margin-bottom:6px; }
+  .lesson-dials,[data-instrument=guitar] .lesson-dials { padding:8px 0; }
+  .lesson-dials>div { gap:7px; }
+  .lesson-dials nota-knob,.lesson-dials nota-fader,[data-instrument=guitar] .lesson-dials nota-knob,[data-instrument=guitar] .lesson-dials nota-fader { --nk-dial-size:80px; }
+  .lesson-dials .nk-fader,[data-instrument=guitar] .lesson-dials .nk-fader { height:80px; }
+  .lesson-switches { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .lesson-switches .nk-switch { flex-direction:column; align-items:flex-start; gap:8px; }
+  .lesson-switches .nk-switch-copy strong { font-size:10px; }
+  .lesson-switches .nk-switch-copy small,.lesson-control-hint { display:none; }
+}
+@media(min-width:1000px) and (min-height:851px) and (max-height:1079px) {
+  .lesson-main-panel .nk-digital-screen { padding:10px 17px; }
+  .lesson-main-panel .nk-screen-topline { padding-bottom:8px; }
+  .lesson-main-panel .nk-screen-lesson { min-height:74px; padding:10px 0; }
+  .lesson-main-panel .nk-screen-counter .nk-seven-display { zoom:.85; }
+  .lesson-main-panel .nk-lesson-progress { margin-bottom:8px; }
+  .lesson-main-panel .nk-screen-readouts { padding-top:9px; }
+  .lesson-main-panel .nk-screen-distance { transform:none; zoom:.65; width:auto; margin:0; }
+  .lesson-main-panel .nk-screen-interval-body { min-height:35px; margin-top:6px; }
+}
+@media(min-width:1000px) and (min-height:851px) and (max-height:1079px) {
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-counter .nk-seven-display { zoom:.7; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-lesson { min-height:56px; padding:5px 0; }
+  [data-instrument=guitar] .lesson-main-panel .nk-screen-interval>small { display:none; }
+}
+@media(min-width:1600px) and (min-height:1080px) {
+  .lesson-main-panel .nk-screen-lesson { min-height:100px; padding:14px 0; }
+}
+
+/* A wide window is not necessarily tall. Each panel must keep enough room
+   for its content; short windows may scroll instead of collapsing the screen. */
+@media(min-width:1000px) {
+  main.lesson-workspace { grid-template-rows:minmax(min-content,1fr) auto 22px; }
+  .lesson-upper,.lesson-main-panel,.lesson-controls { min-height:min-content; }
+  .lesson-main-panel { display:grid; grid-template-rows:minmax(min-content,1fr) max-content; }
+  .lesson-main-panel nota-lesson-display { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(min-content,1fr) max-content; gap:8px; min-height:min-content; }
+  .lesson-main-panel .nk-digital-screen { display:grid; grid-template-rows:auto minmax(min-content,1fr) auto auto; min-height:min-content; }
+  .lesson-main-panel .nk-screen-controls { margin-top:0; }
+  .lesson-main-panel .nk-screen-distance { transform:none; zoom:.65; width:auto; margin:0; }
+  [data-instrument=guitar] .lesson-main-panel nota-lesson-display { grid-template-columns:minmax(0,1fr) 125px; grid-template-rows:minmax(min-content,1fr); }
+}
+
+@media(min-width:1000px) and (max-height:1079px) {
+  main.lesson-workspace { gap:12px; }
+  .lesson-main-panel .nk-screen-counter .nk-seven-display { zoom:.7; }
+}
+@media(min-width:1000px) and (max-height:850px) {
+  main.lesson-workspace { grid-template-rows:minmax(min-content,1fr) auto 15px; gap:10px; }
+}

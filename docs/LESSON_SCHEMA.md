@@ -1,0 +1,26 @@
+# Lesson schema v1
+
+The implemented format is a JSON-compatible `LessonDefinition` in [learning-contracts.d.ts](../ui/src/learning-contracts.d.ts). `schemaVersion: 1` selects the structural contract. `contentVersion` identifies an authored revision independently. Unknown schema versions, block types and exercise types are rejected; v1 performs no automatic migration. The runtime remains dependency-free JavaScript. The declarations describe authored data and the reporting port; the runtime validator is authoritative for imported JSON.
+
+| Field | Contract |
+| --- | --- |
+| `id`, `title`, `description`, `contentVersion` | Nonempty strings; IDs stable across revisions |
+| `track`, `chapter` | String or `null`; no approved taxonomy is invented |
+| `objectives` | One or more English learning objectives |
+| `estimatedDurationMinutes` | Positive number or `null` when not established |
+| `prerequisites` | Unique lesson ID references; not an enforced gating policy |
+| `provenance` | `{status: 'prototype'|'template'|'approved', sources: string[]}`; status records author assertion, not automatic approval |
+| `blocks` | Nonempty ordered collection; unique IDs, repeatable types, arbitrary order |
+| `exercises` | Object of exercise definitions keyed by matching exercise ID |
+| `completion.requiredBlockIds` | Nonempty unique existing block IDs; every nonoptional block must be included |
+| `assessment` | Optional `{blockIds: string[], passPercent: number}`; IDs must reference exercise blocks; explicit threshold 0–100 |
+
+Each block has `id`, `type`, `title`, optional `optional`, `completion` and typed `config`. A type has one supported completion mode in v1: `acknowledge`, `interaction` or `correct`. Optional blocks can be omitted from required IDs. A required block can occur after practice or between exercise blocks. Repeated exercise references share configuration but keep independent answers by block ID.
+
+The validator returns all detected diagnostics as path-based strings. Exercise references, duplicate IDs, required IDs, assessment IDs, reachable pitches and type-specific fields are checked. Supply `validateLesson(record, {knownLessonIds})` to check prerequisite references against a host catalog; without a catalog, only format, uniqueness and self-references can be checked. The Playground knows the eight bundled example IDs. A production catalog loader must pass its own complete ID list. Unknown extra fields are ignored; they confer no new behavior.
+
+Assessment is a local, latest-success summary across the configured exercise block IDs. It starts at zero, updates on each attempt, and is separate from lesson completion. Assessment pass does not grant mastery or unlock a lesson. Attempt history includes answers, correctness and hints used. No time score, hint penalty or first-attempt grading is implied.
+
+`LessonSession.snapshot()` also reports `currentBlockIndex` and `currentBlockId`. A host can persist the JSON-compatible `session.exportState()` result and restore it with `LessonSession.restore(definition, savedState, progressPort, {knownLessonIds})`. The saved state has `stateVersion: 1`, lesson ID, content version, step index, completed block IDs, per-block interaction state, and attempt history. Restoration checks the lesson/content version and state shape; a host must decide how to handle an incompatible saved revision. The renderer reports progress after step navigation and control interactions so the host can save selected answers, hints, retries, and position. These APIs provide lesson-local continuity only; course storage and progression remain host responsibilities.
+
+See [an editable JSON example](lesson-examples/template-mixed.json), [blocks](LEARNING_BLOCKS.md), and [authoring](CONTENT_AUTHORING.md).

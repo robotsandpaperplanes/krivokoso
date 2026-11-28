@@ -1,0 +1,37 @@
+.pilot-course { max-width:1540px; margin:0 auto; padding:0 32px 56px; }
+.pilot-intro { padding-left:0; padding-right:0; }
+.pilot-overview { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,330px); gap:32px; padding:24px; border:1px solid var(--nk-panel-border); border-radius:8px; background:linear-gradient(var(--nk-panel-top),var(--nk-panel-bottom)); }
+.pilot-overview h2,.pilot-objectives h2 { font:500 28px/1.25 var(--serif); }
+.pilot-overview p { max-width:75ch; }
+.pilot-advisory,.pilot-privacy { color:var(--muted); }
+.pilot-overview-actions { align-self:center; }
+#pilot-progress { font:500 18px/1.45 var(--mono); color:var(--ink); }
+.pilot-data-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+#pilot-export,#pilot-reset,#pilot-feedback .pilot-form-actions > button,#pilot-final form > button { min-height:44px; padding:10px 14px; border:1px solid #71818b; border-radius:5px; color:var(--ink); background:#253744; font:inherit; cursor:pointer; }
+#pilot-export:hover,#pilot-reset:hover,#pilot-feedback .pilot-form-actions > button:hover,#pilot-final form > button:hover { background:#354956; }
+#pilot-export:focus-visible,#pilot-reset:focus-visible,#pilot-feedback .pilot-form-actions > button:focus-visible,#pilot-final form > button:focus-visible,#pilot-feedback form :is(input,select,textarea):focus-visible,#pilot-final form :is(input,select,textarea):focus-visible { outline:2px solid var(--nk-focus); outline-offset:3px; }
+#pilot-status:empty { display:none; }
+.pilot-objectives { margin:30px 0; }
+.pilot-objectives ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 28px; margin:0; padding-left:24px; }
+.pilot-objectives li { line-height:1.55; }
+.pilot-columns { display:grid; grid-template-columns:minmax(250px,330px) minmax(0,1fr); gap:32px; align-items:start; }
+.pilot-columns > * { min-width:0; }
+.pilot-lesson-card { padding:16px; margin:0 0 12px; border:1px solid var(--nk-panel-border); border-radius:8px; background:linear-gradient(var(--nk-panel-top),var(--nk-panel-bottom)); }
+.pilot-lesson-card[data-current="true"] { border-color:var(--amber); }
+.pilot-lesson-card h3 { margin:0; font-size:17px; }
+.pilot-lesson-card p { margin:7px 0 12px; color:var(--muted); }
+.pilot-lesson-card .pilot-lesson-state { color:var(--ink); font:12px/1.5 var(--mono); }
+.pilot-lesson-card nota-button { display:block; }
+.pilot-lesson-card .nk-button { white-space:normal; text-align:left; }
+.pilot-workspace > section:not(:first-child),.pilot-empty { padding:24px; margin-top:20px; border:1px solid var(--nk-panel-border); border-radius:8px; background:linear-gradient(var(--nk-panel-top),var(--nk-panel-bottom)); }
+.pilot-empty { margin-top:0; }
+.pilot-workspace h2 { font:500 27px/1.3 var(--serif); }
+#pilot-feedback form,#pilot-final form { display:grid; gap:14px; }
+#pilot-feedback form label,#pilot-final form label { display:grid; gap:6px; margin:0; }
+#pilot-feedback form :is(input,select,textarea),#pilot-final form :is(input,select,textarea) { width:100%; max-width:100%; color:var(--ink); background:#152631; border:1px solid #71818b; border-radius:5px; padding:12px; font:inherit; }
+#pilot-feedback form textarea,#pilot-final form textarea { min-height:90px; resize:vertical; }
+.pilot-workspace .pilot-form-actions { display:flex; gap:12px; flex-wrap:wrap; }
+.pilot-workspace .pilot-form-status { color:#c8dfb8; }
+.pilot-workspace .learning-block h3 { font:500 28px/1.25 var(--serif); color:var(--ink); }
+@media(max-width:1000px) { .pilot-overview,.pilot-columns { grid-template-columns:1fr; } #pilot-lessons { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; } .pilot-lesson-card { margin:0; } }
+@media(max-width:600px) { .pilot-course { padding:0 16px 36px; } .pilot-overview { padding:16px; } .pilot-objectives ul { grid-template-columns:1fr; } }

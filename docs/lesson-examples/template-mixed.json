@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.0.0",
+  "id": "template-mixed",
+  "title": "Mixed theory and practice",
+  "description": "Editable architecture example; curriculum adoption is not approved.",
+  "track": null,
+  "chapter": null,
+  "objectives": [
+    "Recognize and play the major third C → E."
+  ],
+  "estimatedDurationMinutes": null,
+  "prerequisites": [],
+  "provenance": {
+    "status": "template",
+    "sources": [
+      "ui/src/music.js",
+      "curriculum/content/README.md"
+    ]
+  },
+  "blocks": [
+    {
+      "id": "practice",
+      "type": "independent-practice",
+      "title": "Play the major third",
+      "optional": false,
+      "completion": "correct",
+      "config": {
+        "exerciseId": "third"
+      }
+    },
+    {
+      "id": "explanation",
+      "type": "explanation",
+      "title": "A little more room.",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "Play C, then E above it. Count the letter names: C, D, E. This is a third. This particular third spans four semitones, so we call it a major third.",
+        "details": "Leave one white key (D) between C and E."
+      }
+    },
+    {
+      "id": "listen",
+      "type": "audio-example",
+      "title": "Listen first",
+      "optional": false,
+      "completion": "interaction",
+      "config": {
+        "text": "Play C, then E above it.",
+        "notes": [
+          60,
+          64
+        ],
+        "pattern": "sequence",
+        "durationMs": 550
+      }
+    },
+    {
+      "id": "demo",
+      "type": "interactive-demonstration",
+      "title": "Explore semitone distance",
+      "optional": false,
+      "completion": "interaction",
+      "config": {
+        "text": "Play C, then E above it. Count the letter names: C, D, E. This is a third. This particular third spans four semitones, so we call it a major third.",
+        "component": "interval",
+        "rootMidi": 60,
+        "value": 4
+      }
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "A major third",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "Play C, then E above it. Count the letter names: C, D, E. This is a third. This particular third spans four semitones, so we call it a major third."
+      }
+    }
+  ],
+  "exercises": {
+    "third": {
+      "id": "third",
+      "type": "note-selection",
+      "objective": "Recognize and play the major third C → E.",
+      "instructions": "Play C, then E above it.",
+      "initial": {
+        "notes": []
+      },
+      "interaction": {
+        "instrument": "piano",
+        "mode": "midi-sequence",
+        "count": 2
+      },
+      "answer": [
+        60,
+        64
+      ],
+      "hints": [
+        "Leave one white key (D) between C and E."
+      ],
+      "feedback": {
+        "correct": "Play C, then E above it. Count the letter names: C, D, E. This is a third. This particular third spans four semitones, so we call it a major third.",
+        "incorrect": "Leave one white key (D) between C and E."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    }
+  },
+  "completion": {
+    "requiredBlockIds": [
+      "practice",
+      "explanation",
+      "listen",
+      "demo",
+      "summary"
+    ]
+  }
+}

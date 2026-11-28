@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.0.0",
+  "id": "prototype-intervals",
+  "title": "A little distance",
+  "description": "The space between two notes.",
+  "track": null,
+  "chapter": null,
+  "objectives": [
+    "Play a major second, major third and perfect fifth above C."
+  ],
+  "estimatedDurationMinutes": null,
+  "prerequisites": [],
+  "provenance": {
+    "status": "prototype",
+    "sources": [
+      "ui/src/music.js",
+      "curriculum/content/README.md"
+    ]
+  },
+  "blocks": [
+    {
+      "id": "explain-0",
+      "type": "definition",
+      "title": "Two notes, one interval.",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "term": "Interval",
+        "text": "An interval is the distance between two notes. Play C, then the D next to it. This is a major second: a small step of two semitones."
+      }
+    },
+    {
+      "id": "listen-0",
+      "type": "audio-example",
+      "title": "Listen to the distance",
+      "optional": false,
+      "completion": "interaction",
+      "config": {
+        "text": "Play C, then D just above it.",
+        "notes": [
+          60,
+          62
+        ],
+        "pattern": "sequence",
+        "durationMs": 550
+      }
+    },
+    {
+      "id": "practice-0",
+      "type": "independent-practice",
+      "title": "Play C, then D just above it.",
+      "optional": false,
+      "completion": "correct",
+      "config": {
+        "exerciseId": "interval-0"
+      }
+    },
+    {
+      "id": "explain-1",
+      "type": "definition",
+      "title": "A little more room.",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "term": "Major third",
+        "text": "Play C, then E above it. Count the letter names: C, D, E. This is a third. This particular third spans four semitones, so we call it a major third."
+      }
+    },
+    {
+      "id": "listen-1",
+      "type": "audio-example",
+      "title": "Listen to the distance",
+      "optional": false,
+      "completion": "interaction",
+      "config": {
+        "text": "Play C, then E above it.",
+        "notes": [
+          60,
+          64
+        ],
+        "pattern": "sequence",
+        "durationMs": 550
+      }
+    },
+    {
+      "id": "practice-1",
+      "type": "independent-practice",
+      "title": "Play C, then E above it.",
+      "optional": false,
+      "completion": "correct",
+      "config": {
+        "exerciseId": "interval-1"
+      }
+    },
+    {
+      "id": "explain-2",
+      "type": "definition",
+      "title": "A beautiful leap.",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "term": "Perfect fifth",
+        "text": "Now play C, then G above it. C, D, E, F, G: five letter names. This seven-semitone interval is called a perfect fifth. Hear how open it sounds?"
+      }
+    },
+    {
+      "id": "listen-2",
+      "type": "audio-example",
+      "title": "Listen to the distance",
+      "optional": false,
+      "completion": "interaction",
+      "config": {
+        "text": "Play C, then G above it.",
+        "notes": [
+          60,
+          67
+        ],
+        "pattern": "sequence",
+        "durationMs": 550
+      }
+    },
+    {
+      "id": "practice-2",
+      "type": "independent-practice",
+      "title": "Play C, then G above it.",
+      "optional": false,
+      "completion": "correct",
+      "config": {
+        "exerciseId": "interval-2"
+      }
+    }
+  ],
+  "exercises": {
+    "interval-0": {
+      "id": "interval-0",
+      "type": "note-selection",
+      "objective": "Play a major second, major third and perfect fifth above C.",
+      "instructions": "Play C, then D just above it.",
+      "initial": {
+        "notes": []
+      },
+      "interaction": {
+        "instrument": "piano",
+        "mode": "midi-sequence",
+        "count": 2
+      },
+      "answer": [
+        60,
+        62
+      ],
+      "hints": [
+        "Start on C, then play the next white key, D."
+      ],
+      "feedback": {
+        "correct": "An interval is the distance between two notes. Play C, then the D next to it. This is a major second: a small step of two semitones.",
+        "incorrect": "Start on C, then play the next white key, D."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    },
+    "interval-1": {
+      "id": "interval-1",
+      "type": "note-selection",
+      "objective": "Play a major second, major third and perfect fifth above C.",
+      "instructions": "Play C, then E above it.",
+      "initial": {
+        "notes": []
+      },
+      "interaction": {
+        "instrument": "piano",
+        "mode": "midi-sequence",
+        "count": 2
+      },
+      "answer": [
+        60,
+        64
+      ],
+      "hints": [
+        "Leave one white key (D) between C and E."
+      ],
+      "feedback": {
+        "correct": "Play C, then E above it. Count the letter names: C, D, E. This is a third. This particular third spans four semitones, so we call it a major third.",
+        "incorrect": "Leave one white key (D) between C and E."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    },
+    "interval-2": {
+      "id": "interval-2",
+      "type": "note-selection",
+      "objective": "Play a major second, major third and perfect fifth above C.",
+      "instructions": "Play C, then G above it.",
+      "initial": {
+        "notes": []
+      },
+      "interaction": {
+        "instrument": "piano",
+        "mode": "midi-sequence",
+        "count": 2
+      },
+      "answer": [
+        60,
+        67
+      ],
+      "hints": [
+        "From C, count five white keys including C. You will land on G."
+      ],
+      "feedback": {
+        "correct": "Now play C, then G above it. C, D, E, F, G: five letter names. This seven-semitone interval is called a perfect fifth. Hear how open it sounds?",
+        "incorrect": "From C, count five white keys including C. You will land on G."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    }
+  },
+  "completion": {
+    "requiredBlockIds": [
+      "explain-0",
+      "listen-0",
+      "practice-0",
+      "explain-1",
+      "listen-1",
+      "practice-1",
+      "explain-2",
+      "listen-2",
+      "practice-2"
+    ]
+  }
+}

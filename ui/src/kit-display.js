@@ -1,0 +1,65 @@
+import { actionButton } from './kit-primitives.js';
+import { kitText, kitNote, kitSpelling, kitChord, kitInterval, kitSemitones } from './kit-i18n.js';
+import { NotaControl } from './kit-elements.js';
+import { INTERVAL_NOTES } from './kit-model.js';
+
+const LESSON_SENTENCES=[
+  'A chord is a group of notes played together.',
+  'Start with {C}: this is the root of your chord.',
+  'Add {E}, four semitones above {C}, to make a major third.',
+  'Add {G}, seven semitones above {C}, to make a perfect fifth.',
+  'Play {C}, {E}, and {G} together: you have built {chord}.'
+];
+const DIGIT_SEGMENTS=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+function displayDigits(value){return String(value).padStart(2,'0').split('').map(digit=>`<span class="nk-seven-digit">${'abcdefg'.split('').map(segment=>`<i class="seg-${segment} ${DIGIT_SEGMENTS[Number(digit)]?.includes(segment)?'lit':''}"></i>`).join('')}</span>`).join('');}
+
+class NotaLessonDisplay extends NotaControl {
+  static observedAttributes=[...NotaControl.observedAttributes,'disabled','interval','mode'];
+  constructor(){super();this.step=0;this.notes=[];}
+  render(){this.innerHTML=`<div class="nk-digital-screen">
+    <div class="nk-screen-topline"><span><i class="nk-screen-power" aria-hidden="true"></i> LESSON 01 / BUILD A CHORD</span><span>NOTA / LEARNING UNIT</span></div>
+    <div class="nk-screen-lesson"><div class="nk-screen-counter"><div class="nk-seven-display" aria-hidden="true"></div><span class="nk-screen-step"></span></div><p class="nk-lesson-sentence" aria-live="polite"></p></div>
+    <div class="nk-lesson-progress" aria-label="Lesson progress">${LESSON_SENTENCES.map(()=>'<span></span>').join('')}</div>
+    <div class="nk-screen-readouts"><section class="nk-screen-interval" aria-label="Current interval"><div class="nk-screen-label">INTERVAL <span class="nk-interval-source">EXPLORING</span></div><div class="nk-screen-interval-body"><div class="nk-screen-distance nk-seven-display" aria-hidden="true"></div><div><strong class="nk-screen-interval-name"></strong><span class="nk-screen-interval-notes"></span></div></div><small>SEMITONES</small></section>
+    <section class="nk-screen-chord" aria-label="Currently sounding chord"><div class="nk-screen-label">NOW PLAYING <span class="nk-voice-lamp">● IDLE</span></div><strong class="nk-screen-chord-name">—</strong><div class="nk-screen-playing-notes">Waiting for your notes</div></section></div>
+    </div><div class="nk-screen-controls"><span class="nk-widget-hint">One sentence at a time. The readouts follow what you play.</span><div>${actionButton({label:'▶ Hear example',action:'example',secondary:true})}${actionButton({label:'← Previous',action:'previous',secondary:true})}${actionButton({label:'Next →',action:'next'})}</div></div>`;}
+  sync(){
+    if(!this.controller)return;
+    this.querySelector('.nk-screen-counter .nk-seven-display').innerHTML=displayDigits(this.step+1);
+    this.querySelector('.nk-screen-step').textContent=kitText('STEP {step} OF {total}',{step:this.step+1,total:LESSON_SENTENCES.length});
+    this.querySelector('.nk-lesson-sentence').textContent=kitText(LESSON_SENTENCES[this.step],{C:kitNote(60,{octave:false}),E:kitNote(64,{octave:false}),G:kitNote(67,{octave:false}),chord:kitChord([60,64,67])});
+    this.querySelectorAll('.nk-lesson-progress span').forEach((el,i)=>{el.classList.toggle('done',i<=this.step);el.classList.toggle('current',i===this.step);});
+    this.querySelector('.nk-lesson-progress').setAttribute('aria-label',kitText('Step {step} of {total}',{step:this.step+1,total:LESSON_SENTENCES.length}));
+    this.querySelector('[data-action=previous]').disabled=this.disabled||this.step===0;
+    this.querySelector('[data-action=next]').disabled=this.disabled;this.querySelector('[data-action=example]').disabled=this.disabled;
+    this.querySelector('[data-action=next]').textContent=kitText(this.step===LESSON_SENTENCES.length-1?'Start again ↺':'Next →');
+    this.updateReadouts();
+    if(this.getAttribute('mode')==='practice')this.updatePractice();
+  }
+  setPractice({count=0,message='',status=''}={}){this.practiceState={count,message,status};if(this.controller)this.updatePractice();}
+  updatePractice(){
+    const {count=0,message='',status=''}=this.practiceState||{};
+    this.querySelector('.nk-screen-counter .nk-seven-display').innerHTML=displayDigits(count);
+    this.querySelector('.nk-screen-step').textContent=`${count} / 3`;
+    this.querySelector('.nk-screen-topline>span:first-child').textContent=kitText('YOUR TURN');
+    this.querySelector('.nk-lesson-sentence').textContent=message;
+    this.querySelector('.nk-digital-screen').dataset.result=status;
+  }
+  updateReadouts(){
+    const liveInterval=this.notes.length===2;
+    const distance=liveInterval?this.notes[1]-this.notes[0]:Math.max(0,Math.min(12,Number(this.getAttribute('interval'))||0));
+    this.querySelector('.nk-screen-distance').innerHTML=displayDigits(distance);
+    this.querySelector('.nk-screen-interval-name').textContent=kitInterval(distance);
+    this.querySelector('.nk-screen-interval-notes').textContent=liveInterval?`${kitNote(this.notes[0])} → ${kitNote(this.notes[1])}`:`${kitNote(60)} → ${kitSpelling(INTERVAL_NOTES[distance])}`;
+    this.querySelector('.nk-screen-interval').setAttribute('aria-label',kitText('Current interval: {distance}, {name}',{distance:kitSemitones(distance),name:kitInterval(distance)}));
+    this.querySelector('.nk-interval-source').textContent=kitText(liveInterval?'LIVE':'EXPLORING');
+    const chord=kitChord(this.notes),name=chord||(this.notes.length===1?kitNote(this.notes[0]):this.notes.length?kitText('Notes: {n}',{n:this.notes.length}):'—');
+    this.querySelector('.nk-screen-chord-name').textContent=name;
+    this.querySelector('.nk-screen-playing-notes').textContent=this.notes.length?this.notes.map(n=>kitNote(n)).join(' · '):kitText('Waiting for your notes');
+    this.querySelector('.nk-voice-lamp').textContent=kitText(this.notes.length?'● SOUNDING':'● IDLE');
+    this.querySelector('.nk-screen-chord').classList.toggle('is-sounding',this.notes.length>0);
+  }
+  setNotes(notes){this.notes=[...new Set(notes)].sort((a,b)=>a-b);if(this.controller)this.updateReadouts();}
+  bind(){this.on(this,'click',e=>{const button=e.target.closest('button');if(!button||button.disabled||this.disabled)return;if(button.dataset.action==='example'){this.emit('audition',{notes:[[60,64,67],[60],[60,64],[60,67],[60,64,67]][this.step],pattern:'together',duration:1600});return;}if(button.dataset.action==='previous')this.step=Math.max(0,this.step-1);if(button.dataset.action==='next')this.step=(this.step+1)%LESSON_SENTENCES.length;this.sync();this.emit('lessonstep',{step:this.step});});}
+}
+if(!customElements.get('nota-lesson-display'))customElements.define('nota-lesson-display',NotaLessonDisplay);

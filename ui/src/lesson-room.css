@@ -1,0 +1,108 @@
+/* Room composition: two existing displays, revealed in teaching order. */
+main.lesson-room-workspace { max-width:1720px; margin:auto; padding:16px 28px 0; }
+nota-lesson-room { display:block; min-width:0; scroll-margin-top:12px; }
+nota-lesson-room [hidden] { display:none!important; }
+.room-bar { display:flex; justify-content:space-between; align-items:center; gap:24px; margin-bottom:14px; }
+.room-phases { display:flex; align-items:center; gap:12px; }
+.room-phases button { display:flex; align-items:center; gap:11px; padding:6px 10px; border:0; background:transparent; color:#8ba0ae; }
+.room-phases b,.room-completion b { font:500 12px var(--sans); }
+.room-phases button>span,.room-completion>i { display:grid; place-items:center; height:28px; width:28px; border:1px solid #6f879457; border-radius:50%; font:10px var(--mono); }
+.room-phases button[aria-current=step] { color:#eed8ae; }
+.room-phases button[aria-current=step]>span { border-color:#c7a771; box-shadow:0 0 14px #e6b25e18; background:#c8a46315; }
+.room-phases button:disabled { opacity:.4; cursor:default; }
+.room-phases button:hover:not(:disabled),.room-summary button:hover { color:#ffe5b9; }
+.room-connector { width:36px; height:1px; background:#768c9b40; }
+.room-completion { display:flex; align-items:center; gap:11px; color:#7a909d; }
+.room-completion.is-complete { color:#e8c992; }
+.room-completion.is-complete>i { border-color:#e8c992; background:#c8a46315; }
+.room-bar nota-segments { width:230px; }
+.room-bar .nk-segment { font-size:12px; }
+#room-explanation { max-width:1340px; margin:0 auto; animation:room-fade .3s ease-out; }
+#room-explanation .nx-console { padding:18px; }
+#room-explanation .nx-glass { padding:18px 28px 0; }
+#room-explanation .nx-copy { margin:19px 0 14px; max-width:1100px; }
+#room-explanation .nx-copy h3 { font-size:clamp(25px,2.2vw,34px); }
+#room-explanation .nx-copy p { min-height:0; margin-top:10px; max-width:1100px; font-size:clamp(15px,1.3vw,19px); }
+#room-explanation .nx-stage { min-height:0; padding:10px 0; }
+#room-explanation .nx-diagram { height:clamp(180px,27vh,300px); max-height:none; }
+#room-explanation .nx-principle { padding:12px 0; }
+#room-explanation .nx-transport { margin-top:14px; }
+#room-explanation [data-action=next] { background:var(--grain),linear-gradient(#f2e4c8,#d4bd92); color:#26313a; border-color:#eee1c7; box-shadow:inset 0 1px #fff9,0 3px 6px #0005; }
+.room-intro-hint { color:#94aab8; font:12px/1.6 var(--sans); text-align:center; margin:15px 0 24px; }
+.room-summary { display:flex; justify-content:space-between; align-items:center; gap:20px; border:1px solid #76919f33; border-radius:6px; background:#182a3480; padding:0 14px; margin-bottom:12px; }
+.room-summary>span { display:flex; align-items:center; gap:12px; color:#afc4ca; }
+.room-summary i { color:#d9bd86; font-style:normal; }
+.room-summary b { font:400 12px/1.5 var(--sans); }
+.room-summary button { font-size:11px; white-space:nowrap; }
+#room-practice { display:grid; gap:12px; animation:room-rise .65s cubic-bezier(.2,.8,.2,1) both; outline:none; }
+nota-lesson-room .lesson-upper { grid-template-columns:minmax(0,1fr) 240px; align-items:stretch; }
+nota-lesson-room .lesson-main-panel { display:flex; flex-direction:column; gap:10px; min-width:0; }
+nota-lesson-room .lesson-main-panel nota-lesson-display[mode=practice] { display:block; min-height:0; flex:1; }
+nota-lesson-room .lesson-main-panel .nk-digital-screen { display:flex; height:100%; min-height:0; padding:14px 20px; }
+nota-lesson-room .lesson-main-panel .nk-screen-lesson { min-height:82px; padding:14px 0; grid-template-columns:64px 1fr; gap:23px; }
+nota-lesson-room .lesson-main-panel .nk-lesson-sentence { font-size:clamp(17px,1.4vw,23px); }
+nota-lesson-room nota-lesson-display[mode=practice] .nk-lesson-progress,
+nota-lesson-room nota-lesson-display[mode=practice] .nk-screen-controls { display:none; }
+nota-lesson-room .nk-digital-screen[data-result=success] .nk-lesson-sentence { color:#cfe0bd; }
+nota-lesson-room .nk-digital-screen[data-result=retry] .nk-lesson-sentence { color:#e6c58f; }
+nota-lesson-room .lesson-task-feedback { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+nota-lesson-room .lesson-task { padding-top:10px; }
+nota-lesson-room .lesson-task h2 { margin:0; }
+nota-lesson-room .lesson-task-body { margin-bottom:2px; }
+nota-lesson-room .lesson-controls { gap:16px; justify-content:center; padding:16px; }
+nota-lesson-room .lesson-dials { padding:12px 0; }
+nota-lesson-room .lesson-dials nota-knob,nota-lesson-room .lesson-dials nota-fader { --nk-dial-size:80px; }
+nota-lesson-room .lesson-dials .nk-fader { height:80px; }
+nota-lesson-room .lesson-controls .lesson-control-hint { display:none; }
+nota-lesson-room .lesson-switches { display:flex; flex-direction:row; gap:16px; }
+nota-lesson-room .lesson-switches .nk-switch { flex-direction:column; gap:8px; align-items:flex-start; }
+nota-lesson-room .lesson-switches .nk-switch-copy small { display:none; }
+nota-lesson-room .lesson-instrument .nk-keyboard { height:clamp(150px,21vh,225px); }
+nota-lesson-room .lesson-instrument .nk-piano-shell { width:100%; }
+.room-success { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:15px 20px; border:1px solid #b5a37570; border-radius:7px; background:var(--grain),linear-gradient(110deg,#354344,#273641); }
+.room-success>div { display:flex; align-items:center; gap:17px; }
+.room-success-check { color:#ead19b; font-size:28px; }
+.room-success h2 { font:500 20px/1.3 var(--serif); color:#e7dfc8; margin:0 0 4px; }
+.room-success p { font:12px/1.5 var(--sans); color:#a3bbc5; }
+.room-success button { width:auto; font-size:12px; white-space:nowrap; }
+.lesson-room-workspace>.lesson-footer { margin-top:16px; padding-bottom:12px; font-size:8px; }
+.room-phases button:focus-visible,.room-summary button:focus-visible { outline:2px solid #e6c491; outline-offset:3px; border-radius:5px; }
+@keyframes room-rise { from { opacity:0; transform:translateY(70px); } to { opacity:1; transform:translateY(0); } }
+@keyframes room-fade { from { opacity:0; } to { opacity:1; } }
+@media(min-width:1000px) and (max-height:850px) {
+  main.lesson-room-workspace { padding-top:8px; }
+  .room-bar { margin-bottom:8px; }
+  #room-explanation .nx-diagram { height:190px; }
+  #room-explanation .nx-screen-meta { padding-bottom:10px; }
+  #room-explanation .nx-copy { margin:14px 0 10px; }
+  #room-explanation .nx-steps button { min-height:44px; }
+  nota-lesson-room .lesson-main-panel .nk-screen-lesson { min-height:70px; padding:10px 0; }
+  nota-lesson-room .lesson-controls { gap:10px; }
+  .lesson-room-workspace>.lesson-footer { margin-top:10px; }
+}
+@media(max-width:999px) {
+  main.lesson-room-workspace { padding:14px; }
+  nota-lesson-room .lesson-upper { grid-template-columns:1fr; }
+  nota-lesson-room .lesson-controls { display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; }
+  nota-lesson-room .lesson-controls-title { display:none; }
+  nota-lesson-room .lesson-dials { display:flex; flex:1; justify-content:space-around; border:0; padding:0; }
+  .room-connector { width:15px; }
+  .room-phases { gap:5px; }
+  .room-phases button { padding:5px; gap:7px; }
+  .room-phases b,.room-completion b { font-size:11px; }
+  .room-bar { flex-wrap:wrap; gap:10px; }
+  .room-bar nota-segments { width:100%; max-width:320px; }
+}
+@media(max-width:600px) {
+  #room-explanation .nx-console { padding:10px; }
+  #room-explanation .nx-glass { padding:15px 14px 0; }
+  #room-explanation .nx-diagram { height:195px; }
+  #room-explanation .nx-copy h3 { font-size:24px; }
+  .room-summary { flex-wrap:wrap; gap:2px; padding-top:10px; }
+  .room-success { flex-direction:column; align-items:stretch; }
+  nota-lesson-room .lesson-main-panel .nk-screen-lesson { grid-template-columns:1fr; gap:12px; }
+  nota-lesson-room .lesson-task-actions { flex-wrap:wrap; }
+  nota-lesson-room .lesson-controls { gap:10px; }
+  nota-lesson-room .lesson-instrument .nk-piano-shell { width:max-content; min-width:100%; }
+}
+@media(prefers-reduced-motion:reduce) { #room-practice,#room-explanation { animation:none; } }

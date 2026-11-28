@@ -1,0 +1,17 @@
+{
+  "name": "nota",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A hands-on music learning prototype for complete beginners.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

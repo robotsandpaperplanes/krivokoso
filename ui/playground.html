@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nota — Lesson Playground</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/kit.css">
+  <link rel="stylesheet" href="/src/lesson-workshop.css">
+</head>
+<body class="nota-kit">
+  <a href="#lesson-json" class="skip-link">Skip to lesson configuration</a>
+  <header class="kit-header"><a href="/kit" class="kit-brand">nota<span>.</span></a><span class="header-rule"></span><span class="header-caption">LESSON PLAYGROUND</span><a href="/student" class="back-link">Student Preview ↗</a><a href="/library#block-introduction" class="back-link">Learning Blocks ↗</a></header>
+  <main>
+    <section class="kit-intro"><div><p class="kit-eyebrow">STRUCTURED CONTENT / SCHEMA 1</p><h1>Compose a lesson<span>.</span></h1><p class="intro-copy">Edit a configuration, validate it, and try the reusable learning blocks.</p></div></section>
+    <section id="lesson-playground" class="lesson-workshop specimen">
+      <p>Reference templates and recovered prototypes are demonstrations. Track placement, duration, mastery and progression are not approved. Authored content is English; musical controls retain the saved language and notation preferences.</p>
+      <div class="workshop-columns"><div>
+        <label for="lesson-preset">Reference configuration</label><select id="lesson-preset"></select>
+        <label for="lesson-json">Lesson JSON</label><textarea id="lesson-json" spellcheck="false"></textarea>
+        <div id="playground-actions" class="block-actions"></div>
+        <label for="lesson-file">Open a lesson JSON file</label><input id="lesson-file" type="file" accept=".json,application/json">
+        <pre id="lesson-errors" role="status" aria-live="polite"></pre>
+        <details><summary>Learning Engine progress events</summary><pre id="lesson-report"></pre></details>
+      </div><div id="lesson-preview" aria-label="Lesson preview"></div></div>
+    </section>
+  </main>
+  <script type="module" src="/src/lesson-workshop.js"></script>
+</body>
+</html>

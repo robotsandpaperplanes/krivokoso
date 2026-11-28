@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.0.0",
+  "id": "prototype-chord",
+  "title": "Your first chord",
+  "description": "Build C major from its root, third and fifth.",
+  "track": null,
+  "chapter": null,
+  "objectives": [
+    "Build C major using the pitch classes C, E and G."
+  ],
+  "estimatedDurationMinutes": null,
+  "prerequisites": [],
+  "provenance": {
+    "status": "prototype",
+    "sources": [
+      "ui/src/music.js",
+      "curriculum/content/README.md",
+      "ui/src/lesson-app.js",
+      "ui/src/kit-explainer-data.js"
+    ]
+  },
+  "blocks": [
+    {
+      "id": "intro",
+      "type": "introduction",
+      "title": "Your first chord",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "A chord is a group of notes played together. Let’s build C major. Its root, or home note, is C. Select a C to begin."
+      }
+    },
+    {
+      "id": "explore",
+      "type": "interactive-demonstration",
+      "title": "Explore the notes",
+      "optional": false,
+      "completion": "interaction",
+      "config": {
+        "text": "Play C, E and G on the piano.",
+        "component": "piano"
+      }
+    },
+    {
+      "id": "instructions",
+      "type": "practice-instructions",
+      "title": "Build the triad",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "Choose C, E and G, then check your chord."
+      }
+    },
+    {
+      "id": "practice",
+      "type": "guided-practice",
+      "title": "C major",
+      "optional": false,
+      "completion": "correct",
+      "config": {
+        "exerciseId": "triad"
+      }
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Root, third, fifth",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "Add G, a perfect fifth above C. Root, third, fifth: C, E, G. You’ve built a C major triad. Listen to the three notes together."
+      }
+    },
+    {
+      "id": "finish",
+      "type": "lesson-completion",
+      "title": "Lesson complete",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "You’ve built a C major triad."
+      }
+    }
+  ],
+  "exercises": {
+    "triad": {
+      "id": "triad",
+      "type": "note-selection",
+      "objective": "Build C major using the pitch classes C, E and G.",
+      "instructions": "Choose C, E and G, then check your chord.",
+      "initial": {
+        "notes": []
+      },
+      "interaction": {
+        "instrument": "piano",
+        "mode": "pitch-class-set",
+        "count": 3
+      },
+      "answer": [
+        60,
+        64,
+        67
+      ],
+      "hints": [
+        "C is the root, E the major third, and G the perfect fifth."
+      ],
+      "feedback": {
+        "correct": "C, E and G form C major: a root, major third and perfect fifth.",
+        "incorrect": "C is the root, E the major third, and G the perfect fifth."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    }
+  },
+  "completion": {
+    "requiredBlockIds": [
+      "intro",
+      "explore",
+      "instructions",
+      "practice",
+      "summary",
+      "finish"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+import { blockRegistry } from './learning-block-registry.js';
+import { createExerciseState, collectNote, submitAnswer, canSubmit } from './exercise-engine.js';
+import { kitNote } from './kit-i18n.js';
+export function node(tag,text,className) {const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
+export function kitButton(label,handler,tone='ivory') {const b=node('nota-button');b.setAttribute('label',label);b.setAttribute('tone',tone);b.addEventListener('activate',handler);return b;}
+function copy(root,c) {
+  root.append(node('p',c.text));
+  if(c.details){const d=node('details');d.append(node('summary','Explore further'),node('p',c.details));root.append(d);}
+}
+function audioExample(root,c,ctx,label='Listen') {
+  copy(root,c);root.append(kitButton(label,()=>{ctx.play(c);ctx.complete();},'amber'));
+}
+function exerciseBlock(root,b,ctx) {
+  const e=ctx.exercises[b.config.exerciseId];
+  const state=ctx.state.exercise ||= createExerciseState(e);
+  root.append(node('p',e.objective,'block-objective'),node('p',e.instructions));
+  let control;
+  if(e.type==='note-selection') {
+    control=node(e.interaction.instrument==='piano'?'nota-piano':'nota-fretboard');control.setAttribute('labels','');
+    control.addEventListener('noteon',event=>{collectNote(e,state,event.detail.midi);sync();});
+  } else {
+    control=node('nota-segments');control.setAttribute('label',e.instructions);control.setAttribute('options',JSON.stringify(e.interaction.options));
+    // Empty selection forces an intentional answer even when the first choice is correct.
+    control.setAttribute('value',state.answer??'');
+    control.addEventListener('change',event=>{state.answer=event.detail.value;state.checked=false;sync();});
+  }
+  root.append(control);
+  const selected=node('p',undefined,'block-answer');selected.setAttribute('aria-live','polite');root.append(selected);
+  const actions=node('div',undefined,'block-actions');
+  const check=kitButton('Check answer',()=>{const attempt=submitAnswer(e,state);if(attempt)ctx.attempt(attempt);sync();},'amber');
+  const clear=kitButton('Clear answer',()=>{state.answer=e.type==='choice'?null:[];state.checked=false;if(e.type==='choice')control.value='';sync();},'dark');
+  actions.append(check,clear);
+  let hintButton;
+  const hint=node('p');
+  if(b.type!=='independent-practice'&&e.hints.length){hintButton=kitButton('Hint',()=>{state.hintsUsed=Math.min(e.hints.length,state.hintsUsed+1);sync();});actions.append(hintButton);}
+  const result=node('p',undefined,'block-result');result.setAttribute('role','status');
+  root.append(actions,hint,result);
+  function sync(){
+    selected.textContent=e.type==='choice'?`Selected: ${e.interaction.options.find(o=>o.value===state.answer)?.label??'—'}`:`Selected (${state.answer.length}/${e.interaction.count}): ${state.answer.map(n=>kitNote(n)).join(' · ')||'—'}`;
+    if(e.type==='choice'&&state.answer===null){const first=control.querySelector('button');if(first)first.tabIndex=0;}
+    const locked=!canSubmit(e,state);check.disabled=locked;clear.disabled=locked;control.disabled=locked;
+    if(hintButton)hintButton.disabled=state.correct||state.hintsUsed>=e.hints.length;
+    hint.textContent=state.hintsUsed?e.hints.slice(0,state.hintsUsed).join(' '):'';
+    result.textContent=state.checked?`${state.correct?'✓':'↺'} ${state.correct?e.feedback.correct:e.feedback.incorrect}${locked&&!state.correct?` Attempt limit reached. Restart the ${ctx.learner?'lesson':'preview'} to try again.`:''}`:'';
+    result.dataset.tone=state.correct?'success':'retry';
+  }
+  ctx.onPreferences(()=>queueMicrotask(sync));sync();queueMicrotask(sync);
+}
+const blockRenderers={
+  copy(root,b){copy(root,b.config);},
+  definition(root,b){root.append(node('strong',b.config.term));copy(root,b.config);},
+  hint(root,b){const d=node('details');d.append(node('summary',b.title),node('p',b.config.text));root.append(d);},
+  feedback(root,b){root.dataset.tone=b.config.tone;copy(root,b.config);},
+  audio(root,b,ctx){audioExample(root,b.config,ctx);},
+  comparison(root,b,ctx){copy(root,b.config);const seen=ctx.state.seen ||= [];for(const [i,e]of b.config.examples.entries()){const panel=node('section',undefined,'block-comparison');panel.append(node('h3',e.label));audioExample(panel,e,{...ctx,complete(){if(!seen.includes(i))seen.push(i);if(seen.length===2)ctx.complete();}},`Listen: ${e.label}`);root.append(panel);}},
+  demo(root,b,ctx){
+    copy(root,b.config);const c=b.config;
+    if(c.component==='interval') {
+      // Use the configurable range control; the older interval widget embeds a fixed fifth quiz.
+      const knob=node('nota-knob');for(const [k,v]of Object.entries({min:0,max:12,positions:13,value:ctx.state.value??c.value??0,unit:' semitones',label:b.title}))knob.setAttribute(k,v);
+      const readout=node('p');const update=()=>{readout.textContent=`${knob.value} semitones`;};
+      knob.addEventListener('input',()=>{ctx.state.value=knob.value;update();ctx.complete();});
+      root.append(knob,readout,kitButton('Listen',()=>{ctx.play({notes:[c.rootMidi,c.rootMidi+knob.value],pattern:'sequence',durationMs:500});ctx.complete();},'amber'));update();
+    }else{const instrument=node(c.component==='piano'?'nota-piano':'nota-fretboard');instrument.setAttribute('labels','');instrument.addEventListener('noteon',()=>ctx.complete());root.append(instrument);}
+  },
+  exercise:exerciseBlock,
+};
+/** Every preview and lesson calls the same registered implementation. */
+export function renderLearningBlock(block,context) {
+  const meta=blockRegistry[block.type];if(!meta)throw new Error(`Unsupported block type ${block.type}`);
+  const root=node('section',undefined,'learning-block');root.dataset.blockId=block.id;root.dataset.blockType=block.type;
+  if(!context.learner)root.append(node('p',block.type.replaceAll('-',' '),'kit-eyebrow'));
+  root.append(node(context.learner?'h3':'h2',block.title));
+  blockRenderers[meta.renderer](root,block,context);
+  return root;
+}

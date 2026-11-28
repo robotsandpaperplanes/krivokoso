@@ -1,0 +1,172 @@
+{
+  "export_date": "2026-11-27",
+  "source_directory": "/Users/js/Projects/nota",
+  "baseline": "Current local working tree; latest implemented lesson-room iteration from 2026-10-25. No commit/tag approval record exists.",
+  "files": [
+    {
+      "source": ".gitignore",
+      "export": ".gitignore",
+      "sha256": "410b17307b1169831bc6e51aa842956ac45f0c44eac7c1937097608c02a3836c"
+    },
+    {
+      "source": "INTERFACE-KIT.md",
+      "export": "INTERFACE-KIT.md",
+      "sha256": "37611f5f656012603591cc3748c45676b336aa331726c04309e29471e04eefc1"
+    },
+    {
+      "source": "README.md",
+      "export": "docs/original/README.original.md",
+      "sha256": "29c3df9f4c1ede3235ea328827c638c2611e717c09d9129f8428c3c07b451a49"
+    },
+    {
+      "source": "favicon.svg",
+      "export": "favicon.svg",
+      "sha256": "47bbe59dc0f7102e4a583abf820b066ef91e6927a066876969731f17b94aa351"
+    },
+    {
+      "source": "index.html",
+      "export": "index.html",
+      "sha256": "3a795b686a7d606c9c16540377c7d1a72a40d405c0a8ad5308f9ace4e25568fb"
+    },
+    {
+      "source": "kit.html",
+      "export": "kit.html",
+      "sha256": "065c994ad9ec79c06efa59db0cc913dadada251b68cf456b6cf0c5f37aaa57a9"
+    },
+    {
+      "source": "lesson.html",
+      "export": "lesson.html",
+      "sha256": "7cb6ae2005a942dd50066ef8a2fbcdebfb7ffff4d58365fb2f69b33f6a37385d"
+    },
+    {
+      "source": "package.json",
+      "export": "package.json",
+      "sha256": "d9e73ea12af58aee319f505674c6995d64be0d0e62dca7a9ff27302ad8cc0019"
+    },
+    {
+      "source": "scripts/build.mjs",
+      "export": "scripts/build.mjs",
+      "sha256": "d9944ea3b8ca6da3ba556960c83492beb5d5785528a9fa882787bd84313281f9"
+    },
+    {
+      "source": "scripts/check.mjs",
+      "export": "scripts/check.mjs",
+      "sha256": "c826ad1750bd23fe246a048baa874aa836a54aab71430fe62cb0b94ccf6951ce"
+    },
+    {
+      "source": "scripts/serve.mjs",
+      "export": "scripts/serve.mjs",
+      "sha256": "454dc34574b7360679277fda588c6c76c7c411f529f42d0f907038ce0cac01fc"
+    },
+    {
+      "source": "src/app.js",
+      "export": "src/app.js",
+      "sha256": "9485a2f703465f56398769fbd14c74e861e32d40ead0ffdf47f388da1644550d"
+    },
+    {
+      "source": "src/audio.js",
+      "export": "src/audio.js",
+      "sha256": "d4f796977a8d545e7252843415e222099c762393e662eea1958562f17d3feb1e"
+    },
+    {
+      "source": "src/kit-app.js",
+      "export": "src/kit-app.js",
+      "sha256": "8ca2e57454e3c0156be1e2a711dbcc6d13a3cd29ddca01eda46fb07fc145bc7b"
+    },
+    {
+      "source": "src/kit-audio.js",
+      "export": "src/kit-audio.js",
+      "sha256": "2c54565cde63016691a441bc6973cf0e7d37435c556c5e751c4702c5d236c0b4"
+    },
+    {
+      "source": "src/kit-display.js",
+      "export": "src/kit-display.js",
+      "sha256": "027c4196b8b4a1e1b9cd67962dde01236c5b0091b4e71551774d69d87955deb1"
+    },
+    {
+      "source": "src/kit-elements.js",
+      "export": "src/kit-elements.js",
+      "sha256": "852d97e86fd66273fc15261c01cdb367c820b39e5c7effa0daeb8f12a2e2a538"
+    },
+    {
+      "source": "src/kit-explainer-data.js",
+      "export": "src/kit-explainer-data.js",
+      "sha256": "f5c39ec1dfb3f5b139b91fea816d10153ff8a4779a7d06285f215f0a477a7efb"
+    },
+    {
+      "source": "src/kit-explainer.css",
+      "export": "src/kit-explainer.css",
+      "sha256": "8ebfa90adf3a55fefc114ddad94f9d3af4f39741f3449955197f9f214c84be93"
+    },
+    {
+      "source": "src/kit-explainer.js",
+      "export": "src/kit-explainer.js",
+      "sha256": "fd4a48a66cebf271ceb39117e9349efc1516a0e8f856bec20b5e6ee057a8a685"
+    },
+    {
+      "source": "src/kit-i18n.js",
+      "export": "src/kit-i18n.js",
+      "sha256": "105b1c2338cc4f6499e73afe5ea7c54c66b20e78372230acbd9cb6dfade588c2"
+    },
+    {
+      "source": "src/kit-learning.js",
+      "export": "src/kit-learning.js",
+      "sha256": "c664e3f3084c9c7348fbf3d3429cb8b8d544dfbdeac253feb5dce6e5cf3e24f6"
+    },
+    {
+      "source": "src/kit-model.js",
+      "export": "src/kit-model.js",
+      "sha256": "f68804d6f79c2a0ba6fd9a2e07c157523bc3e539cd97bd9391a2fbf16c2ac2f4"
+    },
+    {
+      "source": "src/kit.css",
+      "export": "src/kit.css",
+      "sha256": "7cfbb193c62614059eda78687266a00311aef23ef9de42e37da6cb2a507117c2"
+    },
+    {
+      "source": "src/lesson-app.js",
+      "export": "src/lesson-app.js",
+      "sha256": "1b081896879a1d25d0c1d27dce236a0ec552af62265159929c93b2003111fcef"
+    },
+    {
+      "source": "src/lesson-room.css",
+      "export": "src/lesson-room.css",
+      "sha256": "d147e20cb312d0962c0dd48d1c0adacc298cc3b832a9bf1f3865614b1b235527"
+    },
+    {
+      "source": "src/lesson-room.js",
+      "export": "src/lesson-room.js",
+      "sha256": "50937cc2ce25bbd6f82dcc7bab64c218ac63e84b65d6b0567efb8b95577999b3"
+    },
+    {
+      "source": "src/lesson.css",
+      "export": "src/lesson.css",
+      "sha256": "b41e545ffd757c42acb1504c364e90b2c7f12633fd1a064603400cc329269b2e"
+    },
+    {
+      "source": "src/music.js",
+      "export": "src/music.js",
+      "sha256": "0eb0bdfd84175b44270ae9e1def3cf7b9a20fd2916f03021697fd46c916a5552"
+    },
+    {
+      "source": "src/styles.css",
+      "export": "src/styles.css",
+      "sha256": "e7f76fcf47a34bf9b752ab628b6aaaf440b7464ee119d4d382803dd8f32379f5"
+    },
+    {
+      "source": "test/kit-explainer.test.mjs",
+      "export": "test/kit-explainer.test.mjs",
+      "sha256": "39b20a71a5989a45112da3d27bf9f988e7df94d20c052710896810df63c8c37e"
+    },
+    {
+      "source": "test/kit-i18n.test.mjs",
+      "export": "test/kit-i18n.test.mjs",
+      "sha256": "3c3490f630f31d86ae35c33978a9e8c987a137074d8f5d5a35cf5bbf962bf7de"
+    },
+    {
+      "source": "test/kit-model.test.mjs",
+      "export": "test/kit-model.test.mjs",
+      "sha256": "17cd1cda80ec5aa0860e692e052d2171cd3985e123b8af071acc092a3005c280"
+    }
+  ]
+}

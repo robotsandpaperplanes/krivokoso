@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.0.0",
+  "id": "prototype-notes",
+  "title": "Meet the notes",
+  "description": "A whole new kind of alphabet.",
+  "track": null,
+  "chapter": null,
+  "objectives": [
+    "Find and play C, D and E on the piano."
+  ],
+  "estimatedDurationMinutes": null,
+  "prerequisites": [],
+  "provenance": {
+    "status": "prototype",
+    "sources": [
+      "ui/src/music.js",
+      "curriculum/content/README.md"
+    ]
+  },
+  "blocks": [
+    {
+      "id": "explain-0",
+      "type": "explanation",
+      "title": "Hello, C.",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "Music uses just seven letter names: A, B, C, D, E, F, and G. Let’s start with C. On a piano, C is the white key just to the left of two black keys."
+      }
+    },
+    {
+      "id": "practice-0",
+      "type": "guided-practice",
+      "title": "Find and play a C.",
+      "optional": false,
+      "completion": "correct",
+      "config": {
+        "exerciseId": "note-0"
+      }
+    },
+    {
+      "id": "explain-1",
+      "type": "explanation",
+      "title": "One small step.",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "The white key right after C is D. Each neighboring white key moves to the next letter in our musical alphabet."
+      }
+    },
+    {
+      "id": "practice-1",
+      "type": "guided-practice",
+      "title": "Now find and play a D.",
+      "optional": false,
+      "completion": "correct",
+      "config": {
+        "exerciseId": "note-1"
+      }
+    },
+    {
+      "id": "explain-2",
+      "type": "explanation",
+      "title": "You’re making music.",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "Now find E, the next white key after D. C, D, and E are the first three notes of the C major scale. Small steps, real music."
+      }
+    },
+    {
+      "id": "practice-2",
+      "type": "guided-practice",
+      "title": "Finish by playing an E.",
+      "optional": false,
+      "completion": "correct",
+      "config": {
+        "exerciseId": "note-2"
+      }
+    }
+  ],
+  "exercises": {
+    "note-0": {
+      "id": "note-0",
+      "type": "note-selection",
+      "objective": "Find and play C, D and E on the piano.",
+      "instructions": "Find and play a C.",
+      "initial": {
+        "notes": []
+      },
+      "interaction": {
+        "instrument": "piano",
+        "mode": "pitch-class-set",
+        "count": 1
+      },
+      "answer": [
+        60
+      ],
+      "hints": [
+        "Look for a key labeled C. It is just before a group of two black keys."
+      ],
+      "feedback": {
+        "correct": "Music uses just seven letter names: A, B, C, D, E, F, and G. Let’s start with C. On a piano, C is the white key just to the left of two black keys.",
+        "incorrect": "Look for a key labeled C. It is just before a group of two black keys."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    },
+    "note-1": {
+      "id": "note-1",
+      "type": "note-selection",
+      "objective": "Find and play C, D and E on the piano.",
+      "instructions": "Now find and play a D.",
+      "initial": {
+        "notes": []
+      },
+      "interaction": {
+        "instrument": "piano",
+        "mode": "pitch-class-set",
+        "count": 1
+      },
+      "answer": [
+        62
+      ],
+      "hints": [
+        "D is the white key between the two black keys."
+      ],
+      "feedback": {
+        "correct": "The white key right after C is D. Each neighboring white key moves to the next letter in our musical alphabet.",
+        "incorrect": "D is the white key between the two black keys."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    },
+    "note-2": {
+      "id": "note-2",
+      "type": "note-selection",
+      "objective": "Find and play C, D and E on the piano.",
+      "instructions": "Finish by playing an E.",
+      "initial": {
+        "notes": []
+      },
+      "interaction": {
+        "instrument": "piano",
+        "mode": "pitch-class-set",
+        "count": 1
+      },
+      "answer": [
+        64
+      ],
+      "hints": [
+        "E is the white key immediately after the group of two black keys."
+      ],
+      "feedback": {
+        "correct": "Now find E, the next white key after D. C, D, and E are the first three notes of the C major scale. Small steps, real music.",
+        "incorrect": "E is the white key immediately after the group of two black keys."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    }
+  },
+  "completion": {
+    "requiredBlockIds": [
+      "explain-0",
+      "practice-0",
+      "explain-1",
+      "practice-1",
+      "explain-2",
+      "practice-2"
+    ]
+  }
+}

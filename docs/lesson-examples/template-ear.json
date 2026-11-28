@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.0.0",
+  "id": "template-ear",
+  "title": "Ear-training lesson",
+  "description": "Editable architecture example; curriculum adoption is not approved.",
+  "track": null,
+  "chapter": null,
+  "objectives": [
+    "Recognize and play the major third C → E."
+  ],
+  "estimatedDurationMinutes": null,
+  "prerequisites": [],
+  "provenance": {
+    "status": "template",
+    "sources": [
+      "ui/src/music.js",
+      "curriculum/content/README.md"
+    ]
+  },
+  "blocks": [
+    {
+      "id": "listen",
+      "type": "audio-example",
+      "title": "Listen first",
+      "optional": false,
+      "completion": "interaction",
+      "config": {
+        "text": "Listen to two notes and identify their interval.",
+        "notes": [
+          60,
+          64
+        ],
+        "pattern": "sequence",
+        "durationMs": 550
+      }
+    },
+    {
+      "id": "check",
+      "type": "knowledge-check",
+      "title": "Identify the distance",
+      "optional": false,
+      "completion": "correct",
+      "config": {
+        "exerciseId": "identify"
+      }
+    },
+    {
+      "id": "explanation",
+      "type": "explanation",
+      "title": "A little more room.",
+      "optional": false,
+      "completion": "acknowledge",
+      "config": {
+        "text": "Play C, then E above it. Count the letter names: C, D, E. This is a third. This particular third spans four semitones, so we call it a major third.",
+        "details": "Leave one white key (D) between C and E."
+      }
+    }
+  ],
+  "exercises": {
+    "third": {
+      "id": "third",
+      "type": "note-selection",
+      "objective": "Recognize and play the major third C → E.",
+      "instructions": "Play C, then E above it.",
+      "initial": {
+        "notes": []
+      },
+      "interaction": {
+        "instrument": "piano",
+        "mode": "midi-sequence",
+        "count": 2
+      },
+      "answer": [
+        60,
+        64
+      ],
+      "hints": [
+        "Leave one white key (D) between C and E."
+      ],
+      "feedback": {
+        "correct": "Play C, then E above it. Count the letter names: C, D, E. This is a third. This particular third spans four semitones, so we call it a major third.",
+        "incorrect": "Leave one white key (D) between C and E."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    },
+    "identify": {
+      "id": "identify",
+      "type": "choice",
+      "objective": "Identify an interval by listening.",
+      "instructions": "What interval did you hear?",
+      "initial": {
+        "choice": null
+      },
+      "interaction": {
+        "options": [
+          {
+            "value": "second",
+            "label": "Major second"
+          },
+          {
+            "value": "third",
+            "label": "Major third"
+          },
+          {
+            "value": "fifth",
+            "label": "Perfect fifth"
+          }
+        ]
+      },
+      "answer": "third",
+      "hints": [
+        "Count four semitones from C to E."
+      ],
+      "feedback": {
+        "correct": "C → E spans four semitones: a major third.",
+        "incorrect": "Listen again and compare the distance from C to E."
+      },
+      "retry": {
+        "maxAttempts": null
+      },
+      "completion": {
+        "correctAnswers": 1
+      }
+    }
+  },
+  "completion": {
+    "requiredBlockIds": [
+      "listen",
+      "check",
+      "explanation"
+    ]
+  }
+}

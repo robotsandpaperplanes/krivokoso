@@ -1,0 +1,28 @@
+/* Canonical Nota tokens. Keep material gradients in their component stylesheet. */
+:root {
+  color-scheme: dark;
+  --ink: #f0e6d4;
+  --muted: #9da9b1;
+  --faint: #6e818f;
+  --ash: #26333e;
+  --amber: #e5ad55;
+  --ivory: #eddfc5;
+  --nk-panel-top: #2d3c48;
+  --nk-panel-bottom: #263540;
+  --nk-panel-border: #53616a;
+  --nk-focus: #efbe73;
+  --nk-display-ink: #c2dde1;
+  --nk-display-muted: #88abb8;
+  --nk-display-amber: #edc58e;
+  --nk-gap-controls: 10px;
+  --nk-gap-specimens: 14px;
+  --nk-gap-learning: 16px;
+  --nk-panel-padding: 23px 22px 18px;
+  --nk-panel-radius: 8px;
+  --nk-scale: 1;
+  --nk-hit: 44px;
+  --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+  --serif: 'Fraunces', Georgia, serif;
+  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23ffffff' opacity='.055' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+}
