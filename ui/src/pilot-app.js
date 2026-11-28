@@ -11,10 +11,19 @@ if(root){
   const byId=id=>root.querySelector(`#${id}`);
   const lessons=pilotCatalog.lessons;
   const lessonById=new Map(lessons.map(lesson=>[lesson.id,lesson]));
+  const requestedLessonId=new URLSearchParams(location.search).get('lesson');
+  const hasLessonLink=lessonById.has(requestedLessonId);
   const lessonHost=byId('pilot-lesson'),lessonList=byId('pilot-lessons'),feedbackHost=byId('pilot-feedback'),finalHost=byId('pilot-final');
   const status=byId('pilot-status');
   let progress,renderer,activeId,feedbackRenderedFor=null,finalRendered=false;
 
+  function replacePilotLessonLink(id){
+    if(!hasLessonLink)return;
+    const url=new URL(location.href);
+    if(id)url.searchParams.set('lesson',id);
+    else url.searchParams.delete('lesson');
+    if(url.href!==location.href)history.replaceState(history.state,'',url);
+  }
   function input(labelText,name,{kind='text',options,placeholder}={}){
     const label=node('label',labelText),field=kind==='textarea'?node('textarea'):kind==='select'?node('select'):node('input');
     field.name=name;if(kind==='select'){
@@ -87,6 +96,7 @@ if(root){
   }
   function openLesson(id){
     const lesson=lessonById.get(id);if(!lesson)return;
+    replacePilotLessonLink(id);
     const muted=renderer?.audio.muted??false;
     renderer?.destroy();progress.endSession();activeId=id;feedbackRenderedFor=null;progress.startSession(id);status.textContent='';
     const port={reportProgress:snapshot=>{if(session)progress.saveLesson(id,session.exportState(),snapshot);refresh();if(snapshot.complete)renderFeedback(id);}};
@@ -124,12 +134,14 @@ if(root){
     byId('pilot-reset').addEventListener('click',()=>{
       if(!window.confirm('Reset all pilot course progress, first attempts, feedback, and questionnaire answers on this device? This cannot be undone.'))return;
       renderer?.destroy();renderer=undefined;progress.endSession();progress.reset();activeId=undefined;feedbackRenderedFor=null;finalRendered=false;
+      replacePilotLessonLink(null);
       lessonHost.replaceChildren(node('div','Choose a lesson to begin.','pilot-empty'));feedbackHost.hidden=true;finalHost.hidden=true;status.textContent=progress.storageAvailable?'Pilot progress reset.':progress.loadWarning??'Progress could not be removed from browser storage.';refresh();
     });
     window.addEventListener('pagehide',()=>{renderer?.stop();progress.endSession();});
     if(progress.loadWarning)status.textContent=progress.loadWarning;
     if(!progress.storageAvailable)status.textContent='Browser storage is unavailable. Progress will last only while this page remains open.';
-    if(progress.state.lastLessonId&&lessonById.has(progress.state.lastLessonId))openLesson(progress.state.lastLessonId);
+    const initialLessonId=hasLessonLink?requestedLessonId:progress.state.lastLessonId;
+    if(lessonById.has(initialLessonId))openLesson(initialLessonId);
     else{lessonHost.append(node('div','Choose a lesson to begin. Your progress will be saved on this device.','pilot-empty'));refresh();}
   }catch(error){status.textContent=`The pilot course could not open. ${error.message}`;}
 }

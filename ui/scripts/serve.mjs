@@ -1,19 +1,34 @@
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
+import { parseArgs } from 'node:util';
+
 const root = resolve(import.meta.dirname, '..');
-const port = Number(process.env.PORT || 5173);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const { values } = parseArgs({ options: { host: { type: 'string' }, port: { type: 'string' }, strictPort: { type: 'boolean' } } });
+const port = Number(values.port ?? process.env.PORT ?? 5173);
+const host = values.host ?? '127.0.0.1';
+const pages = new Set(['index', 'library', 'kit', 'playground', 'student', 'pilot', 'lesson', 'courses']);
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+
+function resolvePage(pathname) {
+  if (pathname === '/') return '/index.html';
+  if (/^\/courses\/[a-z0-9-]+\/?$/.test(pathname)) return '/courses.html';
+  const page = pathname.replace(/^\//, '').replace(/\/?$/, '').replace(/\.html$/, '');
+  if (pages.has(page)) return `/${page}.html`;
+  if (pathname === '/favicon.svg' || /^\/src\/[^/]+\.(js|css|webp|woff2)$/.test(pathname)) return pathname;
+  return null;
+}
+
 const server = http.createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    if (!(pathname === '/' || pathname === '/index.html' || pathname === '/library' || pathname === '/library.html' || pathname === '/kit' || pathname === '/kit.html' || pathname === '/playground' || pathname === '/playground.html' || pathname === '/student' || pathname === '/student.html' || pathname === '/pilot' || pathname === '/pilot.html' || pathname === '/lesson' || pathname === '/lesson.html' || pathname === '/favicon.svg' || /^\/src\/[^/]+\.(js|css)$/.test(pathname))) { res.writeHead(404).end('Not found'); return; }
-    const path = resolve(root, `.${pathname === '/' ? '/index.html' : pathname === '/library' ? '/library.html' : pathname === '/kit' ? '/kit.html' : pathname === '/playground' ? '/playground.html' : pathname === '/student' ? '/student.html' : pathname === '/pilot' ? '/pilot.html' : pathname === '/lesson' ? '/lesson.html' : pathname}`);
+    const route = resolvePage(decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
+    if (!route) { res.writeHead(404).end('Not found'); return; }
+    const path = resolve(root, `.${route}`);
     if (!path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
-    if (!(await stat(path)).isFile()) { res.writeHead(404).end(); return; }
-    res.writeHead(200, { 'Content-Type': `${types[extname(path)] || 'application/octet-stream'}; charset=utf-8`, 'Cache-Control': 'no-store' });
+    if (!(await stat(path)).isFile()) { res.writeHead(404).end('Not found'); return; }
+    res.writeHead(200, { 'Content-Type': types[extname(path)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(await readFile(path));
   } catch { res.writeHead(404).end('Not found'); }
 });
-server.listen(port, '127.0.0.1', () => console.log(`Nota is ready at http://localhost:${port}`));
-server.on('error', (error) => { console.error(error.message); process.exit(1); });
+server.listen(port, host, () => console.log(`Nota is ready at http://${host}:${port}`));
+server.on('error', error => { console.error(error.message); process.exit(1); });

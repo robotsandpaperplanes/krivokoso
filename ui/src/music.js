@@ -4,6 +4,16 @@ export const octave = (midi) => Math.floor(midi / 12) - 1;
 export const frequency = (midi) => 440 * 2 ** ((midi - 69) / 12);
 export const SHORTCUTS = { a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66, g: 67, y: 68, h: 69, u: 70, j: 71, k: 72 };
 export const STRINGS = [64, 59, 55, 50, 45, 40];
+export const LEGACY_PROGRESS_KEY = 'nota-progress-v1';
+
+export function readLegacyProgress(storage) {
+  try {
+    return JSON.parse((storage ?? globalThis.localStorage).getItem(LEGACY_PROGRESS_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
 export const lessons = [
   { id: 'notes', number: '01', title: 'Meet the notes', subtitle: 'A whole new kind of alphabet.', time: '3 min', icon: 'note', color: 'mint', category: 'THE BASICS', steps: [
     { title: 'Hello, C.', body: 'Music uses just seven letter names: A, B, C, D, E, F, and G. Let’s start with C. On a piano, C is the white key just to the left of two black keys.', guitar: 'Music uses seven letter names: A, B, C, D, E, F, and G. Let’s start with C. Find it on the A string, at fret 3.', task: 'Find and play a C.', notes: [0], demo: [60], hint: 'Look for a key labeled C. It is just before a group of two black keys.' },

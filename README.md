@@ -12,6 +12,7 @@ npm run dev
 
 | Local page | What opens |
 | --- | --- |
+| [Course Catalog](http://127.0.0.1:5173/courses) | Learner-facing courses and links to existing lessons |
 | [Pilot course](http://127.0.0.1:5173/pilot) | Ten-lesson learner course with saved progress, feedback and JSON export |
 | [Lesson Playground](http://127.0.0.1:5173/playground) | Editable JSON lessons, reusable templates and progress events |
 | [Student Preview](http://127.0.0.1:5173/student) | Three recovered lessons, learner navigation and temporary prerequisite progress |
@@ -20,6 +21,8 @@ npm run dev
 | [Component library](http://127.0.0.1:5173/library) | Categorized documentation for all 13 existing UI elements |
 | [UI Kit workshop](http://127.0.0.1:5173/kit) | Reusable controls, instruments and teaching displays |
 | [Original prototype](http://127.0.0.1:5173/) | Earlier four-lesson experience and practice studio |
+
+Course Details are available at `/courses/major-minor-triads-pilot` and `/courses/intervals`. The catalog reads progress from the Pilot and legacy lesson stores. Its language selector shares the UI Kit preference. Lesson pages use their existing content and renderer.
 
 The server binds to `127.0.0.1`. Use `PORT=5174 npm run dev` on macOS or Linux to select a different port. Sound uses browser synthesis and starts after a user interaction. Google Fonts are optional for local operation; the styles include system fallbacks. See [UI dependencies](ui/DEPENDENCIES.md) for browser and asset details.
 

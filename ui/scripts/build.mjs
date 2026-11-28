@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, 'dist');
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const file of ['index.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
+for (const file of ['index.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'courses.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
 const css = await readFile(resolve(root, 'src/styles.css'), 'utf8');
 const favicon = await readFile(resolve(root, 'favicon.svg'), 'utf8');
 const modules = await Promise.all(['music.js', 'audio.js', 'app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));

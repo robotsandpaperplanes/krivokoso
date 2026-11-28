@@ -71,3 +71,9 @@ The user's “Pilot Course Implementation” request on 2026-11-28 authorizes a 
 `LessonSession.exportState()` and `LessonSession.restore()` serialize and validate lesson-local state, including position, block completion, answers, attempts and hints. The renderer reports navigation and interaction changes to its host. The pilot adapter records first submissions separately from later attempts, hint usage, completion and learning session timestamps. Course completion reflects all ten locally completed lessons; it is not a mastery threshold. All lessons remain selectable and the 12-day schedule is advisory. Browser storage is device and origin specific; an export is the portable research record, not an import or account sync.
 
 The static `/pilot.html` page and self-contained `nota-pilot.html` bundle use the same registry, blocks, Exercise Engine, renderer and UI Kit. See the [implementation plan](IMPLEMENTATION_PLAN.md#pilot-course-implementation--2026-11-28) and [validation record](LESSON_FRAMEWORK_VALIDATION.md) for verification.
+
+## Course navigation
+
+`/courses` and `/courses/:id` share `courses.html`. The route host coordinates browser history, focus, scroll restoration and native view transitions. The shared course tile/hero and lesson path are documented in the [component library](../ui/COMPONENT_LIBRARY.md#course-navigation-views). The static build includes the course entry and assets, and `vercel.json` maps extensionless routes to the built HTML.
+
+The catalog composes the existing triad pilot and legacy Intervals lesson and reads each host’s progress adapter. It makes no writes to those stores. Pilot lessons link to `/pilot?lesson=<id>`, and Intervals links to `/?lesson=intervals`. Their existing lesson hosts still own learner state, restoration and practice. English and Russian are available in the navigation views through the shared UI Kit preference.

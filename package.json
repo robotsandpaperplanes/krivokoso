@@ -5,7 +5,7 @@
     "node": ">=20.11"
   },
   "scripts": {
-    "dev": "npm --prefix ui run dev",
+    "dev": "npm --prefix ui run dev --",
     "start": "npm run dev",
     "check": "npm --prefix ui run check",
     "test": "npm --prefix ui test",

@@ -110,6 +110,18 @@ The workshop has native HTML language and notation radio groups, Auto/PC/Touch s
 
 `getKitPreferences`, `setKitPreferences`, `kitNote`, `kitSpelling`, `kitChord`, `kitInterval`, `kitSemitones`, `kitText`, and `bindKitText` keep translated labels separate from MIDI/scoring. Languages are en/ru/es; notation letters/solfège is independent. Preference storage uses `nota-kit-preferences-v1` with session fallback. Do not replace pitches with translated strings in task logic.
 
+## Course navigation views
+
+[`src/course-view.js`](src/course-view.js) composes three light-DOM views. Load [`src/course.css`](src/course.css) after the kit stylesheet. The views use shared typography, colors, focus rings and the existing language preference. Their host supplies course content, completion counts, lesson states and navigation destinations.
+
+| Export | Inputs and behavior |
+| --- | --- |
+| `renderCourseHeader` | `locale`, optional `catalogHref`, optional `onLocaleChange`. The existing EN/RU/ES preference uses an arrow-key navigable radio group. It sets kit preferences and emits the shared `nota-preferences` event. `catalogHref` adds the Back link on detail pages. |
+| `renderCourseCatalog` | `courses`, `locale`, `detailsHref(course)`. Each full-width tile is one native link with a heading, description, illustration and native progress indicator. |
+| `renderCourseDetails` | `course`, `locale`, optional `lessonHref(lesson, course)` for navigation. It reuses the tile presentation as a hero and shows an ordered learning path. Available, completed and in-progress lessons can link to the existing lesson host. A `locked` state, when supplied by the host, has no link. Screen readers receive translated marker statuses and progress counts. |
+
+The shared presentation uses `data-course-container` (course ID) and `data-course-shared` (title, description, illustration and progress) as transition hooks. The route host owns history, focus restoration, and reduced-motion policy. The views render the supplied lesson state without computing prerequisites or writing progress.
+
 ## Implemented versus conceptual
 
 | Item | Status |
