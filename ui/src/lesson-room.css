@@ -103,4 +103,8 @@ nota-lesson-room .lesson-switches .nk-switch-copy small { display:none; }
   nota-lesson-room .lesson-task-actions { flex-wrap:wrap; }
   nota-lesson-room .lesson-controls { gap:10px; }
 }
+@media(max-width:400px) {
+  .room-phases { flex-wrap:wrap; }
+  .room-connector { display:none; }
+}
 @media(prefers-reduced-motion:reduce) { #room-practice,#room-explanation { animation:none; } }
