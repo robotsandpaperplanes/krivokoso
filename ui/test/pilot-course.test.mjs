@@ -94,6 +94,44 @@ test('first submissions survive retries, restart, reload and export; hints and t
   assert.equal(typeof memory.getItem(PILOT_PROGRESS_KEY),'string');
 });
 
+test('resuming a lesson retains saved attempts and records only new submissions', () => {
+  const memory = storage();
+  const lesson = pilotCatalog.lessons[1];
+  const { block, exercise } = task(lesson, 'find-d');
+  const store = new PilotProgress(pilotCatalog, memory);
+  const port = savePort(store, lesson);
+  const session = new LessonSession(lesson, port);
+  port.set(session);
+  session.index = lesson.blocks.indexOf(block);
+  const state = createExerciseState(exercise);
+  session.states.set(block.id, { exercise: state });
+  store.startSession(lesson.id);
+  collectNote(exercise, state, 61);
+  session.recordAttempt(block.id, submitAnswer(exercise, state));
+  store.endSession();
+  const original = store.state.lessons[lesson.id].firstAttempts[block.id];
+
+  const reload = new PilotProgress(pilotCatalog, memory);
+  reload.startSession(lesson.id);
+  const resumePort = savePort(reload, lesson);
+  const resumed = LessonSession.restore(lesson, reload.getLessonState(lesson.id), resumePort);
+  resumePort.set(resumed);
+  resumed.report();
+  const record = reload.state.lessons[lesson.id];
+  assert.equal(record.retryCounts[block.id], undefined);
+  assert.deepEqual(record.attemptHistory, [original]);
+
+  const resumedState = resumed.states.get(block.id).exercise;
+  resumed.recordAttempt(block.id, submitAnswer(exercise, resumedState));
+  collectNote(exercise, resumedState, 62);
+  resumed.recordAttempt(block.id, submitAnswer(exercise, resumedState));
+  assert.equal(record.retryCounts[block.id], 2);
+  assert.deepEqual(record.firstAttempts[block.id], original);
+  assert.deepEqual(record.attemptHistory.map(attempt => [attempt.attempt, attempt.answer, attempt.correct]), [
+    [1, [61], false], [2, [61], false], [3, [62], true],
+  ]);
+});
+
 test('course completion, feedback, questionnaire and manual reset persist without gating',()=>{
   const memory=storage(),store=new PilotProgress(pilotCatalog,memory);
   for(const lesson of pilotCatalog.lessons){
