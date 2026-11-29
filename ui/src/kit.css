@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;650;700&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+@import url('./kit-language-selector.css');
 
 @import url('./kit-tokens.css');
 @import url('./instrument-viewport.css');

@@ -1,3 +1,4 @@
+import { readMockCourses } from './course-mock-data.js';
 import { getKitPreferences, kitText } from './kit-i18n.js';
 import { lessons as legacyLessons, readLegacyProgress } from './music.js';
 import { pilotCatalog } from './pilot-content.js';
@@ -67,5 +68,6 @@ export function readCourses(language = getKitPreferences().language, storage) {
       description: russian ? 'Расстояние между двумя нотами.' : intervalLessons[0].subtitle,
       illustration: 'intervals',
     }, intervals),
+    ...readMockCourses(language),
   ];
 }

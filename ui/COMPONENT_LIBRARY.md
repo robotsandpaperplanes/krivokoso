@@ -126,11 +126,12 @@ The workshop has native HTML language and notation radio groups, Auto/PC/Touch s
 
 | Export | Inputs and behavior |
 | --- | --- |
-| `renderCourseHeader` | `locale`, optional `catalogHref`, optional `onLocaleChange`. The existing EN/RU/ES preference uses an arrow-key navigable radio group. It sets kit preferences and emits the shared `nota-preferences` event. `catalogHref` adds the Back link on detail pages. |
-| `renderCourseCatalog` | `courses`, `locale`, `detailsHref(course)`. Each full-width tile is one native link with a heading, description, illustration and native progress indicator. |
+| `renderLanguageSelector` | `locale`, optional `onLocaleChange`. Reusable EN/RU/ES arrow-key radio group for the application homepage. It sets the existing kit preference and emits `nota-preferences`. |
+| `renderCourseHeader` | `locale`, optional `catalogHref`. Compact brand header; `catalogHref` adds the Back link on detail pages. It contains no language selector. |
+| `renderCourseCatalog` | `courses`, `locale`, `detailsHref(course)`. The edge-to-edge grid uses two columns from 1024 px and one below. Each tile is one native link with a heading, description, illustration and native progress indicator. |
 | `renderCourseDetails` | `course`, `locale`, optional `lessonHref(lesson, course)` for navigation. It reuses the tile presentation as a hero and shows an ordered learning path. Available, completed and in-progress lessons can link to the existing lesson host. A `locked` state, when supplied by the host, has no link. Screen readers receive translated marker statuses and progress counts. |
 
-The shared presentation uses `data-course-container` (course ID) and `data-course-shared` (title, description, illustration and progress) as transition hooks. The route host owns history, focus restoration, and reduced-motion policy. The views render the supplied lesson state without computing prerequisites or writing progress.
+The shared presentation uses `data-course-container` (course ID) and `data-course-shared` (title, description, illustration and progress) as transition hooks. The route host owns history, focus restoration, and reduced-motion policy. The views render the supplied lesson state without computing prerequisites or writing progress. `course-mock-data.js` supplies four isolated presentation fixtures with noninteractive placeholder lesson lists; their progress is never persisted or passed to learning hosts.
 
 ## Implemented versus conceptual
 

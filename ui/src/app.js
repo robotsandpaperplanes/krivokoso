@@ -1,5 +1,7 @@
 import { NOTE_NAMES, noteName, octave, SHORTCUTS, STRINGS, lessons, scoreTaps, LEGACY_PROGRESS_KEY, readLegacyProgress } from './music.js';
 import { musicAudio } from './audio.js';
+import { getKitPreferences } from './kit-i18n.js';
+import { renderLanguageSelector } from './course-view.js';
 
 const paths = {
   sprout: '<path d="M12 21v-8M12 16C5 16 3 12 3 7c6 0 9 3 9 9ZM12 12c0-6 3-9 9-9 0 6-3 9-9 9Z"/>',
@@ -130,7 +132,13 @@ function renderProgress() {
   return `<section class="page-heading"><div><div class="eyebrow">EVERY SMALL STEP COUNTS</div><h1>Look how far you’ve come<span>.</span></h1><p>Your journey is yours. There’s no need to rush.</p></div><span class="level-tag">${icon('sparkle')} Beginner, becoming</span></section><section class="progress-stats"><div><span>LESSONS COMPLETE</span><strong>${state.completed.length}<small> / 4</small></strong><p>New things you can do</p></div><div><span>EXPERIENCE EARNED</span><strong>${state.completed.length * 30}<small> XP</small></strong><p>A little reward for showing up</p></div><div><span>NOTES PLAYED</span><strong>${state.notesPlayed}</strong><p>Every one was a small discovery</p></div></section><section class="journey-card"><div class="section-heading"><div><h2>Your first chapter</h2><p>The foundations of making music.</p></div><span class="progress-percent">${Math.round(state.completed.length / 4 * 100)}%</span></div><div class="journey-bar"><span style="width:${state.completed.length / 4 * 100}%"></span></div><div class="journey-lessons">${lessons.map(l => `<button data-action="lesson" data-lesson="${l.id}" class="journey-lesson"><span class="lesson-icon ${l.color}">${icon(state.completed.includes(l.id) ? 'check' : l.icon)}</span><div><h3>${l.title}</h3><p>${state.completed.includes(l.id) ? 'Completed · Ready to revisit' : `${l.time} · Ready when you are`}</p></div><span>${state.completed.includes(l.id) ? 'Play again' : 'Let’s try'} ${icon('arrow')}</span></button>`).join('')}</div></section><p class="storage-note">${icon('hint')} This prototype remembers your progress in this browser.</p>`;
 }
 function render() {
+  document.documentElement.lang = getKitPreferences().language;
   app.innerHTML = `${sideBar()}<div class="app-main">${header()}<main id="main-content">${state.view === 'learn' ? renderLearn() : state.view === 'practice' ? renderPractice() : renderProgress()}</main></div>`;
+  if (state.view === 'learn' && !currentLesson) {
+    const picker = renderLanguageSelector({ locale: getKitPreferences().language });
+    picker.classList.add('homepage-language');
+    app.querySelector('.topbar-right').prepend(picker);
+  }
 }
 function highlightNote(midi, duration = 500) {
   const scope = currentLesson ? dialogRoot : app;
@@ -216,6 +224,7 @@ function openLesson(id, launchControl = document.activeElement) {
   const dialog = document.querySelector('#lesson-dialog');
   dialog.addEventListener('cancel', event => { event.preventDefault(); closeLesson(); });
   renderLesson();
+  app.querySelector('.homepage-language')?.remove();
   dialog.showModal();
 }
 function renderLesson() {
@@ -460,6 +469,9 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.addEventListener('pagehide', () => { stopMetronome(); stopTimers(); });
+window.addEventListener('nota-preferences', () => {
+  document.documentElement.lang = getKitPreferences().language;
+});
 render();
 const linkedLegacyLesson = lessons.find(lesson => lesson.id === new URLSearchParams(location.search).get('lesson'));
 if (linkedLegacyLesson) {

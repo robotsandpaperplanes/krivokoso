@@ -38,18 +38,13 @@ function localized(value, locale) {
   return typeof value === 'string' ? value : value?.[locale] ?? value?.en ?? '';
 }
 
-export function renderCourseHeader({ locale = 'en', catalogHref, onLocaleChange } = {}) {
-  const header = element('header', 'course-header');
-  const top = element('div', 'course-header-top');
-  const brand = element('span', 'kit-brand', 'nota');
-  brand.append(element('span', '', '.'));
-
-  const picker = element('div', 'mode-picker preference-picker course-language');
+export function renderLanguageSelector({ locale = 'en', onLocaleChange } = {}) {
+  const picker = element('div', 'mode-picker preference-picker course-language nota-language-selector');
   picker.setAttribute('role', 'radiogroup');
   picker.setAttribute('aria-label', kitText('Interface language', {}, locale));
 
   const buttons = languages.map(([language, name]) => {
-    const button = element('button', '', language.toUpperCase());
+    const button = element('button', 'nota-language-option', language.toUpperCase());
     button.type = 'button';
     button.lang = language;
     button.dataset.language = language;
@@ -90,7 +85,15 @@ export function renderCourseHeader({ locale = 'en', catalogHref, onLocaleChange 
 
   updateSelection(courseCopy[locale] ? locale : 'en');
   picker.append(...buttons);
-  top.append(brand, picker);
+  return picker;
+}
+
+export function renderCourseHeader({ locale = 'en', catalogHref } = {}) {
+  const header = element('header', 'course-header');
+  const top = element('div', 'course-header-top');
+  const brand = element('span', 'kit-brand', 'nota');
+  brand.append(element('span', '', '.'));
+  top.append(brand);
   header.append(top);
 
   if (catalogHref) {
@@ -147,8 +150,9 @@ export function renderCourseCatalog({ courses, locale = 'en', detailsHref }) {
   const main = element('main', 'course-main course-catalog');
   const title = element('h1', 'course-catalog-title', (courseCopy[locale] ?? courseCopy.en).courses);
   title.tabIndex = -1;
-  main.append(title);
-  for (const course of courses) main.append(coursePresentation(course, { locale, href: detailsHref(course) }));
+  const grid = element('div', 'course-grid');
+  for (const course of courses) grid.append(coursePresentation(course, { locale, href: detailsHref(course) }));
+  main.append(title, grid);
   return main;
 }
 
