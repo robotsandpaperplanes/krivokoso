@@ -14,6 +14,19 @@ let entry;
 let activeCourse;
 let pendingTransition;
 
+// Earlier experimental previews used course and lesson fragments on the catalog URL.
+const previewBookmark = new URL(location.href);
+if (['/courses', '/courses/', '/courses.html'].includes(previewBookmark.pathname) && previewBookmark.hash) {
+  import('./expansion-content.js').then(({ expansionCourses }) => {
+    const id = previewBookmark.hash.slice(1);
+    const knownId = expansionCourses.some(course => course.id === id || course.lessons.some(lesson => lesson.id === id));
+    if (knownId && location.href === previewBookmark.href) {
+      previewBookmark.pathname = '/experimental-courses';
+      location.replace(previewBookmark.href);
+    }
+  }).catch(() => { /* The main catalog remains available if the experimental preview cannot load. */ });
+}
+
 function courseId(pathname) {
   return /^\/courses\/([a-z0-9-]+)\/?$/.exec(pathname)?.[1];
 }

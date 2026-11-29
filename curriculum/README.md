@@ -11,6 +11,7 @@ The handoff documents record the confirmed goal of bite-sized music theory lesso
 | [Lesson schema](LESSON_SCHEMA.md) | Proposed lesson worksheet and illustrative data fields |
 | [Handoff roadmap](ROADMAP.md) | Historical migration priorities and proposed exit conditions |
 | [Content inventory](content/README.md) | Recovered runnable examples, source paths and approval status |
+| [Experimental courses](EXPANSION.md) | Implemented experimental curriculum with recommended prerequisites, outcomes and lesson order |
 | [Pilot course proposal](PILOT_COURSE_PROPOSAL.md) | Original longitudinal interval and chord design proposal and evaluation plan |
 | [Pilot implementation decision](DECISIONS.md#pilot-course-implementation--2026-11-28) | User-authorized ten-lesson pilot scope and policy; production curriculum remains open |
 

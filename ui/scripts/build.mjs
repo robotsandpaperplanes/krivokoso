@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, 'dist');
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const file of ['index.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'courses.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
+for (const file of ['index.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'courses.html', 'experimental-courses.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
 const css = await readFile(resolve(root, 'src/styles.css'), 'utf8');
 const favicon = await readFile(resolve(root, 'favicon.svg'), 'utf8');
 const modules = await Promise.all(['music.js', 'audio.js', 'app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
@@ -80,13 +80,14 @@ const libraryStandalone=(await readFile(resolve(root,'library.html'),'utf8'))
 await writeFile(resolve(dist,'nota-library.html'),libraryStandalone);
 console.log('Built library.html and bundled nota-library.html (room preview uses adjacent nota-lesson.html).');
 
-const playgroundModules = await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','music.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','lesson-content.js','lesson-workshop.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
+const playgroundModules = await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','music.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','lesson-content.js','lesson-workshop.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
 const playgroundScript=playgroundModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
 validateBundle(playgroundScript);
 const playgroundStandalone=(await readFile(resolve(root,'playground.html'),'utf8'))
   .replaceAll('href="/kit"','href="nota-kit.html"').replaceAll('href="/playground"','href="nota-playground.html"').replaceAll('href="/library#block-introduction"','href="nota-library.html#block-introduction"')
   .replaceAll('href="/student"','href="nota-student.html"')
   .replace('<link rel="stylesheet" href="/src/kit.css">',`<style>${kitCss}</style>`)
+  .replace('<link rel="stylesheet" href="/src/kit-explainer.css">',`<style>${explainerCss}</style>`)
   .replace('<link rel="stylesheet" href="/src/lesson-workshop.css">',`<style>${workshopCss}</style>`)
   .replace('href="/favicon.svg"',`href="data:image/svg+xml,${encodeURIComponent(favicon)}"`)
   .replace('<script type="module" src="/src/lesson-workshop.js"></script>',`<script type="module">${playgroundScript}</script>`);
@@ -94,13 +95,15 @@ await writeFile(resolve(dist,'nota-playground.html'),playgroundStandalone);
 console.log('Built standalone dist/nota-playground.html.');
 
 // Learner host uses the same registry, blocks, exercise engine and renderer.
-const studentModules = await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','student-content.js','student-session.js','student-preview.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
+const studentModules = await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','student-content.js','student-session.js','student-preview.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
 const studentScript=studentModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
 validateBundle(studentScript);
 const studentStandalone=(await readFile(resolve(root,'student.html'),'utf8'))
+  .replaceAll('href="/experimental-courses"','href="nota-courses.html"')
   .replaceAll('href="/student"','href="nota-student.html"')
   .replaceAll('href="/kit"','href="nota-kit.html"').replaceAll('href="/playground"','href="nota-playground.html"').replaceAll('href="/library"','href="nota-library.html"')
   .replace('<link rel="stylesheet" href="/src/kit.css">',`<style>${kitCss}</style>`)
+  .replace('<link rel="stylesheet" href="/src/kit-explainer.css">',`<style>${explainerCss}</style>`)
   .replace('<link rel="stylesheet" href="/src/lesson-workshop.css">',`<style>${workshopCss}</style>`)
   .replace('href="/favicon.svg"',`href="data:image/svg+xml,${encodeURIComponent(favicon)}"`)
   .replace('<script type="module" src="/src/student-preview.js"></script>',`<script type="module">${studentScript.replaceAll('</script','<\\/script')}</script>`);
@@ -109,14 +112,32 @@ console.log('Built standalone dist/nota-student.html.');
 
 // Pilot delivery uses the same lesson framework with its independent local progress adapter.
 const pilotCss = await readFile(resolve(root,'src/pilot.css'),'utf8');
-const pilotModules = await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','pilot-content.js','pilot-progress.js','pilot-app.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
+const pilotModules = await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','pilot-content.js','pilot-progress.js','pilot-app.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
 const pilotScript=pilotModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
 validateBundle(pilotScript);
 const pilotStandalone=(await readFile(resolve(root,'pilot.html'),'utf8'))
   .replace('<link rel="stylesheet" href="/src/kit.css">',`<style>${kitCss}</style>`)
+  .replace('<link rel="stylesheet" href="/src/kit-explainer.css">',`<style>${explainerCss}</style>`)
   .replace('<link rel="stylesheet" href="/src/lesson-workshop.css">',`<style>${workshopCss}</style>`)
   .replace('<link rel="stylesheet" href="/src/pilot.css">',`<style>${pilotCss}</style>`)
   .replace('href="/favicon.svg"',`href="data:image/svg+xml,${encodeURIComponent(favicon)}"`)
   .replace('<script type="module" src="/src/pilot-app.js"></script>',`<script type="module">${pilotScript.replaceAll('</script','<\\/script')}</script>`);
 await writeFile(resolve(dist,'nota-pilot.html'),pilotStandalone);
 console.log('Built standalone dist/nota-pilot.html.');
+
+
+// The experimental catalog shares the learner renderer and carries its own seed and progress.
+const expansionCss = await readFile(resolve(root, 'src/expansion.css'), 'utf8');
+const expansionModules = await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','curriculum-music.js','curriculum-exercises.js','expansion-content.js','expansion-progress.js','expansion-app.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
+const expansionScript = expansionModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
+validateBundle(expansionScript);
+const expansionStandalone = (await readFile(resolve(root,'experimental-courses.html'),'utf8'))
+  .replaceAll('href="/student.html"','href="nota-student.html"')
+  .replace('<link rel="stylesheet" href="/src/kit.css">',`<style>${kitCss}</style>`)
+  .replace('<link rel="stylesheet" href="/src/kit-explainer.css">',`<style>${explainerCss}</style>`)
+  .replace('<link rel="stylesheet" href="/src/lesson-workshop.css">',`<style>${workshopCss}</style>`)
+  .replace('<link rel="stylesheet" href="/src/expansion.css">',`<style>${expansionCss}</style>`)
+  .replace('href="/favicon.svg"',`href="data:image/svg+xml,${encodeURIComponent(favicon)}"`)
+  .replace('<script type="module" src="/src/expansion-app.js"></script>',`<script type="module">${expansionScript.replaceAll('</script','<\\/script')}</script>`);
+await writeFile(resolve(dist,'nota-courses.html'),expansionStandalone);
+console.log('Built courses.html, experimental-courses.html, and standalone dist/nota-courses.html.');

@@ -15,6 +15,7 @@ npm run dev
 | [Course Catalog](http://127.0.0.1:5173/courses) | Learner-facing courses and links to existing lessons |
 | [Pilot course](http://127.0.0.1:5173/pilot) | Ten-lesson learner course with saved progress, feedback and JSON export |
 | [Lesson Playground](http://127.0.0.1:5173/playground) | Editable JSON lessons, reusable templates and progress events |
+| [Experimental courses](http://127.0.0.1:5173/experimental-courses) | Seven short courses from intervals to mixed chord recognition |
 | [Student Preview](http://127.0.0.1:5173/student) | Three recovered lessons, learner navigation and temporary prerequisite progress |
 | [Learning Blocks](http://127.0.0.1:5173/library#block-introduction) | Interactive block documentation using the generic renderer |
 | [Lesson room](http://127.0.0.1:5173/lesson) | Current C-major chord explanation and piano or guitar practice |
@@ -53,3 +54,5 @@ Create structured lessons using the [authoring guide](docs/CONTENT_AUTHORING.md)
 Student Preview uses the same renderer and blocks with the structured [preview catalog](ui/src/student-content.js). Its three source topic groups are prototype material, not an approved track taxonomy. Completing notes opens intervals, then C-major construction, using a tab-local prerequisite fixture. Switching lessons retains answers and position; restarting a lesson keeps completion credit for prerequisite access. Reload clears preview progress. See the [decision register](curriculum/DECISIONS.md#curriculum-integration-vertical-slice--2026-11-28), [implementation plan](docs/IMPLEMENTATION_PLAN.md#curriculum-integration-vertical-slice--2026-11-28) and [verification record](docs/LESSON_FRAMEWORK_VALIDATION.md).
 
 The separate [pilot course](http://127.0.0.1:5173/pilot) implements the ten-lesson [pilot proposal](curriculum/PILOT_COURSE_PROPOSAL.md). It saves progress and optional research feedback in this browser's localStorage, resumes the last lesson and step, preserves first submissions alongside retries, and offers anonymous JSON export and a confirmed manual reset. Lessons are freely accessible; the suggested 12-day pace is advisory. Clearing browser data or changing devices does not transfer progress. This pilot does not alter Student Preview or the legacy course.
+
+Open **Browse experimental courses** from Student Preview, or serve `ui/dist/experimental-courses.html`. The standalone entry is `ui/dist/nota-courses.html`. Recommended prerequisites appear in each course overview, and every lesson is available for review. Experimental practice and completion use their own browser storage. The [curriculum and concept map](curriculum/EXPANSION.md) describes the sequence, study time and assessment coverage.

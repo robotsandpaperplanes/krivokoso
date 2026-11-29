@@ -48,12 +48,30 @@ const mixed=template('mixed','Mixed theory and practice',[practice('independent-
 export const lessonTemplates=[theory,guided,ear,review,mixed];
 // Catalog examples exercise every registered block with the same runtime renderer.
 export function catalogLesson(type){
+  if(type==='interactive-demonstration'){
+    const lesson=base('catalog-interactive-demonstration','Interactive demonstration preview','Compare the two adjacent intervals in D♭ major.','template');
+    lesson.provenance.sources=['ui/COMPONENT_LIBRARY.md'];
+    lesson.objectives=['Compare the four- and three-semitone gaps in a major triad.'];
+    lesson.blocks=[block('preview',type,'Compare the two thirds in D♭ major',{
+      text:'Listen as the notes of D♭ major play from low to high, then together. Compare the four-semitone gap from D♭ to F with the three-semitone gap from F to A♭.',
+      component:'explainer',
+      intervalStructure:{root:61,intervals:[4,3],labels:['D♭4','F4','A♭4']},
+    })];
+    return done(lesson);
+  }
+  if(type==='knowledge-check'){
+    const lesson=base('catalog-knowledge-check','Knowledge check preview','Identify an interval by listening.','template');
+    const {notes,pattern,durationMs}=ear.blocks[0].config;
+    lesson.objectives=[ear.exercises.identify.objective];
+    lesson.exercises.identify={...ear.exercises.identify,audio:{notes,pattern,durationMs}};
+    lesson.blocks=[block('preview',type,'Identify the distance',{exerciseId:'identify'})];
+    return done(lesson);
+  }
   const configs={
     introduction:{text:sample.task},explanation:{text:sample.body,details:sample.hint},definition:{term:'Major third',text:sample.body},
-    'interactive-demonstration':{text:sample.task,component:'interval',rootMidi:60,value:4},
     'audio-example':{text:sample.task,notes:[60,64],pattern:'sequence',durationMs:550},
     comparison:{text:'Compare the two distances from C.',examples:[{label:'Major second',text:intervalSource.steps[0].task,notes:[60,62],pattern:'sequence',durationMs:550},{label:'Major third',text:sample.task,notes:[60,64],pattern:'sequence',durationMs:550}]},
-    'practice-instructions':{text:sample.task},'guided-practice':{exerciseId:'third'},'independent-practice':{exerciseId:'third'},'knowledge-check':{exerciseId:'third'},
+    'practice-instructions':{text:sample.task},'guided-practice':{exerciseId:'third'},'independent-practice':{exerciseId:'third'},
     hint:{text:sample.hint},feedback:{tone:'retry',text:sample.hint},summary:{text:sample.body},'lesson-completion':{text:'You played C and E, a major third.'},
   };
   return template(`catalog-${type}`,`${type.replaceAll('-',' ')} preview`,[block('preview',type,'C → E',configs[type])]);

@@ -2,8 +2,9 @@
 export type BlockType = 'introduction' | 'explanation' | 'definition' | 'interactive-demonstration' | 'audio-example' | 'comparison' | 'practice-instructions' | 'guided-practice' | 'independent-practice' | 'knowledge-check' | 'hint' | 'feedback' | 'summary' | 'lesson-completion';
 export interface CopyConfig { text: string; details?: string; }
 export interface DefinitionConfig extends CopyConfig { term: string; }
-export type DemoConfig = CopyConfig & ({component:'piano'|'fretboard'} | {component:'interval';rootMidi:number;value?:number});
-export interface AudioConfig extends CopyConfig { notes: number[]; pattern: 'sequence' | 'together'; durationMs: number; }
+export type DemoConfig = CopyConfig & ({component:'piano'|'fretboard'} | {component:'interval';rootMidi:number;value?:number} | {component:'explainer';intervalStructure:{root?:number;intervals:number[];labels?:string[]}});
+type AudioStimulus = { notes: number[]; pattern: 'sequence' | 'together'; durationMs: number; };
+export interface AudioConfig extends CopyConfig, AudioStimulus {}
 export interface ComparisonConfig extends CopyConfig { examples: [AudioConfig & {label:string}, AudioConfig & {label:string}]; }
 export interface ExerciseConfig { exerciseId: string; }
 export interface BlockConfigs {
@@ -17,7 +18,7 @@ export type BlockCompletion<K extends BlockType> = K extends 'guided-practice'|'
 export type LearningBlock = {[K in BlockType]: { id:string; type:K; title:string; optional?:boolean; completion:BlockCompletion<K>; config:BlockConfigs[K] }}[BlockType];
 interface ExerciseBase { id:string; objective:string; instructions:string; hints:string[]; feedback:{correct:string;incorrect:string}; retry:{maxAttempts:number|null}; completion:{correctAnswers:1}; }
 export interface NoteExercise extends ExerciseBase { type:'note-selection'; initial:{notes:number[]}; interaction:{instrument:'piano'|'fretboard'; mode:'pitch-class-set'|'midi-sequence'; count:number}; answer:number[]; }
-export interface ChoiceExercise extends ExerciseBase { type:'choice'; initial:{choice:string|null}; interaction:{options:{value:string;label:string}[]}; answer:string; }
+export interface ChoiceExercise extends ExerciseBase { type:'choice'; initial:{choice:string|null}; interaction:{options:{value:string;label:string}[]}; answer:string; audio?: AudioStimulus; referenceAudio?: AudioStimulus; }
 export type Exercise = NoteExercise | ChoiceExercise;
 export interface LessonDefinition {
   schemaVersion:1; contentVersion:string; id:string; title:string; description:string;

@@ -23,6 +23,12 @@ Add a lesson definition and its group membership, record real provenance, and re
 
 Completion credit opens the fixture prerequisites during this visit and survives restarting/repeating a lesson. Answers, attempts, hint use and position survive switching lessons; reload resets all preview progress. This catalog and fixture do not settle production course taxonomy, mastery, storage or migration rules.
 
+## Authoring experimental expansion lessons
+
+Add lessons to the shared [expansion catalog](../ui/src/expansion-content.js). Use the [curriculum progression](../curriculum/EXPANSION.md) to choose the roots, structures and inversions a lesson can draw from. Give generated sets stable IDs and reserve fixed exercises for demonstrations and controlled assessment. The [exercise contracts](EXERCISE_TYPES.md) describe the expansion configuration. For Playground testing, provide a concrete fixed lesson or export a materialized seed's lesson definition; the Playground accepts schema-v1 exercises.
+
+Set `component: "explainer"` on interactive demonstrations to show a spelled example at proportional semitone distances. For example, `intervalStructure: {root: 60, intervals: [3, 3], labels: ["C", "E♭", "G♭"]}` shows a C diminished triad. A listening question uses a choice exercise with `audio` to keep its stimulus available while the learner selects an answer. To provide a pitch reference, add `referenceAudio` with a single root pitch in a separate register when appropriate. Keep listening labels focused on the response and leave pitch diagrams for guided demonstrations.
+
 ## Maintaining the reference snapshots
 
 Runtime fixture adapters live in `ui/src/lesson-content.js` to preserve links to recovered legacy wording. Files in `docs/lesson-examples` are authoring snapshots, not a second runtime catalog. After intentionally changing a fixture, regenerate its snapshots from the root:

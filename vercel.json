@@ -5,6 +5,7 @@
   "rewrites": [
     { "source": "/courses/:id", "destination": "/courses.html" },
     { "source": "/courses", "destination": "/courses.html" },
+    { "source": "/experimental-courses", "destination": "/experimental-courses.html" },
     { "source": "/pilot", "destination": "/pilot.html" },
     { "source": "/student", "destination": "/student.html" },
     { "source": "/playground", "destination": "/playground.html" },
