@@ -248,13 +248,6 @@
   white-space: nowrap;
 }
 
-html[lang='ru'] .course-main .course-catalog-title,
-html[lang='ru'] .course-main .course-title,
-html[lang='ru'] .course-path-title {
-  font-family: var(--sans);
-  letter-spacing: -0.033em;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .course-tile:hover { filter: brightness(1.025); }
   a.course-path-entry:hover .course-path-title { text-decoration: underline; text-underline-offset: 0.19em; }
