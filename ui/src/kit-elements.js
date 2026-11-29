@@ -155,7 +155,7 @@ class NotaFader extends NotaRange {
 }
 
 class NotaInstrument extends NotaControl {
-  static observedAttributes=[...NotaControl.observedAttributes,'labels','disabled'];
+  static observedAttributes=[...NotaControl.observedAttributes,'labels','disabled','hidden'];
   constructor(){super();this.active=new Map();}
   get labels(){return this.hasAttribute('labels');}
   set labels(v){this.toggleAttribute('labels',Boolean(v));}
@@ -167,10 +167,10 @@ class NotaInstrument extends NotaControl {
       b.querySelector('.nk-note-label').textContent=kitNote(midi,{octave:false});
       b.setAttribute('aria-label',this.timbre==='piano'?kitText('Play {note}',{note:kitNote(midi)}):kitText('Play {note}, string {string}, {fret}',{note:kitNote(midi),string:Number(b.dataset.string)+1,fret:Number(b.dataset.fret)===0?kitText('open'):kitText('fret {n}',{n:b.dataset.fret})}));
     });
-    if(this.disabled)this.allNotesOff();
+    if(this.disabled||this.hidden)this.allNotesOff();
   }
   noteStart(token,element,source){
-    if(!element||this.disabled||this.active.get(token)?.element===element)return;
+    if(!element||this.disabled||this.hidden||this.active.get(token)?.element===element)return;
     this.noteStop(token);
     const midi=Number(element.dataset.midi),voiceId=`${this.uid}-${token}`;
     this.active.set(token,{element,midi,voiceId});element.classList.add('is-playing');
@@ -207,7 +207,7 @@ class NotaInstrument extends NotaControl {
     });
     this.on(document,'keyup',e=>{this.noteStop(`key-${e.code}`);this.noteStop(`shortcut-${e.key.toLowerCase()}`);});
     if(this.timbre==='piano')this.on(document,'keydown',e=>{
-      if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[role=slider],[role=radio],nota-fretboard,nota-rhythm-pad,nota-chord-builder,nota-interval-meter,[contenteditable=true]'))return;
+      if(this.disabled||this.hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[role=slider],[role=radio],nota-fretboard,nota-rhythm-pad,nota-chord-builder,nota-interval-meter,[contenteditable=true]'))return;
       const midi=KIT_SHORTCUTS[e.key.toLowerCase()];if(midi===undefined)return;
       const button=this.querySelector(`[data-midi="${midi}"]`);if(button){e.preventDefault();this.noteStart(`shortcut-${e.key.toLowerCase()}`,button,'keyboard');}
     });

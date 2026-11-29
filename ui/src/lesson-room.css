@@ -57,9 +57,8 @@ nota-lesson-room .lesson-controls .lesson-control-hint { display:none; }
 nota-lesson-room .lesson-switches { display:flex; flex-direction:row; gap:16px; }
 nota-lesson-room .lesson-switches .nk-switch { flex-direction:column; gap:8px; align-items:flex-start; }
 nota-lesson-room .lesson-switches .nk-switch-copy small { display:none; }
-nota-lesson-room .lesson-instrument .nk-keyboard { height:clamp(150px,21vh,225px); }
-nota-lesson-room .lesson-instrument .nk-piano-shell { width:100%; }
 .room-success { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:15px 20px; border:1px solid #b5a37570; border-radius:7px; background:var(--grain),linear-gradient(110deg,#354344,#273641); }
+.room-success:not(.is-visible) { visibility:hidden; }
 .room-success>div { display:flex; align-items:center; gap:17px; }
 .room-success-check { color:#ead19b; font-size:28px; }
 .room-success h2 { font:500 20px/1.3 var(--serif); color:#e7dfc8; margin:0 0 4px; }
@@ -103,6 +102,9 @@ nota-lesson-room .lesson-instrument .nk-piano-shell { width:100%; }
   nota-lesson-room .lesson-main-panel .nk-screen-lesson { grid-template-columns:1fr; gap:12px; }
   nota-lesson-room .lesson-task-actions { flex-wrap:wrap; }
   nota-lesson-room .lesson-controls { gap:10px; }
-  nota-lesson-room .lesson-instrument .nk-piano-shell { width:max-content; min-width:100%; }
+}
+@media(max-width:400px) {
+  .room-phases { flex-wrap:wrap; }
+  .room-connector { display:none; }
 }
 @media(prefers-reduced-motion:reduce) { #room-practice,#room-explanation { animation:none; } }

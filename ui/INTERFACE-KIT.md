@@ -8,6 +8,8 @@ Ash-blue metal panels, ivory controls, amber state lights, knurled knobs, walnut
 
 `--nk-scale` scales visual details. `--nk-hit` sets minimum control height, segment width, black-key width, and fret-cell size. The workshop uses `hitSize(mode, scale)` from `kit-model.js`: PC targets never shrink below 44 CSS pixels, touch targets never below 56. Scaling above 100% increases both. Auto uses the primary pointer's coarse/fine media query; a manual override supports hybrid devices. Large keyboards and fretboards scroll inside their panels instead of squeezing targets or overlapping hit areas. A scroll rail remains available because playable surfaces use pointer capture for glissando.
 
+Use [Instrument Viewport](COMPONENT_LIBRARY.md#instrument-viewport) when piano and fretboard share a space. Both controls fill the same responsive slot, with space reserved for the scroll rail.
+
 ## Use a control
 
 Load `src/kit.css` and import `src/kit-elements.js`. The stylesheet includes the workshop layout and shared typography; scope or split those global rules when integrating it into another page.

@@ -9,11 +9,20 @@ import { matchesChord, hitSize } from './kit-model.js';
 const lessonAudio=new KitAudio();
 const lessonElements=Object.fromEntries([...document.querySelectorAll('[id]')].map(element=>[element.id,element]));
 const lessonTranslate=bindKitText(document);
+const instrumentTranslate=bindKitText(lessonElements['lesson-instrument']);
 const lessonNotes=new Set();
 let lessonVoice='piano',lessonLastNote=null,lessonResult='',lessonSaved=true,lessonIsSounding=false;
 const lessonPointer=matchMedia('(pointer: coarse)');
-let lessonFeedback=()=>kitText('Tap three notes below, one at a time. We will remember them.');
-function lessonStatus(copy){lessonFeedback=typeof copy==='function'?copy:()=>kitText(copy);lessonElements['task-feedback'].textContent=lessonFeedback();}
+const lessonFeedbackCopy={
+  initial:()=>kitText('Tap three notes below, one at a time. We will remember them.'),
+  selected:()=>kitText('Keep going. Add another different note.'),
+  collected:()=>kitText('Three notes collected. Listen, then check your chord.'),
+  success:()=>kitText('✓ You built {chord}. Three notes, one new sound.',{chord:kitChord([60,64,67])}),
+  retry:()=>kitText('↺ Try {notes}. Clear the notes or play a different one.',{notes:[60,64,67].map(midi=>kitNote(midi,{octave:false})).join(' · ')}),
+  audioError:()=>kitText('Audio is unavailable in this browser. The visual controls still work.')
+};
+let lessonFeedback='initial';
+function lessonStatus(state){lessonFeedback=state;lessonElements['task-feedback'].textContent=lessonFeedbackCopy[state]();}
 function renderLessonTask(){
   const notes=[...lessonNotes].sort((a,b)=>a-b);
   lessonElements['task-title'].textContent=kitText('Build {chord}',{chord:kitChord([60,64,67])});
@@ -23,17 +32,17 @@ function renderLessonTask(){
   lessonElements['hear-task'].disabled=notes.length===0;
   lessonElements['reset-task'].disabled=notes.length===0;
   document.querySelector('.lesson-task').dataset.result=lessonResult;
-  lessonElements['task-feedback'].textContent=lessonFeedback();
-  lessonElements['lesson-console'].setPractice({count:notes.length,message:lessonFeedback(),status:lessonResult});
+  const message=lessonFeedbackCopy[lessonFeedback]();
+  lessonElements['task-feedback'].textContent=message;
+  lessonElements['lesson-console'].setPractice({count:notes.length,message,status:lessonResult,reserveMessages:Object.values(lessonFeedbackCopy).map(copy=>copy())});
 }
 function renderLesson(){
   const prefs=getKitPreferences();document.documentElement.lang=prefs.language;document.body.dataset.notation=prefs.notation;
   lessonTranslate();document.title=kitText('Nota — Your first chord');
   for(const key of ['language','notation'])document.querySelectorAll(`button[data-${key}]`).forEach(button=>{const selected=button.dataset[key]===prefs[key];button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1;});
-  lessonElements['lesson-instrument-title'].textContent=kitText(lessonVoice==='piano'?'The piano':'The fretboard');
-  lessonElements['lesson-instrument-range'].textContent=lessonVoice==='piano'?kitText('25 NOTES · {from}—{to}',{from:kitNote(60),to:kitNote(84)}):kitText('6 STRINGS / FRETS 0—12');
+  instrumentTranslate();
+  lessonElements['lesson-piano-range'].textContent=kitText('25 NOTES · {from}—{to}',{from:kitNote(60),to:kitNote(84)});
   lessonElements['lesson-last-note'].value=lessonLastNote===null?kitText('READY'):kitNote(lessonLastNote);
-  lessonElements['lesson-playing-hint'].textContent=kitText(lessonVoice==='piano'?'Mouse or A–K · Hold to sustain · Release to stop':'Click a fret · 0 = open string · Use any octave');
   lessonElements['lesson-sound-status'].textContent=kitText(lessonAudio.muted?'Sound off':lessonIsSounding?'Playing':'Ready to play');
   lessonElements['lesson-save-label'].textContent=kitText(lessonSaved?'Language & note names saved':'For this session');
   renderLessonTask();
@@ -42,7 +51,7 @@ function silenceLesson(){lessonElements['lesson-explainer'].stop();lessonElement
 function auditionLesson(notes,duration=1000){lessonAudio.stopPreviews();notes.forEach(note=>lessonAudio.note(note,lessonVoice,duration));}
 function setLessonInstrument(value){
   silenceLesson();lessonVoice=value;lessonLastNote=null;document.body.dataset.instrument=value;
-  lessonNotes.clear();lessonResult='';lessonElements['lesson-room'].setCompleted(false);lessonStatus('Tap three notes below, one at a time. We will remember them.');
+  lessonNotes.clear();lessonResult='';lessonElements['lesson-room'].setCompleted(false);lessonStatus('initial');
   for(const instrument of ['piano','guitar']){const node=lessonElements[`lesson-${instrument}`];node.hidden=instrument!==value;node.disabled=instrument!==value||lessonElements['lesson-room'].phase!=='practice';}
   renderLesson();
 }
@@ -76,7 +85,7 @@ document.addEventListener('noteon',event=>{
   if(!lessonNotes.has(note)){
     if(lessonNotes.size===3)lessonNotes.delete(lessonNotes.values().next().value);
     lessonNotes.add(note);lessonResult='';lessonElements['lesson-room'].setCompleted(false);
-    lessonStatus(()=>kitText(lessonNotes.size===3?'Three notes collected. Listen, then check your chord.':'Keep going. Add another different note.'));
+    lessonStatus(lessonNotes.size===3?'collected':'selected');
   }
   renderLesson();
 });
@@ -87,12 +96,12 @@ document.addEventListener('activate',event=>{
   if(event.target.id==='hear-task')auditionLesson([...lessonNotes],1600);
   if(event.target.id==='check-task'){
     const correct=matchesChord([...lessonNotes]);lessonResult=correct?'success':'retry';
-    lessonStatus(()=>kitText(correct?'✓ You built {chord}. Three notes, one new sound.':'↺ Try {notes}. Clear the notes or play a different one.',{chord:kitChord([60,64,67]),notes:[60,64,67].map(midi=>kitNote(midi,{octave:false})).join(' · ')}));
+    lessonStatus(lessonResult);
     lessonElements['lesson-room'].setCompleted(correct);
     if(correct)auditionLesson([...lessonNotes],1600);renderLessonTask();
   }
 });
-function resetLessonPractice(){silenceLesson();lessonNotes.clear();lessonResult='';lessonElements['lesson-room'].setCompleted(false);lessonStatus('Tap three notes below, one at a time. We will remember them.');renderLessonTask();}
+function resetLessonPractice(){silenceLesson();lessonNotes.clear();lessonResult='';lessonElements['lesson-room'].setCompleted(false);lessonStatus('initial');renderLessonTask();}
 lessonElements['reset-task'].addEventListener('click',resetLessonPractice);
 lessonElements['room-repeat'].addEventListener('click',()=>{resetLessonPractice();lessonElements['check-task'].closest('.lesson-task').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});lessonElements[`lesson-${lessonVoice}`].querySelector('button:not(:disabled)').focus({preventScroll:true});});
 lessonElements['lesson-room'].addEventListener('roomphase',event=>{
@@ -108,7 +117,7 @@ lessonElements['lesson-explainer'].addEventListener('explainframe',event=>{
 });
 lessonElements['lesson-explainer'].addEventListener('explainstop',()=>lessonAudio.stopPreviews());
 window.addEventListener('nota-audio-notes',event=>{lessonIsSounding=event.detail.notes.length>0;lessonElements['lesson-console'].setNotes(event.detail.notes);lessonElements['lesson-sound-status'].textContent=kitText(lessonAudio.muted?'Sound off':lessonIsSounding?'Playing':'Ready to play');});
-window.addEventListener('nota-audio-error',()=>lessonStatus('Audio is unavailable in this browser. The visual controls still work.'));
+window.addEventListener('nota-audio-error',()=>lessonStatus('audioError'));
 window.addEventListener('blur',silenceLesson);
 window.addEventListener('pagehide',silenceLesson);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silenceLesson();});

@@ -61,12 +61,24 @@
       </aside>
     </div>
     <section class="lesson-instrument specimen" id="lesson-instrument" aria-label="Playable instrument">
-      <div class="lesson-instrument-heading"><div><span class="part-number" aria-hidden="true">♪</span><h2 id="lesson-instrument-title">The piano</h2><span id="lesson-instrument-range" class="nk-engraved"></span></div><div class="note-readout"><i aria-hidden="true"></i><output id="lesson-last-note">READY</output></div></div>
-      <nota-piano id="lesson-piano" labels disabled></nota-piano>
-      <nota-fretboard id="lesson-guitar" labels hidden disabled></nota-fretboard>
-      <div class="lesson-instrument-footer"><span id="lesson-playing-hint"></span><span class="lesson-session-lamp"><i></i><span id="lesson-sound-status">Ready to play</span></span></div>
+      <div class="lesson-instrument-heading">
+        <div class="lesson-instrument-title-group">
+          <span class="part-number" aria-hidden="true">♪</span>
+          <h2 id="lesson-instrument-title" class="lesson-instrument-copy"><span data-instrument-copy="piano">The piano</span><span data-instrument-copy="guitar">The fretboard</span></h2>
+          <span class="nk-engraved lesson-instrument-copy"><span id="lesson-piano-range" data-instrument-copy="piano"></span><span data-instrument-copy="guitar">6 STRINGS / FRETS 0—12</span></span>
+        </div>
+        <div class="note-readout"><i aria-hidden="true"></i><output id="lesson-last-note">READY</output></div>
+      </div>
+      <div class="nk-instrument-viewport">
+        <nota-piano id="lesson-piano" labels disabled></nota-piano>
+        <nota-fretboard id="lesson-guitar" labels hidden disabled></nota-fretboard>
+      </div>
+      <div class="lesson-instrument-footer">
+        <span class="lesson-instrument-copy"><span data-instrument-copy="piano">Mouse or A–K · Hold to sustain · Release to stop</span><span data-instrument-copy="guitar">Click a fret · 0 = open string · Use any octave</span></span>
+        <span class="lesson-session-lamp"><i></i><span id="lesson-sound-status">Ready to play</span></span>
+      </div>
     </section>
-    <div class="room-success" hidden role="status">
+    <div class="room-success" role="status">
       <div><span class="room-success-check" aria-hidden="true">✓</span><div><h2 data-room-copy="success"></h2><p data-room-copy="successHint"></p></div></div>
       <button type="button" id="room-repeat" class="nk-button nk-secondary nk-hit" data-room-copy="repeat"></button>
     </div>
