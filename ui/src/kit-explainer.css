@@ -62,7 +62,7 @@ nota-explainer { display:block; min-width:0; scroll-margin-top:20px; --nx-ink:va
 .nx-beat.nx-rest.is-playing .nx-duration { fill:#63849318; stroke:#c8dbe0; filter:none; }
 .nx-pulse { fill:#1d3440; stroke:#8caeba; }
 .nx-tempo-active .nx-pulse { stroke:#dac28f; }
-.nx-music-symbol { font:50px Georgia,serif !important; }
+.nx-diagram .nx-music-symbol { font:50px var(--music),Georgia,serif; }
 .nx-principle { display:flex; align-items:baseline; gap:20px; padding:19px 0; }
 .nx-principle>span { font:9px var(--mono); color:#cdb788; letter-spacing:1.2px; flex-shrink:0; }
 .nx-principle>strong { font:400 13px/1.6 var(--mono); color:#9dbcc7; }

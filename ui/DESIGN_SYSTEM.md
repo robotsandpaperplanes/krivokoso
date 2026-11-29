@@ -25,9 +25,10 @@ Canonical values live in `src/kit-tokens.css :root`, imported by `kit.css`. The 
 | `--ivory` | `#eddfc5` | Light control material |
 | `--nk-scale` | `1` | Visual scale |
 | `--nk-hit` | `44px` | Minimum target dimension used by controls |
-| `--sans` | `'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif` | Body and controls |
-| `--mono` | `'DM Mono', ui-monospace, monospace` | Readouts, labels, diagram text |
-| `--serif` | `'Fraunces', Georgia, serif` | Titles and instrument-like editorial headings |
+| `--music` | `'Noto Music'` | Musical note glyphs and accidentals |
+| `--sans` | `var(--music), 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif` | Body and controls |
+| `--mono` | `var(--music), 'DM Mono', ui-monospace, monospace` | Readouts, labels, diagram text |
+| `--serif` | `var(--music), 'Lora', Georgia, serif` | Titles and instrument-like editorial headings |
 | `--grain` | Inline SVG data URI with fractal noise | Fine material texture, included in CSS |
 
 Teaching monitor aliases on `nota-explainer` in `kit-explainer.css`: `--nx-ink`, `--nx-muted`, `--nx-amber` reference canonical `--nk-display-ink:#c2dde1`, `--nk-display-muted:#88abb8`, `--nk-display-amber:#edc58e`. Dial dimensions use `--nk-dial-size`; pointer positions are driven by `--nk-angle` and `--nk-interval-angle`. These are existing runtime styling hooks.
@@ -53,19 +54,21 @@ These representative colors are documentation, not replacement CSS recipes. Stat
 
 ## Typography
 
-Google Fonts imports request DM Sans (400/450/500/600/650/700), DM Mono (400/500), and Fraunces (optical sizing 9–144, weights 500/600). The root application also requests Manrope and a slightly different DM Sans weight set. Font binaries are not locally bundled.
+The UI Kit bundles upright Lora at weights 400–700 for both Latin and Cyrillic headings. It also bundles Noto Music for `♩ ♪ ♫ ♭ ♯`, including the note glyphs drawn as text in the rhythm diagram. The shared stacks give it priority for those five characters through a `unicode-range` in `kit.css`. Both fonts are included in standalone builds with their OFL notices.
+
+Google Fonts imports request DM Sans (400/450/500/600/650/700) and DM Mono (400/500). Cyrillic text in those roles uses their platform fallback stacks. The legacy root application requests Manrope and a slightly different DM Sans weight set.
 
 Existing scale examples:
 
-- Kit page title: Fraunces 46px/1.2, weight 500, letter spacing -1.7px.
-- Panel title: Fraunces 21px, weight 500, letter spacing -0.5px.
-- Explainer title: responsive 23–33px/1.2; room override 25–34px.
-- Explainer prose: responsive 15–19px/1.65 in DM Mono; room uses its existing overrides.
+- The kit page title uses Lora at 46px with line-height 1.2, weight 500 and letter spacing -1.7px.
+- Panel titles use Lora at 21px, weight 500 and letter spacing -0.5px.
+- The explainer title uses Lora at 23–33px with line-height 1.2. The room has a 25–34px range and a 24px mobile value.
+- The explainer prose uses the mono stack at 15–19px with line-height 1.65. The room adjusts the responsive sizing.
 - Base body: DM Sans 14px. Scalable control labels are typically `11px × --nk-scale`.
 - Readouts: DM Mono, tabular numerals; value output commonly `20px × --nk-scale`.
 - Engraved labels: approximately 6–10px, often uppercase with 1–2px tracking.
 
-Some tiny labels are intentionally retained from the prototype; legibility limitations are listed separately. No new typography normalization was performed.
+Some small labels retain the prototype sizing. See [known legibility limitations](UNRESOLVED_ISSUES.md).
 
 ## Spacing and shape
 

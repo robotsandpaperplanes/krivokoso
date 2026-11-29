@@ -9,12 +9,18 @@
 - `favicon.svg`; procedural inline SVG grain, diagram SVG, CSS wood/metal/keyboard/fretboard materials, glyph icons and synthesized audio code are all preserved in their source files.
 - All nine locally available generated concept PNGs and eight available screenshot JPGs from this conversation, under labeled `references/` folders. None are runtime dependencies.
 
-## Remote resource retained as a reference
+## Bundled UI Kit fonts
+
+- Lora variable upright (400–700) supplies Latin and Cyrillic display type. The bundled binary comes from the [Google Fonts release of Cyreal's Lora](https://github.com/google/fonts/tree/main/ofl/lora).
+- Noto Music supplies the five notation characters used by the UI Kit: ♩ ♪ ♫ ♭ ♯. The bundled binary comes from the [Google Fonts release of Noto Music](https://github.com/google/fonts/tree/main/ofl/notomusic).
+- Both families use the SIL Open Font License 1.1. Their original license and copyright notices are in [`src/fonts/`](src/fonts/). Static builds copy the font files and notices, and standalone UI Kit pages embed both fonts and notices in their CSS.
+
+## Remote fonts
 
 `src/kit.css` imports:
 
 ```
-https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;650;700&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap
+https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;650;700&family=DM+Mono:wght@400;500&display=swap
 ```
 
 `src/styles.css` imports:
@@ -23,7 +29,7 @@ https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;650;700&fa
 https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap
 ```
 
-Font CSS and font binaries are fetched by the browser from Google Fonts when online. No local font binaries were found in the source, so they cannot be exported as existing local assets. System fallbacks remain unchanged; exact offline typography is not guaranteed. Standalone HTML includes the original remote font imports and is not a fully offline font bundle.
+The browser fetches these fonts from Google Fonts when online. The audited DM Sans and DM Mono families lack Russian glyphs, so their Cyrillic text uses the existing system fallback chains. Offline, their Latin text and the legacy Manrope face also depend on system fallbacks.
 
 ## Not present
 

@@ -5,7 +5,7 @@
 .lesson-workshop label { display:block; margin:12px 0 6px; }
 .lesson-workshop select,.lesson-workshop textarea,.lesson-workshop input[type=file] { max-width:100%; color:#f3e6ce; background:#152631; border:1px solid #71818b; border-radius:5px; padding:12px; font:inherit; }
 .lesson-workshop select { width:100%; min-height:44px; }
-.lesson-workshop textarea { width:100%; min-height:360px; font:13px/1.6 'DM Mono',monospace; tab-size:2; resize:vertical; }
+.lesson-workshop textarea { width:100%; min-height:360px; font:13px/1.6 var(--music),'DM Mono',monospace; tab-size:2; resize:vertical; }
 .lesson-workshop pre { white-space:pre-wrap; overflow-wrap:anywhere; color:#e8d9bc; background:#152631; padding:16px; border-radius:6px; max-height:340px; overflow:auto; }
 .lesson-workshop details { margin:16px 0; }
 .lesson-workshop summary { cursor:pointer; min-height:44px; padding:12px 0; }
@@ -14,14 +14,14 @@
 .lesson-workshop .table-scroll { overflow-x:auto; }
 .lesson-workshop .block-actions { display:flex; gap:12px; flex-wrap:wrap; margin:18px 0; }
 .lesson-workshop .learning-block { margin:20px 0; padding:24px; background:linear-gradient(#2d3c48,#263540); border:1px solid #53616a; border-radius:8px; min-width:0; }
-.lesson-workshop .learning-block h2 { font:500 28px/1.25 Fraunces,serif; color:#f3e6ce; }
+.lesson-workshop .learning-block h2 { font:500 28px/1.25 var(--serif); color:#f3e6ce; }
 .lesson-workshop .block-comparison { border-top:1px solid #53616a; padding:12px 0; }
 .lesson-workshop .lesson-progress,.lesson-workshop [data-tone=success] { color:#c8dfb8; }
 .lesson-workshop [data-tone=retry],.lesson-workshop .block-objective { color:#f4c179; }
 .lesson-workshop .workshop-columns { display:grid; grid-template-columns:minmax(280px,.8fr) minmax(0,1.4fr); gap:24px; align-items:start; }
 .lesson-workshop .workshop-columns > * { min-width:0; }
 .lesson-workshop [hidden] { display:none!important; }
-.lesson-workshop .block-answer { font-family:'DM Mono',monospace; }
+.lesson-workshop .block-answer { font-family:var(--music),'DM Mono',monospace; }
 @media(max-width:1000px) { .lesson-workshop .workshop-columns { grid-template-columns:1fr; } }
 @media(max-width:600px) { .lesson-workshop .learning-block {padding:16px;} }
 
