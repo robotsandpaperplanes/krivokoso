@@ -15,7 +15,7 @@ function resolvePage(pathname) {
   if (/^\/courses\/[a-z0-9-]+\/?$/.test(pathname)) return '/courses.html';
   const page = pathname.replace(/^\//, '').replace(/\/?$/, '').replace(/\.html$/, '');
   if (pages.has(page)) return `/${page}.html`;
-  if (pathname === '/favicon.svg' || /^\/src\/[^/]+\.(js|css|webp|woff2)$/.test(pathname)) return pathname;
+  if (pathname === '/favicon.svg' || /^\/src\/[^/]+\.(js|css|svg|webp|woff2)$/.test(pathname)) return pathname;
   return null;
 }
 

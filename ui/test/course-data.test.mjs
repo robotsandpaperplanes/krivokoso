@@ -57,3 +57,38 @@ test('both existing progress stores survive catalog reads and language changes',
   assert.equal(storage.getItem(PILOT_PROGRESS_KEY), savedPilot);
   assert.equal(storage.getItem(LEGACY_PROGRESS_KEY), savedLegacy);
 });
+
+test('four localized mock courses are presentation-only and never write learner data', () => {
+  const reads = [];
+  const storage = {
+    getItem(key) { reads.push(key); return null; },
+    setItem() { assert.fail('Reading the catalog must not write learner data'); },
+  };
+  const english = readCourses('en', storage);
+  const russian = readCourses('ru', storage);
+  assert.equal(english.length, 6);
+  assert.equal(russian.length, 6);
+  assert.equal(new Set(english.map(course => course.id)).size, 6);
+  const mocks = english.slice(2);
+  assert.ok(mocks.some(course => course.completed === 0), 'Include a not-started fixture');
+  assert.ok(mocks.some(course => course.completed > 0 && course.completed < course.total), 'Include an in-progress fixture');
+  assert.ok(mocks.some(course => course.completed === course.total), 'Include a completed fixture');
+  assert.equal(new Set(mocks.map(course => JSON.stringify(course.illustration))).size, 4);
+  for (const [index, course] of mocks.entries()) {
+    const translated = russian[index + 2];
+    assert.equal(course.id, translated.id);
+    assert.notEqual(course.title, translated.title);
+    assert.notEqual(course.description, translated.description);
+    assert.ok(course.description.length > 0);
+    assert.equal(course.total, course.lessons.length);
+    assert.ok(course.total > 0);
+    assert.equal(course.completed, course.lessons.filter(lesson => (lesson.state ?? lesson.status) === 'completed').length);
+    assert.deepEqual([course.completed, course.total], [translated.completed, translated.total]);
+    assert.ok(course.lessons.every(lesson => !lesson.href), 'Placeholder lessons must not launch real learning or assessment');
+    for (const lesson of course.lessons) {
+      assert.ok(!pilotCatalog.lessons.some(real => real.id === lesson.id));
+      assert.ok(!lessons.some(real => real.id === lesson.id));
+    }
+  }
+  assert.ok(reads.every(key => key === PILOT_PROGRESS_KEY || key === LEGACY_PROGRESS_KEY));
+});
