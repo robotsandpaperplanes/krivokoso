@@ -10,7 +10,9 @@ const dist = resolve(root, 'dist');
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 for (const file of ['index.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'courses.html', 'experimental-courses.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
-const css = await readFile(resolve(root, 'src/styles.css'), 'utf8');
+const viewportImport = "@import url('./instrument-viewport.css');";
+const viewportCss = await readFile(resolve(root, 'src/instrument-viewport.css'), 'utf8');
+const css = (await readFile(resolve(root, 'src/styles.css'), 'utf8')).replace(viewportImport, viewportCss);
 const favicon = await readFile(resolve(root, 'favicon.svg'), 'utf8');
 const modules = await Promise.all(['music.js', 'audio.js', 'app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
 const script = modules.map(code => code.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).join('\n');
@@ -22,7 +24,8 @@ const standalone = (await readFile(resolve(root, 'index.html'), 'utf8'))
 await writeFile(resolve(dist, 'nota.html'), standalone);
 const explainerCss = await readFile(resolve(root, 'src/kit-explainer.css'), 'utf8');
 const tokensCss = await readFile(resolve(root, 'src/kit-tokens.css'), 'utf8');
-const kitCss = (await readFile(resolve(root, 'src/kit.css'), 'utf8')).replace("@import url('./kit-tokens.css');", tokensCss);
+const kitCss = (await readFile(resolve(root, 'src/kit.css'), 'utf8'))
+  .replace("@import url('./kit-tokens.css');\n" + viewportImport, tokensCss + '\n' + viewportCss);
 const kitModules = await Promise.all(['kit-primitives.js', 'kit-model.js', 'kit-i18n.js', 'kit-audio.js', 'kit-elements.js', 'kit-learning.js', 'kit-display.js', 'kit-explainer-data.js', 'kit-interval-layout.js', 'kit-explainer.js', 'lesson-room.js', 'kit-app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
 const workshopCss = await readFile(resolve(root, 'src/lesson-workshop.css'), 'utf8');
 const kitScript = kitModules.map(code => code.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).join('\n').replace("link.href='/playground'","link.href='nota-playground.html'");

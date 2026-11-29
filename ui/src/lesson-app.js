@@ -23,6 +23,7 @@ const lessonFeedbackCopy={
 };
 let lessonFeedback='initial';
 function lessonStatus(state){lessonFeedback=state;lessonElements['task-feedback'].textContent=lessonFeedbackCopy[state]();}
+function updateLessonSoundStatus(){lessonElements['lesson-sound-status'].textContent=kitText(lessonAudio.muted?'Sound off':lessonIsSounding?'Playing':'Ready to play');}
 function renderLessonTask(){
   const notes=[...lessonNotes].sort((a,b)=>a-b);
   lessonElements['task-title'].textContent=kitText('Build {chord}',{chord:kitChord([60,64,67])});
@@ -43,7 +44,7 @@ function renderLesson(){
   instrumentTranslate();
   lessonElements['lesson-piano-range'].textContent=kitText('25 NOTES · {from}—{to}',{from:kitNote(60),to:kitNote(84)});
   lessonElements['lesson-last-note'].value=lessonLastNote===null?kitText('READY'):kitNote(lessonLastNote);
-  lessonElements['lesson-sound-status'].textContent=kitText(lessonAudio.muted?'Sound off':lessonIsSounding?'Playing':'Ready to play');
+  updateLessonSoundStatus();
   lessonElements['lesson-save-label'].textContent=kitText(lessonSaved?'Language & note names saved':'For this session');
   renderLessonTask();
 }
@@ -116,7 +117,7 @@ lessonElements['lesson-explainer'].addEventListener('explainframe',event=>{
   frame.notes?.forEach(midi=>lessonAudio.note(midi,lessonVoice,frame.duration));
 });
 lessonElements['lesson-explainer'].addEventListener('explainstop',()=>lessonAudio.stopPreviews());
-window.addEventListener('nota-audio-notes',event=>{lessonIsSounding=event.detail.notes.length>0;lessonElements['lesson-console'].setNotes(event.detail.notes);lessonElements['lesson-sound-status'].textContent=kitText(lessonAudio.muted?'Sound off':lessonIsSounding?'Playing':'Ready to play');});
+window.addEventListener('nota-audio-notes',event=>{lessonIsSounding=event.detail.notes.length>0;lessonElements['lesson-console'].setNotes(event.detail.notes);updateLessonSoundStatus();});
 window.addEventListener('nota-audio-error',()=>lessonStatus('audioError'));
 window.addEventListener('blur',silenceLesson);
 window.addEventListener('pagehide',silenceLesson);
