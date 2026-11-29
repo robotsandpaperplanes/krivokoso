@@ -24,8 +24,21 @@ const standalone = (await readFile(resolve(root, 'index.html'), 'utf8'))
 await writeFile(resolve(dist, 'nota.html'), standalone);
 const explainerCss = await readFile(resolve(root, 'src/kit-explainer.css'), 'utf8');
 const tokensCss = await readFile(resolve(root, 'src/kit-tokens.css'), 'utf8');
-const kitCss = (await readFile(resolve(root, 'src/kit.css'), 'utf8'))
+let kitCss = (await readFile(resolve(root, 'src/kit.css'), 'utf8'))
   .replace("@import url('./kit-tokens.css');\n" + viewportImport, tokensCss + '\n' + viewportCss);
+for (const [fontFile, licenseFile] of [
+  ['lora-variable.ttf', 'lora-OFL.txt'],
+  ['noto-music-regular.ttf', 'noto-music-OFL.txt']
+]) {
+  const fontPath = `./fonts/${fontFile}`;
+  if (!kitCss.includes(fontPath)) throw new Error(`Missing UI Kit font reference: ${fontPath}`);
+  const [font, license] = await Promise.all([
+    readFile(resolve(root, 'src/fonts', fontFile)),
+    readFile(resolve(root, 'src/fonts', licenseFile), 'utf8')
+  ]);
+  kitCss = kitCss.replaceAll(fontPath, `data:font/ttf;base64,${font.toString('base64')}`);
+  kitCss += `\n/*\n${license.trim()}\n*/\n`;
+}
 const kitModules = await Promise.all(['kit-primitives.js', 'kit-model.js', 'kit-i18n.js', 'kit-audio.js', 'kit-elements.js', 'kit-learning.js', 'kit-display.js', 'kit-explainer-data.js', 'kit-interval-layout.js', 'kit-explainer.js', 'lesson-room.js', 'kit-app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
 const workshopCss = await readFile(resolve(root, 'src/lesson-workshop.css'), 'utf8');
 const kitScript = kitModules.map(code => code.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).join('\n').replace("link.href='/playground'","link.href='nota-playground.html'");

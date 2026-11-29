@@ -8,7 +8,7 @@ const { values } = parseArgs({ options: { host: { type: 'string' }, port: { type
 const port = Number(values.port ?? process.env.PORT ?? 5173);
 const host = values.host ?? '127.0.0.1';
 const pages = new Set(['index', 'library', 'kit', 'playground', 'student', 'pilot', 'lesson', 'courses', 'experimental-courses']);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 
 function resolvePage(pathname) {
   if (pathname === '/') return '/index.html';
@@ -16,6 +16,7 @@ function resolvePage(pathname) {
   const page = pathname.replace(/^\//, '').replace(/\/?$/, '').replace(/\.html$/, '');
   if (pages.has(page)) return `/${page}.html`;
   if (pathname === '/favicon.svg' || /^\/src\/[^/]+\.(js|css|webp|woff2)$/.test(pathname)) return pathname;
+  if (/^\/src\/fonts\/[a-z-]+\.ttf$/.test(pathname)) return pathname;
   return null;
 }
 

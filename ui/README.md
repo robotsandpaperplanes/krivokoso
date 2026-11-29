@@ -37,7 +37,7 @@ npm test
 npm run build
 ```
 
-The build recreates `dist/`. It includes normal pages (`index.html`, `kit.html`, `library.html`, `lesson.html`, `playground.html`, `student.html`, `src/`, `favicon.svg`) plus standalone `nota.html`, `nota-kit.html`, `nota-lesson.html`, `nota-library.html`, `nota-playground.html` and `nota-student.html`. Keep `nota-lesson.html` adjacent to the library bundle for the canonical room preview. The standalone files inline application code and styles but still reference remote fonts. Static hosts can use the corresponding `.html` pages; extensionless routes are development-server aliases and require host rewrite configuration in deployment. The original absolute navigation links in normal pages are preserved.
+The build recreates `dist/`. It includes normal pages (`index.html`, `kit.html`, `library.html`, `lesson.html`, `playground.html`, `student.html`, `src/`, `favicon.svg`) plus standalone `nota.html`, `nota-kit.html`, `nota-lesson.html`, `nota-library.html`, `nota-playground.html` and `nota-student.html`. Keep `nota-lesson.html` adjacent to the library bundle for the canonical room preview. The standalone UI Kit files inline application code, styles, Lora, Noto Music, and their license notices. DM Sans and DM Mono still load from Google Fonts when available. Static hosts can use the corresponding `.html` pages; extensionless routes are development-server aliases and require host rewrite configuration in deployment. The original absolute navigation links in normal pages are preserved.
 
 A freshly regenerated `dist/` is included in this export. Edit the source, not `dist/`. The original project's prior generated build was not copied; it was reproduced with the unchanged build script. See `VALIDATION.md` for results and verification limits.
 
@@ -69,7 +69,7 @@ A freshly regenerated `dist/` is included in this export. Edit the source, not `
 
 The kit supports English, Russian and Spanish, independent letter/solfège note naming, PC/touch sizing, held instrument notes, synthesized sound, accessible focus, feedback states and reduced motion. The room initially shows a three-step explanation; its last action reveals the practice display and full-width instrument. Returning keeps selected notes and the explanation step. Changing instruments clears the current attempt. Room completion lasts only for the page session; root-app progress and preference persistence are separate.
 
-Audio starts after a user gesture. Enable the sound control and check device volume if silent. Synthesized voices are included as code; there are no recorded samples. Online Google Fonts improve visual fidelity; offline operation uses the existing system fallbacks. See `DEPENDENCIES.md` for the exact remote font declarations.
+Audio starts after a user gesture. Enable the sound control and check device volume if silent. Synthesized voices are included as code; there are no recorded samples. Lora headings and Noto Music notation are available offline. For details on the remaining remote fonts and system fallbacks, see [Dependencies](DEPENDENCIES.md).
 
 Dashboard lesson locks, per-instrument completion icons and recap actions exist as image concepts only. The later proposed first lesson about twelve semitones and octave repetition is a text plan, not implemented curriculum. Migration does not implement these ideas.
 
