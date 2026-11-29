@@ -9,19 +9,24 @@ const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, 'dist');
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const file of ['index.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'courses.html', 'experimental-courses.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
+for (const file of ['index.html', 'about.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'courses.html', 'experimental-courses.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
 const viewportImport = "@import url('./instrument-viewport.css');";
 const viewportCss = await readFile(resolve(root, 'src/instrument-viewport.css'), 'utf8');
 const css = (await readFile(resolve(root, 'src/styles.css'), 'utf8')).replace(viewportImport, viewportCss);
 const favicon = await readFile(resolve(root, 'favicon.svg'), 'utf8');
 const modules = await Promise.all(['music.js', 'audio.js', 'app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
-const script = modules.map(code => code.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).join('\n');
+const script = modules.map(code => code.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).join('\n').replace('href="/about"', 'href="nota-about.html"');
 validateBundle(script);
 const standalone = (await readFile(resolve(root, 'index.html'), 'utf8'))
   .replace('<link rel="stylesheet" href="/src/styles.css" />', `<style>${css}</style>`)
   .replace('href="/favicon.svg"', `href="data:image/svg+xml,${encodeURIComponent(favicon)}"`)
   .replace('<script type="module" src="/src/app.js"></script>', `<script type="module">${script}</script>`);
 await writeFile(resolve(dist, 'nota.html'), standalone);
+const aboutStandalone = (await readFile(resolve(root, 'about.html'), 'utf8'))
+  .replace('<link rel="stylesheet" href="/src/styles.css">', `<style>${css}</style>`)
+  .replace('href="/favicon.svg"', `href="data:image/svg+xml,${encodeURIComponent(favicon)}"`)
+  .replace('href="/"', 'href="nota.html"');
+await writeFile(resolve(dist, 'nota-about.html'), aboutStandalone);
 const explainerCss = await readFile(resolve(root, 'src/kit-explainer.css'), 'utf8');
 const tokensCss = await readFile(resolve(root, 'src/kit-tokens.css'), 'utf8');
 let kitCss = (await readFile(resolve(root, 'src/kit.css'), 'utf8'))

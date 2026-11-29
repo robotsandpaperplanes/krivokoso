@@ -7,7 +7,7 @@ const root = resolve(import.meta.dirname, '..');
 const { values } = parseArgs({ options: { host: { type: 'string' }, port: { type: 'string' }, strictPort: { type: 'boolean' } } });
 const port = Number(values.port ?? process.env.PORT ?? 5173);
 const host = values.host ?? '127.0.0.1';
-const pages = new Set(['index', 'library', 'kit', 'playground', 'student', 'pilot', 'lesson', 'courses', 'experimental-courses']);
+const pages = new Set(['index', 'about', 'library', 'kit', 'playground', 'student', 'pilot', 'lesson', 'courses', 'experimental-courses']);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 
 function resolvePage(pathname) {
