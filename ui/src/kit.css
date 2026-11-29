@@ -262,6 +262,47 @@ nota-button[data-preview-state=focus] .nk-button { outline: 2px solid #f7dba6; o
 [feedback] > .nk-instrument-scroll { outline: 1px solid var(--nk-result-color); outline-offset: 4px; }
 .nk-feedback { display: flex; align-items: flex-start; gap: 9px; border-left: 2px solid var(--nk-result-color); background: #101f293d; padding: 11px 12px; margin-top: 17px; color: var(--nk-result-color); font: 12px/1.6 var(--sans); text-align: left; width: 100%; }
 .nk-feedback>span:first-child { font: 17px/1.2 var(--mono); flex-shrink: 0; }
+
+.nk-instrument-viewport {
+  --nk-viewport-hit: var(--nk-hit);
+  /* Reserve the larger shell: six fret rows plus 40px of trim, or the scaled piano plus 39px of trim. */
+  --nk-viewport-surface: max(calc(6 * var(--nk-viewport-hit) + 40px), calc(191px * var(--nk-scale) + 39px));
+  --nk-viewport-scroll-row: calc(var(--nk-viewport-surface) + 8px);
+  --nk-viewport-rail-row: calc(max(34px, var(--nk-viewport-hit)) + 9px);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: calc(var(--nk-viewport-scroll-row) + var(--nk-viewport-rail-row));
+}
+@media (pointer: coarse) {
+  .nk-instrument-viewport { --nk-viewport-hit: max(56px, var(--nk-hit)); }
+  :where([data-target=pc]) .nk-instrument-viewport { --nk-viewport-hit: var(--nk-hit); }
+}
+.nk-instrument-viewport > :is(nota-piano, nota-fretboard) {
+  --nk-hit: var(--nk-viewport-hit);
+  display: grid;
+  grid-template: var(--nk-viewport-scroll-row) var(--nk-viewport-rail-row) / minmax(0, 1fr);
+}
+.nk-instrument-viewport .nk-instrument-scroll {
+  /* The existing range rail controls overflow without a platform-dependent scrollbar row. */
+  scrollbar-width: none;
+}
+.nk-instrument-viewport .nk-instrument-scroll::-webkit-scrollbar { display: none; }
+.nk-instrument-viewport .nk-scroll-control { grid-row: 2; }
+.nk-instrument-viewport .nk-scroll-control input { margin: 0; }
+.nk-instrument-viewport > :is(nota-piano, nota-fretboard) > .nk-feedback { grid-row: 3; }
+.nk-instrument-viewport :is(.nk-piano-shell, .nk-guitar-shell) { block-size: 100%; }
+.nk-instrument-viewport .nk-piano-bed { display: flex; flex-direction: column; }
+.nk-instrument-viewport .nk-keyboard { flex: 1; block-size: auto; }
+.nk-instrument-viewport .nk-guitar-shell { display: flex; flex-direction: column; }
+.nk-instrument-viewport .nk-fret-numbers { flex: none; }
+.nk-instrument-viewport .nk-fretboard {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(var(--nk-hit), 1fr));
+}
+.nk-instrument-viewport .nk-guitar-string { block-size: auto; }
+.nk-instrument-viewport .nk-fret:focus-visible { outline-offset: -4px; }
+
 nota-button:has(>.nk-feedback) { width: 100%; }
 .nk-secondary { background: var(--grain),linear-gradient(#445562,#2e3e4b); border-color: #617683; color: #e1e5e1; box-shadow: inset 0 1px #9aafb455,inset 0 -3px #101b2744,0 3px 0 #101a22; }
 .nk-text-button { border: 1px solid #64788577; border-radius: 4px; background: #20323d66; color: #c6d1d4; min-height: var(--nk-hit); min-width: var(--nk-hit); padding: 8px 12px; font-size: calc(11px * var(--nk-scale)); }
@@ -350,6 +391,9 @@ nota-rhythm-pad,nota-chord-builder,nota-interval-meter,nota-lesson-display { dis
 .nk-screen-counter { display: flex; flex-direction: column; gap: 15px; }
 .nk-screen-step { font: 8px var(--mono); letter-spacing: 1px; color: #8bb3c1; }
 .nk-lesson-sentence { color: #c0e2e6; font: 400 clamp(18px,2vw,26px)/1.65 var(--mono); text-shadow: 0 0 14px #c1f5ff22; letter-spacing: -.4px; max-width: 900px; }
+.nk-lesson-sentence:has(.nk-lesson-message-sample) { display: grid; grid-template-columns: minmax(0, 1fr); }
+.nk-lesson-message,.nk-lesson-message-sample { grid-area: 1 / 1; }
+.nk-lesson-message-sample { visibility: hidden; }
 .nk-lesson-progress { display: flex; gap: 6px; margin: 0 0 25px; }
 .nk-lesson-progress span { flex: 1; height: 4px; border: 1px solid #47728055; background: #173440; }
 .nk-lesson-progress .done { background: #88bac6; border-color: #b3d9dc; box-shadow: 0 0 9px #8abac633; }

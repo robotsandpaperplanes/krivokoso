@@ -17,6 +17,10 @@ let current, specimen, variantIndex=0, lastRoute, previewMode='auto', previewSca
 let blockPreview;
 const coarse=matchMedia('(pointer: coarse)');
 const markup=(tag,attrs={})=>`<${tag}${Object.entries(attrs).filter(([,value])=>value!==false&&value!=null).map(([key,value])=>value===true?` ${key}`:` ${key}="${escapeText(value)}"`).join('')}></${tag}>`;
+const instrumentOptions=[['nota-piano','Piano'],['nota-fretboard','Fretboard']];
+const isInstrument=()=>instrumentOptions.some(([tag])=>tag===current.tag);
+const instrumentMarkup=(active,attrs)=>instrumentOptions.map(([tag])=>markup(tag,{...attrs,hidden:tag!==active}));
+const viewportPreview=()=>content.querySelector('#playground > .nk-instrument-viewport');
 const table=(headers,rows)=>`<div class="library-table-wrap"><table class="library-table"><thead><tr>${headers.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${escapeText(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const select=(label,key,options,value)=>`<label>${label}<select data-config="${key}">${options.map(([id,text])=>`<option value="${id}" ${String(value)===String(id)?'selected':''}>${text}</option>`).join('')}</select></label>`;
 const check=(label,key,value)=>`<label class="check-label"><input type="checkbox" data-config="${key}" ${value?'checked':''}>${label}</label>`;
@@ -62,7 +66,9 @@ function configFields(){
   if(current.id==='toggle')html+=check('Checked','checked',attrs.checked);
   if(current.id==='segments')html+=select('Value','value',JSON.parse(attrs.options).map(o=>[o.value,o.label]),attrs.value);
   if(['knob','fader','interval-meter'].includes(current.id))html+=field('Value','value','range',attrs.value,`min="${attrs.min||0}" max="${attrs.max??12}" step="${attrs.positions?1:attrs.step||1}"`);
-  if(['piano','fretboard'].includes(current.id))html+=check('Note labels','labels',attrs.labels);
+  if(isInstrument())html+=select('Instrument','instrument',instrumentOptions,current.tag)
+    +select('Preview width','instrument-width',[['full','Available width'],['compact','Compact']], 'full')
+    +check('Note labels','labels',attrs.labels);
   if(current.id==='rhythm-pad')html+=field('Tempo (BPM)','tempo','number',attrs.tempo,'min="40" max="200"');
   if(current.id==='explainer')html+=field('Interval structure (JSON; empty uses topic)','interval-structure','text',attrs['interval-structure']||'').replace('</label>','<output id="interval-config-error" role="status"></output></label>')+select('Topic','topic',['pitch','semitone','interval','chord','quality','scale','rhythm','tempo'].map(x=>[x,x]),attrs.topic)+select('Step','step',[[0,'1'],[1,'2'],[2,'3']],0);
   if(current.id==='lesson-display')html+=select('Sounding notes','notes',[['','Idle'],['60','C4'],['60,64','C4 + E4'],['60,64,67','C major']], '')+(attrs.mode==='practice'?field('Selected-note count','count','number',0,'min="0" max="3"'):'');
@@ -113,7 +119,7 @@ function render(){
     <section class="library-section" id="states"><h2>States</h2><p>${current.states}</p>${current.id==='button'?buttonStates():`<p>Use the actual preview to reach interactive states. ${current.composition?'Complete the explanation, check an incorrect answer, then play C, E and G and check again.':'The Disabled and Feedback controls expose host states. Tab to focus; press, drag or play to see the live interaction.'}</p>`}<p class="library-note">Feedback is presentation state. It does not change the value, submit an answer or play a sound. Hover and focus samples, where shown, hold a visual state for comparison.</p></section>
     <section class="library-section" id="properties"><h2>Properties & methods</h2><p>Boolean attributes use presence. Set structural options before insertion; only the mutable APIs listed here are supported at runtime.</p>${table(['Name','Contract / default','Usage'],[...current.props,...(current.composition?[]:sharedProps.filter(row=>!current.props.some(p=>p[0]===row[0])))])}<h3 style="margin-top:28px">Events</h3>${table(['Event','Detail'],current.events)}</section>
     <section class="library-section" id="behavior"><h2>Interaction & behavior</h2><p>${current.behavior}</p><p>Components render into light DOM. User events bubble; NotaControl events are also composed. Setting a property synchronizes the view without simulating a user event. The host owns playback and cleanup.</p></section>
-    <section class="library-section" id="usage"><h2>Usage guidelines</h2><p>${current.usage}</p><p>Documentation is in English, matching the project’s component reference. Preview language and note naming use the existing independent preferences, shared with the workshop and lesson room.</p><h3>Integration boundaries</h3><p>${current.composition?'The coordinator requires the existing composition. Reuse lesson.html and its controller; do not create an empty room element and expect it to generate a lesson.':'Import the public registration entry and the shared styles. Listen for the documented events in your page controller. Keep authored content, learning rules and audio outside reusable visual controls.'}</p><p>Existing limitations: global CSS, some configuration fixed at connection, prototype exercise content and unverified physical multi-touch/audio latency. See <code>ui/UNRESOLVED_ISSUES.md</code> and <code>ui/COMPONENT_AUDIT.md</code> for the full inventory.</p></section>
+    <section class="library-section" id="usage"><h2>Usage guidelines</h2><p>${current.usage}</p>${isInstrument()?'<h3>Instrument Viewport</h3><p>Switch instruments to compare their dimensions in the same viewport. Choose Compact to try horizontal scrolling. The viewport fills its parent, and both instruments keep the same height. The input target and scale settings apply to both. Size the parent to constrain width and allow the viewport to take its intrinsic height.</p>':''}<p>Documentation is in English, matching the project’s component reference. Preview language and note naming use the existing independent preferences, shared with the workshop and lesson room.</p><h3>Integration boundaries</h3><p>${current.composition?'The coordinator requires the existing composition. Reuse lesson.html and its controller; do not create an empty room element and expect it to generate a lesson.':'Import the public registration entry and the shared styles. Listen for the documented events in your page controller. Keep authored content, learning rules and audio outside reusable visual controls.'}</p><p>Existing limitations: global CSS, some configuration fixed at connection, prototype exercise content and unverified physical multi-touch/audio latency. See <code>ui/UNRESOLVED_ISSUES.md</code> and <code>ui/COMPONENT_AUDIT.md</code> for the full inventory.</p></section>
     <footer class="library-page-footer">${index?`<a href="#${components[index-1].id}">Previous: ${components[index-1].name}</a>`:'<span></span>'}${index<components.length-1?`<a href="#${components[index+1].id}">Next: ${components[index+1].name}</a>`:'<a href="/kit">Open the workshop</a>'}</footer>`;
   syncNavigation();
   if(current.composition){specimen=null;updateExample();}else mountSpecimen();
@@ -125,8 +131,11 @@ function buttonStates(){
 function mountSpecimen(){
   stopPreview();
   const attrs=current.variants[variantIndex].attrs;
-  content.querySelector('#playground').innerHTML=markup(current.tag,attrs);
-  specimen=content.querySelector('#playground').firstElementChild;
+  const playground=content.querySelector('#playground');
+  playground.innerHTML=isInstrument()
+    ?`<div class="nk-instrument-viewport">${instrumentMarkup(current.tag,attrs).join('')}</div>`
+    :markup(current.tag,attrs);
+  specimen=playground.querySelector(current.tag);
   if(current.id==='lesson-display'&&attrs.mode==='practice')specimen.setPractice({count:0,message:kitText('Choose three notes for {chord}.',{chord:kitText('C major')})});
   const controls=content.querySelector('.library-controls');controls.innerHTML=configFields();
   content.querySelector('#event-log').textContent='Interact with the preview to inspect its events.';
@@ -139,6 +148,31 @@ function updateExample(){
   if(current.composition){code.textContent='<!-- Reuse the complete markup from ui/lesson.html. -->\n<!-- Styles: kit.css, lesson.css, kit-explainer.css, lesson-room.css -->\n<script type="module" src="/src/lesson-app.js"></script>\n// room.show("practice") is gated by explanation completion.\n// Evaluation and audio are wired by lesson-app.js.';return;}
   if(!specimen)return;
   const attrs=Object.fromEntries([...specimen.attributes].filter(attr=>!['style','class'].includes(attr.name)).map(attr=>[attr.name,attr.value]));
+  if(isInstrument()){
+    const active=specimen.localName;
+    code.textContent=`<link rel="stylesheet" href="/src/kit.css">
+<body class="nota-kit">
+  <label>Instrument
+    <select id="instrument">
+      ${instrumentOptions.map(([tag,label])=>`<option value="${tag}"${tag===active?' selected':''}>${label}</option>`).join('\n      ')}
+    </select>
+  </label>
+  <div class="nk-instrument-viewport">
+    ${instrumentMarkup(active,attrs).join('\n    ')}
+  </div>
+  <script type="module">
+    import '/src/kit.js';
+    const viewport = document.querySelector('.nk-instrument-viewport');
+    document.querySelector('#instrument').addEventListener('change', event => {
+      for (const instrument of viewport.children) {
+        instrument.hidden = instrument.localName !== event.target.value;
+      }
+    });
+    viewport.addEventListener('noteon', event => console.log(event.detail));
+  </script>
+</body>`;
+    return;
+  }
   const example=markup(current.tag,attrs).replace('></','>\n</');
   const event=current.events[0][0].split(' / ')[0];
   const script=`import '/src/kit.js';\nconst control = document.querySelector('${current.tag}');\ncontrol.addEventListener('${event}', event => {\n  console.log(event.detail);\n});`;
@@ -164,12 +198,29 @@ function configure(event){
   if(key==='target'){previewMode=value;applySize();return;}
   if(key==='scale'){previewScale=Number(value);applySize();return;}
   if(!specimen)return;
+  if(key==='instrument-width'){
+    viewportPreview().classList.toggle('library-compact-instrument',value==='compact');
+    return;
+  }
+  if(key==='instrument'){
+    stopPreview();
+    specimen=viewportPreview().querySelector(value);
+    for(const instrument of viewportPreview().children)instrument.hidden=instrument!==specimen;
+    updateExample();
+    return;
+  }
   if(key==='icon'){
     // Structural icon markup is intentionally configured before connection.
     stopPreview();const attrs=Object.fromEntries([...specimen.attributes].filter(attr=>attr.name!=='style').map(attr=>[attr.name,attr.value]));attrs.icon=value;
     content.querySelector('#playground').innerHTML=markup(current.tag,attrs);specimen=content.querySelector('#playground').firstElementChild;
-  }else if(key==='feedback'){if(value)specimen.setFeedback(value,value==='success'?'Correct':'Try again');else specimen.clearFeedback();}
-  else if(['disabled','checked','selected','toggle','labels'].includes(key)){if(key==='disabled')stopPreview();specimen.toggleAttribute(key,value);}
+  }else if(key==='feedback'){
+    for(const node of isInstrument()?viewportPreview().children:[specimen]){
+      if(value)node.setFeedback(value,value==='success'?'Correct':'Try again');else node.clearFeedback();
+    }
+  }else if(['disabled','checked','selected','toggle','labels'].includes(key)){
+    if(key==='disabled')stopPreview();
+    for(const node of isInstrument()?viewportPreview().children:[specimen])node.toggleAttribute(key,value);
+  }
   else if(key==='interval-structure'){
     const errorOutput=content.querySelector('#interval-config-error');errorOutput.textContent='';input.removeAttribute('aria-invalid');
     if(!value.trim()){specimen.removeAttribute(key);input.setCustomValidity('');}

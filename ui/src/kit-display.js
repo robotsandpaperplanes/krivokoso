@@ -18,7 +18,7 @@ class NotaLessonDisplay extends NotaControl {
   constructor(){super();this.step=0;this.notes=[];}
   render(){this.innerHTML=`<div class="nk-digital-screen">
     <div class="nk-screen-topline"><span><i class="nk-screen-power" aria-hidden="true"></i> LESSON 01 / BUILD A CHORD</span><span>NOTA / LEARNING UNIT</span></div>
-    <div class="nk-screen-lesson"><div class="nk-screen-counter"><div class="nk-seven-display" aria-hidden="true"></div><span class="nk-screen-step"></span></div><p class="nk-lesson-sentence" aria-live="polite"></p></div>
+    <div class="nk-screen-lesson"><div class="nk-screen-counter"><div class="nk-seven-display" aria-hidden="true"></div><span class="nk-screen-step"></span></div><p class="nk-lesson-sentence"><span class="nk-lesson-message" aria-live="polite"></span></p></div>
     <div class="nk-lesson-progress" aria-label="Lesson progress">${LESSON_SENTENCES.map(()=>'<span></span>').join('')}</div>
     <div class="nk-screen-readouts"><section class="nk-screen-interval" aria-label="Current interval"><div class="nk-screen-label">INTERVAL <span class="nk-interval-source">EXPLORING</span></div><div class="nk-screen-interval-body"><div class="nk-screen-distance nk-seven-display" aria-hidden="true"></div><div><strong class="nk-screen-interval-name"></strong><span class="nk-screen-interval-notes"></span></div></div><small>SEMITONES</small></section>
     <section class="nk-screen-chord" aria-label="Currently sounding chord"><div class="nk-screen-label">NOW PLAYING <span class="nk-voice-lamp">● IDLE</span></div><strong class="nk-screen-chord-name">—</strong><div class="nk-screen-playing-notes">Waiting for your notes</div></section></div>
@@ -27,22 +27,39 @@ class NotaLessonDisplay extends NotaControl {
     if(!this.controller)return;
     this.querySelector('.nk-screen-counter .nk-seven-display').innerHTML=displayDigits(this.step+1);
     this.querySelector('.nk-screen-step').textContent=kitText('STEP {step} OF {total}',{step:this.step+1,total:LESSON_SENTENCES.length});
-    this.querySelector('.nk-lesson-sentence').textContent=kitText(LESSON_SENTENCES[this.step],{C:kitNote(60,{octave:false}),E:kitNote(64,{octave:false}),G:kitNote(67,{octave:false}),chord:kitChord([60,64,67])});
+    if(this.getAttribute('mode')==='practice')this.updatePractice();
+    else {
+      this.querySelector('.nk-lesson-message').textContent=kitText(LESSON_SENTENCES[this.step],{C:kitNote(60,{octave:false}),E:kitNote(64,{octave:false}),G:kitNote(67,{octave:false}),chord:kitChord([60,64,67])});
+      this.reservePracticeMessages([]);
+    }
     this.querySelectorAll('.nk-lesson-progress span').forEach((el,i)=>{el.classList.toggle('done',i<=this.step);el.classList.toggle('current',i===this.step);});
     this.querySelector('.nk-lesson-progress').setAttribute('aria-label',kitText('Step {step} of {total}',{step:this.step+1,total:LESSON_SENTENCES.length}));
     this.querySelector('[data-action=previous]').disabled=this.disabled||this.step===0;
     this.querySelector('[data-action=next]').disabled=this.disabled;this.querySelector('[data-action=example]').disabled=this.disabled;
     this.querySelector('[data-action=next]').textContent=kitText(this.step===LESSON_SENTENCES.length-1?'Start again ↺':'Next →');
     this.updateReadouts();
-    if(this.getAttribute('mode')==='practice')this.updatePractice();
   }
-  setPractice({count=0,message='',status=''}={}){this.practiceState={count,message,status};if(this.controller)this.updatePractice();}
+  setPractice({count=0,message='',status='',reserveMessages=[]}={}){this.practiceState={count,message,status,reserveMessages};if(this.controller)this.updatePractice();}
+  reservePracticeMessages(messages){
+    const sentence=this.querySelector('.nk-lesson-sentence');
+    const samples=[...sentence.querySelectorAll('.nk-lesson-message-sample')];
+    if(samples.length===messages.length&&samples.every((sample,index)=>sample.textContent===messages[index]))return;
+    samples.forEach(sample=>sample.remove());
+    for(const message of messages){
+      const sample=document.createElement('span');
+      sample.className='nk-lesson-message-sample';
+      sample.setAttribute('aria-hidden','true');
+      sample.textContent=message;
+      sentence.append(sample);
+    }
+  }
   updatePractice(){
-    const {count=0,message='',status=''}=this.practiceState||{};
+    const {count=0,message='',status='',reserveMessages=[]}=this.practiceState||{};
     this.querySelector('.nk-screen-counter .nk-seven-display').innerHTML=displayDigits(count);
     this.querySelector('.nk-screen-step').textContent=`${count} / 3`;
     this.querySelector('.nk-screen-topline>span:first-child').textContent=kitText('YOUR TURN');
-    this.querySelector('.nk-lesson-sentence').textContent=message;
+    this.querySelector('.nk-lesson-message').textContent=message;
+    this.reservePracticeMessages(reserveMessages);
     this.querySelector('.nk-digital-screen').dataset.result=status;
   }
   updateReadouts(){

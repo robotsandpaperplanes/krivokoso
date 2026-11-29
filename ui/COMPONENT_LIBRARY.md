@@ -51,6 +51,14 @@ Range `unit` defaults to `%`; `format="note"` uses `base-note + value`. Invalid 
 
 Piano shortcuts are defined by `KIT_SHORTCUTS`: A/W/S/E/D/F/T/G/Y/H/U/J/K/O/L/P/;/′ cover C4 through F5. Focused keys also support chromatic arrow navigation, endpoints and Enter/Space. Letter labels are not a full computer-keyboard mapping for every visible key. Pointer release/cancel, blur and visibility cleanup stop notes.
 
+### Instrument Viewport
+
+Wrap either or both canonical instruments in a `div.nk-instrument-viewport` from `kit.css`. Keep the instruments as direct children and set `hidden` on the inactive instrument. The lesson room uses this pattern to switch instruments in place. The [Piano](/library#piano) and [Fretboard](/library#fretboard) previews include the instrument selector, a Compact width setting, and copyable markup.
+
+The viewport fills the width of its parent and aligns both playing surfaces at the top. Its surface height is based on the taller of six fret rows with 40 px of fretboard trim and the nominal 191 px keyboard scaled by `--nk-scale` with 39 px of piano trim. The viewport also includes surface padding and space for the scroll control, even when all notes fit. Set the available width on the parent and let the viewport take its intrinsic height.
+
+`--nk-scale` scales visual details and the nominal keyboard height. `--nk-hit` controls the minimum note target and is also used to size the fret rows and scroll control. Default targets are 44 px for PC and at least 56 px for coarse pointers, with the kit's explicit PC mode available. At narrow widths the note surfaces scroll horizontally, preserving playable keys and frets. The viewport has no height or aspect-ratio attribute. Both instruments retain their fixed note ranges. Keep changing host feedback in a stable region outside the viewport. The lesson monitor supports reserving feedback height through `setPractice({count, message, status, reserveMessages})`, where the optional `reserveMessages` array contains the possible localized strings.
+
 ## Implemented learning components
 
 ### `nota-rhythm-pad`
@@ -109,6 +117,18 @@ The workshop has native HTML language and notation radio groups, Auto/PC/Touch s
 `KitAudio` owns synthesized voices, mute/tone/level, UI effects, previews and metronome beats. `noteon`/`noteoff` must be wired to `startNote`/`endNote` in the host. Previews use `note`, cleanup uses `stopPreviews` or `stopAll`. `nota-audio-notes` on window provides active pitches for displays. Audio begins after interaction; no microphone/MIDI or recorded samples exist.
 
 `getKitPreferences`, `setKitPreferences`, `kitNote`, `kitSpelling`, `kitChord`, `kitInterval`, `kitSemitones`, `kitText`, and `bindKitText` keep translated labels separate from MIDI/scoring. Languages are en/ru/es; notation letters/solfège is independent. Preference storage uses `nota-kit-preferences-v1` with session fallback. Do not replace pitches with translated strings in task logic.
+
+## Course navigation views
+
+[`src/course-view.js`](src/course-view.js) composes three light-DOM views. Load [`src/course.css`](src/course.css) after the kit stylesheet. The views use shared typography, colors, focus rings and the existing language preference. Their host supplies course content, completion counts, lesson states and navigation destinations.
+
+| Export | Inputs and behavior |
+| --- | --- |
+| `renderCourseHeader` | `locale`, optional `catalogHref`, optional `onLocaleChange`. The existing EN/RU/ES preference uses an arrow-key navigable radio group. It sets kit preferences and emits the shared `nota-preferences` event. `catalogHref` adds the Back link on detail pages. |
+| `renderCourseCatalog` | `courses`, `locale`, `detailsHref(course)`. Each full-width tile is one native link with a heading, description, illustration and native progress indicator. |
+| `renderCourseDetails` | `course`, `locale`, optional `lessonHref(lesson, course)` for navigation. It reuses the tile presentation as a hero and shows an ordered learning path. Available, completed and in-progress lessons can link to the existing lesson host. A `locked` state, when supplied by the host, has no link. Screen readers receive translated marker statuses and progress counts. |
+
+The shared presentation uses `data-course-container` (course ID) and `data-course-shared` (title, description, illustration and progress) as transition hooks. The route host owns history, focus restoration, and reduced-motion policy. The views render the supplied lesson state without computing prerequisites or writing progress.
 
 ## Implemented versus conceptual
 

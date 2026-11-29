@@ -72,9 +72,14 @@ The user's “Pilot Course Implementation” request on 2026-11-28 authorizes a 
 
 The static `/pilot.html` page and self-contained `nota-pilot.html` bundle use the same registry, blocks, Exercise Engine, renderer and UI Kit. See the [implementation plan](IMPLEMENTATION_PLAN.md#pilot-course-implementation--2026-11-28) and [validation record](LESSON_FRAMEWORK_VALIDATION.md) for verification.
 
+## Course navigation
+
+`/courses` and `/courses/:id` share `courses.html`. The route host coordinates browser history, focus, scroll restoration and native view transitions. The shared course tile/hero and lesson path are documented in the [component library](../ui/COMPONENT_LIBRARY.md#course-navigation-views). The static build includes the course entry and assets, and `vercel.json` maps extensionless routes to the built HTML.
+
+The catalog composes the existing triad pilot and legacy Intervals lesson and reads each host’s progress adapter. It makes no writes to those stores. Pilot lessons link to `/pilot?lesson=<id>`, and Intervals links to `/?lesson=intervals`. Their existing lesson hosts still own learner state, restoration and practice. English and Russian are available in the navigation views through the shared UI Kit preference.
 
 ## Experimental curriculum
 
-`/courses` is the experimental catalog linked from Student Preview. `expansion-content.js` authors the course map and schema-v1 lesson data. Course and lesson prerequisites describe recommended study order. The catalog passes ordinary and materialized lesson definitions to the shared renderer. `curriculum-music.js` owns the spelled-pitch and voicing rules, and `curriculum-exercises.js` turns constrained authoring sets into concrete practice steps before a session starts.
+`/experimental-courses` is the experimental catalog linked from Student Preview. Course and lesson fragments from the earlier preview URL resolve to the same IDs at the new path. `expansion-content.js` authors the course map and schema-v1 lesson data. Course and lesson prerequisites describe recommended study order. The catalog passes ordinary and materialized lesson definitions to the shared renderer. `curriculum-music.js` owns the spelled-pitch and voicing rules, and `curriculum-exercises.js` turns constrained authoring sets into concrete practice steps before a session starts.
 
 `expansion-progress.js` saves each lesson's seed, cursor, exercise state and completion credit together under `nota-experimental-courses-v1:`. A lesson restart reuses the seed. Choosing another set advances it and retains completion credit. A content revision that changes generated IDs or answers must bump the affected lesson's content version so an older cursor cannot be applied to a different question. The first practice set is reproducible across browsers. Storage is browser- and origin-local. The preview is also available as `nota-courses.html` alongside the other standalone entries.

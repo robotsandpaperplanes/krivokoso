@@ -21,7 +21,13 @@ function pilotFresh(catalog, now = pilotTimestamp()) {
 }
 
 function pilotSameAttempt(a, b) {
-  return JSON.stringify(a) === JSON.stringify(b);
+  if (!pilotIsRecord(a) || !pilotIsRecord(b)) return false;
+  // A restored session can serialize the same attempt with a different property order.
+  const sameAnswer = Array.isArray(a.answer)
+    ? Array.isArray(b.answer) && a.answer.length === b.answer.length && a.answer.every((note, index) => note === b.answer[index])
+    : a.answer === b.answer;
+  return a.blockId === b.blockId && a.exerciseId === b.exerciseId && a.attempt === b.attempt
+    && a.correct === b.correct && a.hintsUsed === b.hintsUsed && sameAnswer;
 }
 
 function pilotHintUsage(exportedState) {

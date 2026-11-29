@@ -1,0 +1,21 @@
+/* Local copies of the UI Kit fonts keep the course layout stable offline. */
+@font-face {
+  font-family: 'Nota Fraunces';
+  src: url('./course-fraunces.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nota DM Sans';
+  src: url('./course-dm-sans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+body.nota-courses {
+  --serif: 'Nota Fraunces', Georgia, serif;
+  --sans: 'Nota DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}

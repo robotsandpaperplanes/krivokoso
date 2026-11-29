@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, 'dist');
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const file of ['index.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'courses.html', 'pilot.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
+for (const file of ['index.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'courses.html', 'experimental-courses.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
 const css = await readFile(resolve(root, 'src/styles.css'), 'utf8');
 const favicon = await readFile(resolve(root, 'favicon.svg'), 'utf8');
 const modules = await Promise.all(['music.js', 'audio.js', 'app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
@@ -99,7 +99,7 @@ const studentModules = await Promise.all(['kit-primitives.js','kit-model.js','ki
 const studentScript=studentModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
 validateBundle(studentScript);
 const studentStandalone=(await readFile(resolve(root,'student.html'),'utf8'))
-  .replaceAll('href="/courses.html"','href="nota-courses.html"')
+  .replaceAll('href="/experimental-courses"','href="nota-courses.html"')
   .replaceAll('href="/student"','href="nota-student.html"')
   .replaceAll('href="/kit"','href="nota-kit.html"').replaceAll('href="/playground"','href="nota-playground.html"').replaceAll('href="/library"','href="nota-library.html"')
   .replace('<link rel="stylesheet" href="/src/kit.css">',`<style>${kitCss}</style>`)
@@ -131,7 +131,7 @@ const expansionCss = await readFile(resolve(root, 'src/expansion.css'), 'utf8');
 const expansionModules = await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','curriculum-music.js','curriculum-exercises.js','expansion-content.js','expansion-progress.js','expansion-app.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
 const expansionScript = expansionModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
 validateBundle(expansionScript);
-const expansionStandalone = (await readFile(resolve(root,'courses.html'),'utf8'))
+const expansionStandalone = (await readFile(resolve(root,'experimental-courses.html'),'utf8'))
   .replaceAll('href="/student.html"','href="nota-student.html"')
   .replace('<link rel="stylesheet" href="/src/kit.css">',`<style>${kitCss}</style>`)
   .replace('<link rel="stylesheet" href="/src/kit-explainer.css">',`<style>${explainerCss}</style>`)
@@ -140,4 +140,4 @@ const expansionStandalone = (await readFile(resolve(root,'courses.html'),'utf8')
   .replace('href="/favicon.svg"',`href="data:image/svg+xml,${encodeURIComponent(favicon)}"`)
   .replace('<script type="module" src="/src/expansion-app.js"></script>',`<script type="module">${expansionScript.replaceAll('</script','<\\/script')}</script>`);
 await writeFile(resolve(dist,'nota-courses.html'),expansionStandalone);
-console.log('Built courses.html and standalone dist/nota-courses.html.');
+console.log('Built courses.html, experimental-courses.html, and standalone dist/nota-courses.html.');

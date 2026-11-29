@@ -12,15 +12,18 @@ npm run dev
 
 | Local page | What opens |
 | --- | --- |
+| [Course Catalog](http://127.0.0.1:5173/courses) | Learner-facing courses and links to existing lessons |
 | [Pilot course](http://127.0.0.1:5173/pilot) | Ten-lesson learner course with saved progress, feedback and JSON export |
 | [Lesson Playground](http://127.0.0.1:5173/playground) | Editable JSON lessons, reusable templates and progress events |
-| [Experimental courses](http://127.0.0.1:5173/courses) | Seven short courses from intervals to mixed chord recognition |
+| [Experimental courses](http://127.0.0.1:5173/experimental-courses) | Seven short courses from intervals to mixed chord recognition |
 | [Student Preview](http://127.0.0.1:5173/student) | Three recovered lessons, learner navigation and temporary prerequisite progress |
 | [Learning Blocks](http://127.0.0.1:5173/library#block-introduction) | Interactive block documentation using the generic renderer |
 | [Lesson room](http://127.0.0.1:5173/lesson) | Current C-major chord explanation and piano or guitar practice |
 | [Component library](http://127.0.0.1:5173/library) | Categorized documentation for all 13 existing UI elements |
 | [UI Kit workshop](http://127.0.0.1:5173/kit) | Reusable controls, instruments and teaching displays |
 | [Original prototype](http://127.0.0.1:5173/) | Earlier four-lesson experience and practice studio |
+
+Course Details are available at `/courses/major-minor-triads-pilot` and `/courses/intervals`. The catalog reads progress from the Pilot and legacy lesson stores. Its language selector shares the UI Kit preference. Lesson pages use their existing content and renderer.
 
 The server binds to `127.0.0.1`. Use `PORT=5174 npm run dev` on macOS or Linux to select a different port. Sound uses browser synthesis and starts after a user interaction. Google Fonts are optional for local operation; the styles include system fallbacks. See [UI dependencies](ui/DEPENDENCIES.md) for browser and asset details.
 
@@ -52,4 +55,4 @@ Student Preview uses the same renderer and blocks with the structured [preview c
 
 The separate [pilot course](http://127.0.0.1:5173/pilot) implements the ten-lesson [pilot proposal](curriculum/PILOT_COURSE_PROPOSAL.md). It saves progress and optional research feedback in this browser's localStorage, resumes the last lesson and step, preserves first submissions alongside retries, and offers anonymous JSON export and a confirmed manual reset. Lessons are freely accessible; the suggested 12-day pace is advisory. Clearing browser data or changing devices does not transfer progress. This pilot does not alter Student Preview or the legacy course.
 
-Open **Browse experimental courses** from Student Preview, or serve `ui/dist/courses.html`. The standalone entry is `ui/dist/nota-courses.html`. Recommended prerequisites appear in each course overview, and every lesson is available for review. Experimental practice and completion use their own browser storage. The [curriculum and concept map](curriculum/EXPANSION.md) describes the sequence, study time and assessment coverage.
+Open **Browse experimental courses** from Student Preview, or serve `ui/dist/experimental-courses.html`. The standalone entry is `ui/dist/nota-courses.html`. Recommended prerequisites appear in each course overview, and every lesson is available for review. Experimental practice and completion use their own browser storage. The [curriculum and concept map](curriculum/EXPANSION.md) describes the sequence, study time and assessment coverage.
