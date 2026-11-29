@@ -22,6 +22,7 @@ npm run dev
 | [Component library](http://127.0.0.1:5173/library) | Categorized documentation for all 13 existing UI elements |
 | [UI Kit workshop](http://127.0.0.1:5173/kit) | Reusable controls, instruments and teaching displays |
 | [Original prototype](http://127.0.0.1:5173/) | Earlier four-lesson experience and practice studio |
+| [About Nota](http://127.0.0.1:5173/about) | A short note from the author, linked from the learner sidebar |
 
 Course Details are available at `/courses/major-minor-triads-pilot` and `/courses/intervals`. The catalog reads progress from the Pilot and legacy lesson stores. Its language selector shares the UI Kit preference. Lesson pages use their existing content and renderer.
 
