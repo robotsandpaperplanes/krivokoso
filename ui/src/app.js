@@ -83,10 +83,20 @@ function piano(compact = false) {
 function guitar() {
   return `<div class="fretboard-scroll"><div class="guitar-neck" aria-label="Playable guitar fretboard, standard tuning"><div class="fret-numbers"><span>OPEN</span>${Array.from({ length: 8 }, (_, i) => `<span>${i + 1}</span>`).join('')}</div><div class="fretboard"><div class="fret-markers">${Array.from({ length: 9 }, (_, i) => `<span>${[3, 5, 7].includes(i) ? '<i></i>' : ''}</span>`).join('')}</div>${STRINGS.map((open, row) => `<div class="guitar-string" style="--thickness:${1 + row * .35}px"><div class="string-line"></div>${Array.from({ length: 9 }, (_, fret) => { const midi = open + fret; return `<button class="fret ${fret === 0 ? 'open-string' : ''} ${selectedFrets.includes(`${row}-${fret}`) && currentLesson?.id === 'chords' ? 'held' : ''}" data-note="${midi}" data-position="${row}-${fret}" aria-label="Play ${noteName(midi)}${octave(midi)}, ${row === 0 ? 'high E' : row === 5 ? 'low E' : noteName(open)} string, ${fret === 0 ? 'open' : `fret ${fret}`}"><span>${state.labels || fret === 0 ? noteName(midi) : ''}</span></button>`; }).join('')}</div>`).join('')}</div></div></div>`;
 }
-function instrument() { return state.instrument === 'piano' ? piano() : guitar(); }
+function instrument() {
+  return `<div class="nk-instrument-viewport legacy-instrument-viewport">${state.instrument === 'piano' ? piano() : guitar()}</div>`;
+}
 function soundButton() { return `<button class="icon-button sound-button" data-action="sound" aria-label="${state.sound ? 'Mute sound' : 'Enable sound'}" title="${state.sound ? 'Mute sound' : 'Enable sound'}">${icon(state.sound ? 'volume' : 'muted')}</button>`; }
+function reserveCopy(active, variants, activeId) {
+  return `<span class="legacy-copy-slot"><span${activeId ? ` id="${activeId}"` : ''}>${active}</span>${[...new Set(variants)].filter(copy => copy !== active).map(copy => `<span aria-hidden="true">${copy}</span>`).join('')}</span>`;
+}
+function reserveInstrumentCopy(pianoCopy, guitarCopy) {
+  return reserveCopy(state.instrument === 'piano' ? pianoCopy : guitarCopy, [pianoCopy, guitarCopy]);
+}
 function instrumentFooter() {
-  return `<div class="instrument-footer"><span class="keyboard-hint">${icon(state.instrument === 'piano' ? 'piano' : 'guitar')}<span>${state.instrument === 'piano' ? 'Use your keyboard <kbd>A</kbd> – <kbd>K</kbd>, or tap a key' : 'Tap a string at any fret to play'}</span></span><button class="labels-toggle" data-action="labels" aria-pressed="${state.labels}"><span class="switch ${state.labels ? 'on' : ''}"></span>Note names</button></div>`;
+  const pianoHint = 'Use your keyboard <kbd>A</kbd> – <kbd>K</kbd>, or tap a key';
+  const guitarHint = 'Tap a string at any fret to play';
+  return `<div class="instrument-footer"><span class="keyboard-hint">${icon(state.instrument)}${reserveInstrumentCopy(pianoHint, guitarHint)}</span><button class="labels-toggle" data-action="labels" aria-pressed="${state.labels}"><span class="switch ${state.labels ? 'on' : ''}"></span>Note names</button></div>`;
 }
 function sideBar() {
   const courseLink = document.querySelector('script[src="/src/app.js"]')
@@ -103,12 +113,18 @@ function lessonCard(lesson) {
 }
 function renderLearn() {
   return `<section class="page-heading"><div><div class="eyebrow"><span class="tiny-star">✳</span> YOUR NEXT CHAPTER STARTS HERE</div><h1>Let’s make some music<span>.</span></h1><p>No experience needed. Just a little curiosity.</p></div><div class="level-tag"><span class="level-dots"><i></i><i></i><i></i></span>Made for beginners</div></section>
-+  <section class="dashboard-grid"><div class="studio-card"><div class="studio-top"><span class="eyebrow">${icon('sparkle')} YOUR FIRST NOTES</span>${instrumentToggle()}</div><div class="studio-intro"><div><h2>It all starts with a note.</h2><p>${state.instrument === 'piano' ? 'Meet the keys. Find your sound. <br>Go on, the piano is yours.' : 'Six strings. So many possibilities. <br>Find your sound on the fretboard.'}</p></div><button class="primary-button" data-action="lesson" data-lesson="notes">${state.completed.includes('notes') ? 'Play it again' : 'Start lesson'} ${icon('arrow')}</button></div><div class="instrument-status"><div><span class="live-dot"></span><span id="played-note">${state.instrument === 'piano' ? 'Your piano is ready' : 'Your guitar is ready'}</span></div>${soundButton()}</div>${instrument()}${instrumentFooter()}</div>
++  <section class="dashboard-grid"><div class="studio-card"><div class="studio-top"><span class="eyebrow">${icon('sparkle')} YOUR FIRST NOTES</span>${instrumentToggle()}</div><div class="studio-intro"><div><h2>It all starts with a note.</h2><p>${reserveInstrumentCopy('Meet the keys. Find your sound. <br>Go on, the piano is yours.', 'Six strings. So many possibilities. <br>Find your sound on the fretboard.')}</p></div><button class="primary-button" data-action="lesson" data-lesson="notes">${state.completed.includes('notes') ? 'Play it again' : 'Start lesson'} ${icon('arrow')}</button></div><div class="instrument-status"><div><span class="live-dot"></span><span id="played-note">${state.instrument === 'piano' ? 'Your piano is ready' : 'Your guitar is ready'}</span></div>${soundButton()}</div>${instrument()}${instrumentFooter()}</div>
 +  <aside class="rhythm-card"><div class="rhythm-card-top"><span class="eyebrow">A LITTLE DAILY PRACTICE</span><span class="time-pill">2 MIN</span></div><div class="metronome-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="metronome-body"><div class="metronome-line"></div><div class="metronome-pendulum"><span></span></div><div class="metronome-foot"></div></div><span class="art-spark spark-one">✧</span><span class="art-spark spark-two">✦</span></div><div class="rhythm-card-copy"><span class="mini-label">LESS THINKING. MORE FEELING.</span><h2>Find your groove.</h2><p>A steady beat is where it all begins.<br>Listen, tap, and get into the rhythm.</p><button class="secondary-button" data-action="lesson" data-lesson="rhythm">Let’s tap ${icon('arrow')}</button></div></aside></section>
 +  <section class="learning-section"><div class="section-heading"><div><h2>Little lessons. Big discoveries.</h2><p>A few minutes today. A new way to hear the world.</p></div><span class="chapter-tag">CHAPTER 01 <span>•</span> THE FOUNDATIONS</span></div><div class="lesson-grid">${lessons.slice(1).map(lessonCard).join('')}</div></section><footer class="page-footer"><span>${icon('heart')} Progress sounds different for everyone. Find your own tempo.</span><span>MADE FOR YOUR FIRST NOTE</span></footer>` .replace(/^\+/gm, '');
 }
+function playedNoteCopy(note, instrument) {
+  return `${note} · ${instrument === 'piano' ? 'A little sound, a little possibility' : 'Find the same note on another string'}`;
+}
 function renderPractice() {
-  return `<section class="page-heading"><div><div class="eyebrow">YOUR SPACE TO EXPLORE</div><h1>Make a little noise<span>.</span></h1><p>No right answers here. Just you and your instrument.</p></div>${instrumentToggle()}</section><section class="studio-card practice-card"><div class="studio-top"><span class="eyebrow">${icon('practice')} THE PRACTICE STUDIO</span>${soundButton()}</div><div class="practice-intro"><h2 id="played-note">What will you play?</h2><p>${state.instrument === 'piano' ? 'Try C, E, and G together. Then change E to E♭ (the D♯ key) and hear the mood shift.' : 'Explore the fretboard. Each fret raises the pitch by one semitone.'}</p></div>${instrument()}${instrumentFooter()}<div class="practice-controls"><div><span class="control-label">METRONOME</span><button class="metro-button ${state.metronome ? 'running' : ''}" data-action="metronome">${icon(state.metronome ? 'pause' : 'play')} ${state.metronome ? 'Stop' : 'Start'}</button></div><label class="tempo-control">Tempo <input type="range" id="tempo" min="50" max="140" step="5" value="${state.bpm}"/><span id="tempo-value">${state.bpm} <small>BPM</small></span></label><span class="beat-lights" aria-label="Four beats">${[0, 1, 2, 3].map(i => `<i data-metro-beat="${i}"></i>`).join('')}</span></div></section><div class="explore-grid"><section class="explore-card"><span class="lesson-icon mint">${icon('chord')}</span><h3>A change of mood</h3><p>A single note can change the whole feeling. Listen to C major and C minor.</p><div class="button-row"><button class="outline-button" data-action="chord-demo" data-chord="major">${icon('play')} C major</button><button class="outline-button" data-action="chord-demo" data-chord="minor">${icon('play')} C minor</button></div></section><section class="explore-card"><span class="lesson-icon lilac">${icon('interval')}</span><h3>Follow your curiosity</h3><p>Find out why some notes feel close and others feel a world apart.</p><button class="text-button" data-action="lesson" data-lesson="intervals">Explore intervals ${icon('arrow')}</button></section></div>`;
+  const readout = reserveCopy('What will you play?', [
+    playedNoteCopy('C♯5', 'piano'), playedNoteCopy('C♯5', 'guitar')
+  ], 'played-note');
+  return `<section class="page-heading"><div><div class="eyebrow">YOUR SPACE TO EXPLORE</div><h1>Make a little noise<span>.</span></h1><p>No right answers here. Just you and your instrument.</p></div>${instrumentToggle()}</section><section class="studio-card practice-card"><div class="studio-top"><span class="eyebrow">${icon('practice')} THE PRACTICE STUDIO</span>${soundButton()}</div><div class="practice-intro"><h2>${readout}</h2><p>${reserveInstrumentCopy('Try C, E, and G together. Then change E to E♭ (the D♯ key) and hear the mood shift.', 'Explore the fretboard. Each fret raises the pitch by one semitone.')}</p></div>${instrument()}${instrumentFooter()}<div class="practice-controls"><div><span class="control-label">METRONOME</span><button class="metro-button ${state.metronome ? 'running' : ''}" data-action="metronome">${icon(state.metronome ? 'pause' : 'play')} ${state.metronome ? 'Stop' : 'Start'}</button></div><label class="tempo-control">Tempo <input type="range" id="tempo" min="50" max="140" step="5" value="${state.bpm}"/><span id="tempo-value">${state.bpm} <small>BPM</small></span></label><span class="beat-lights" aria-label="Four beats">${[0, 1, 2, 3].map(i => `<i data-metro-beat="${i}"></i>`).join('')}</span></div></section><div class="explore-grid"><section class="explore-card"><span class="lesson-icon mint">${icon('chord')}</span><h3>A change of mood</h3><p>A single note can change the whole feeling. Listen to C major and C minor.</p><div class="button-row"><button class="outline-button" data-action="chord-demo" data-chord="major">${icon('play')} C major</button><button class="outline-button" data-action="chord-demo" data-chord="minor">${icon('play')} C minor</button></div></section><section class="explore-card"><span class="lesson-icon lilac">${icon('interval')}</span><h3>Follow your curiosity</h3><p>Find out why some notes feel close and others feel a world apart.</p><button class="text-button" data-action="lesson" data-lesson="intervals">Explore intervals ${icon('arrow')}</button></section></div>`;
 }
 function renderProgress() {
   return `<section class="page-heading"><div><div class="eyebrow">EVERY SMALL STEP COUNTS</div><h1>Look how far you’ve come<span>.</span></h1><p>Your journey is yours. There’s no need to rush.</p></div><span class="level-tag">${icon('sparkle')} Beginner, becoming</span></section><section class="progress-stats"><div><span>LESSONS COMPLETE</span><strong>${state.completed.length}<small> / 4</small></strong><p>New things you can do</p></div><div><span>EXPERIENCE EARNED</span><strong>${state.completed.length * 30}<small> XP</small></strong><p>A little reward for showing up</p></div><div><span>NOTES PLAYED</span><strong>${state.notesPlayed}</strong><p>Every one was a small discovery</p></div></section><section class="journey-card"><div class="section-heading"><div><h2>Your first chapter</h2><p>The foundations of making music.</p></div><span class="progress-percent">${Math.round(state.completed.length / 4 * 100)}%</span></div><div class="journey-bar"><span style="width:${state.completed.length / 4 * 100}%"></span></div><div class="journey-lessons">${lessons.map(l => `<button data-action="lesson" data-lesson="${l.id}" class="journey-lesson"><span class="lesson-icon ${l.color}">${icon(state.completed.includes(l.id) ? 'check' : l.icon)}</span><div><h3>${l.title}</h3><p>${state.completed.includes(l.id) ? 'Completed · Ready to revisit' : `${l.time} · Ready when you are`}</p></div><span>${state.completed.includes(l.id) ? 'Play again' : 'Let’s try'} ${icon('arrow')}</span></button>`).join('')}</div></section><p class="storage-note">${icon('hint')} This prototype remembers your progress in this browser.</p>`;
@@ -132,7 +148,7 @@ async function playNote(midi, isDemo = false, position = null) {
   }
   highlightNote(midi);
   const display = document.querySelector('#played-note');
-  if (display) display.textContent = `${noteName(midi)}${octave(midi)} · ${state.instrument === 'piano' ? 'A little sound, a little possibility' : 'Find the same note on another string'}`;
+  if (display) display.textContent = playedNoteCopy(`${noteName(midi)}${octave(midi)}`, state.instrument);
   try { await musicAudio.note(midi, state.instrument); } catch { toast('Audio is unavailable in this browser. You can still explore the lessons.'); }
   if (!isDemo && currentLesson && currentLesson.id !== 'rhythm') checkAnswer(midi, position);
 }
@@ -208,10 +224,53 @@ function renderLesson() {
   const l = currentLesson;
   dialog.innerHTML = `<div class="lesson-modal-header"><a class="modal-brand" href="#" data-action="close-lesson">nota<span>.</span></a><span>${l.category}</span><button class="icon-button" data-action="close-lesson" aria-label="Close lesson">${icon('close')}</button></div>${l.id === 'rhythm' ? rhythmContent() : lessonContent()}`;
 }
+const lessonFeedbackCopy = {
+  initial: () => `${icon('headphones')} Take your time. Listen as you play.`,
+  correct: () => `${icon('check')} That’s it. You’ve got it!`,
+  chord: () => `${icon('check')} That’s C major! Three notes, one beautiful chord.`,
+  wrong: (played, expected) => `${icon('hint')} That’s ${played}. Try ${expected} — you’re exploring, and that’s how you learn.`,
+  distance: (note, distance) => `${icon('hint')} Right note name! Try the ${note} ${distance} semitones above your C.`,
+  lower: () => `${icon('hint')} Try a lower C so there’s room to play the next note above it.`,
+  next: note => `${icon('check')} Nice. Now play ${note} above it.`,
+  hint: text => `${icon('hint')} ${text}`,
+};
+function correctLessonFeedback() {
+  return currentLesson.id === 'chords' && lessonStep === 2 ? lessonFeedbackCopy.chord() : lessonFeedbackCopy.correct();
+}
+function lessonFeedback(steps) {
+  const copy = lessonFeedbackCopy;
+  // Include retry and hint states so clearing an attempt does not move the dialog.
+  const samples = [
+    copy.initial(), copy.correct(), copy.chord(), copy.lower(),
+    ...NOTE_NAMES.map(note => copy.wrong(note, note)),
+    ...steps.flatMap(step => [copy.hint(step.hint), copy.hint(step.guitar), ...step.notes.map(note => copy.next(NOTE_NAMES[note]))]),
+    ...steps.filter(step => step.distance).flatMap(step => step.notes.map(note => copy.distance(NOTE_NAMES[note], step.distance))),
+  ];
+  return `<div class="legacy-feedback-slot">
+    <div class="lesson-feedback ${stepDone ? 'correct' : ''}" id="lesson-feedback" role="status">${stepDone ? correctLessonFeedback() : copy.initial()}</div>
+    ${[...new Set(samples)].map(sample => `<div class="lesson-feedback" aria-hidden="true">${sample}</div>`).join('')}
+  </div>`;
+}
 function lessonContent() {
   const l = currentLesson;
   const step = l.steps[lessonStep];
-  return `<div class="lesson-progress">${l.steps.map((_, i) => `<span class="${i < lessonStep ? 'complete' : i === lessonStep ? 'current' : ''}"></span>`).join('')}</div><div class="lesson-content"><div class="step-counter">${l.title.toUpperCase()} <span>STEP ${lessonStep + 1} OF ${l.steps.length}</span></div><h2 id="lesson-title">${step.title}</h2><p class="lesson-explanation">${state.instrument === 'guitar' ? step.guitar : step.body}</p><div class="lesson-task"><span class="task-icon">${icon('note')}</span><div><span>YOUR TURN</span><strong>${step.task}</strong></div><button class="listen-button" data-action="listen">${icon('volume')} Hear it</button></div><div class="lesson-instrument-bar">${instrumentToggle()}<div>${soundButton()}<button class="hint-button" data-action="hint">${icon('hint')} Hint</button></div></div><div class="lesson-instrument">${instrument()}${instrumentFooter()}</div><div class="lesson-feedback ${stepDone ? 'correct' : ''}" id="lesson-feedback" role="status">${stepDone ? `${icon('check')} ${l.id === 'chords' && lessonStep === 2 ? 'That’s C major! Three notes, one beautiful chord.' : 'That’s it. You’ve got it!'}` : `${icon('headphones')} Take your time. Listen as you play.`}</div></div><div class="lesson-modal-footer"><span>${icon('sparkle')} Small steps sound good on you.</span><button class="primary-button" data-action="next-step" ${!stepDone ? 'disabled' : ''}>${lessonStep === l.steps.length - 1 ? 'Finish lesson' : 'Continue'} ${icon('arrow')}</button></div>`;
+  // Chord practice returns to step one on an instrument switch.
+  const possibleSteps = l.id === 'chords' ? l.steps : [step];
+  const title = reserveCopy(step.title, possibleSteps.map(item => item.title));
+  const instructions = reserveCopy(state.instrument === 'guitar' ? step.guitar : step.body, possibleSteps.flatMap(item => [item.body, item.guitar]));
+  const task = reserveCopy(step.task, possibleSteps.map(item => item.task));
+  const nextLabel = lessonStep === l.steps.length - 1 ? 'Finish lesson' : 'Continue';
+  return `<div class="lesson-progress">${l.steps.map((_, i) => `<span class="${i < lessonStep ? 'complete' : i === lessonStep ? 'current' : ''}"></span>`).join('')}</div>
+    <div class="lesson-content">
+      <div class="step-counter">${l.title.toUpperCase()} <span>STEP ${lessonStep + 1} OF ${l.steps.length}</span></div>
+      <h2 id="lesson-title">${title}</h2>
+      <p class="lesson-explanation">${instructions}</p>
+      <div class="lesson-task"><span class="task-icon">${icon('note')}</span><div><span>YOUR TURN</span><strong>${task}</strong></div><button class="listen-button" data-action="listen">${icon('volume')} Hear it</button></div>
+      <div class="lesson-instrument-bar">${instrumentToggle()}<div>${soundButton()}<button class="hint-button" data-action="hint">${icon('hint')} Hint</button></div></div>
+      <div class="lesson-instrument">${instrument()}${instrumentFooter()}</div>
+      ${lessonFeedback(possibleSteps)}
+    </div>
+    <div class="lesson-modal-footer"><span>${icon('sparkle')} Small steps sound good on you.</span><button class="primary-button" data-action="next-step" ${!stepDone ? 'disabled' : ''}>${reserveCopy(nextLabel, l.id === 'chords' ? ['Continue', 'Finish lesson'] : [])} ${icon('arrow')}</button></div>`;
 }
 function checkAnswer(midi, position) {
   if (stepDone || demoPlaying) return;
@@ -220,19 +279,19 @@ function checkAnswer(midi, position) {
   const expected = step.notes[answer.length];
   if (midi % 12 !== expected) {
     feedback.className = 'lesson-feedback try-again';
-    feedback.innerHTML = `${icon('hint')} That’s ${noteName(midi)}. Try ${NOTE_NAMES[expected]} — you’re exploring, and that’s how you learn.`;
+    feedback.innerHTML = lessonFeedbackCopy.wrong(noteName(midi), NOTE_NAMES[expected]);
     return;
   }
   if (step.distance && answer.length && midi - answer[0] !== step.distance) {
     feedback.className = 'lesson-feedback try-again';
-    feedback.innerHTML = `${icon('hint')} Right note name! Try the ${noteName(midi)} ${step.distance} semitones above your C.`;
+    feedback.innerHTML = lessonFeedbackCopy.distance(noteName(midi), step.distance);
     return;
   }
   if (step.distance && !answer.length) {
     const available = state.instrument === 'piano' ? Array.from({ length: 25 }, (_, i) => 60 + i) : STRINGS.flatMap(open => Array.from({ length: 9 }, (_, fret) => open + fret));
     if (!available.includes(midi + step.distance)) {
       feedback.className = 'lesson-feedback try-again';
-      feedback.innerHTML = `${icon('hint')} Try a lower C so there’s room to play the next note above it.`;
+      feedback.innerHTML = lessonFeedbackCopy.lower();
       return;
     }
   }
@@ -245,12 +304,12 @@ function checkAnswer(midi, position) {
   if (answer.length === step.notes.length) {
     stepDone = true;
     feedback.className = 'lesson-feedback correct';
-    feedback.innerHTML = `${icon('check')} ${currentLesson.id === 'chords' && lessonStep === 2 ? 'That’s C major! Three notes, one beautiful chord.' : 'That’s it. You’ve got it!'}`;
+    feedback.innerHTML = correctLessonFeedback();
     document.querySelector('[data-action="next-step"]').disabled = false;
     if (currentLesson.id === 'chords' && lessonStep === 2) selectedChord.forEach(note => musicAudio.note(note, state.instrument, 2, 0.25).catch(() => {}));
   } else {
     feedback.className = 'lesson-feedback';
-    feedback.innerHTML = `${icon('check')} Nice. Now play ${NOTE_NAMES[step.notes[answer.length]]} above it.`;
+    feedback.innerHTML = lessonFeedbackCopy.next(NOTE_NAMES[step.notes[answer.length]]);
   }
 }
 function demoNotes(notes, chord = false) {
@@ -341,6 +400,7 @@ document.addEventListener('click', event => {
     if (currentLesson?.id === 'chords') lessonStep = 0;
     persist();
     if (currentLesson) renderLesson(); else render();
+    document.querySelector(`${currentLesson ? '#lesson-dialog' : '#app'} [data-action="instrument"][data-instrument="${state.instrument}"]`)?.focus({ preventScroll: true });
   } else if (action === 'sound') {
     state.sound = !state.sound; musicAudio.muted = !state.sound;
     if (!state.sound) musicAudio.stop();
@@ -356,7 +416,7 @@ document.addEventListener('click', event => {
   } else if (action === 'hint') {
     const feedback = document.querySelector('#lesson-feedback');
     const step = currentLesson.steps[lessonStep];
-    feedback.innerHTML = `${icon('hint')} ${state.instrument === 'guitar' ? step.guitar : step.hint}`;
+    feedback.innerHTML = lessonFeedbackCopy.hint(state.instrument === 'guitar' ? step.guitar : step.hint);
   } else if (action === 'next-step' && stepDone) {
     if (lessonStep === currentLesson.steps.length - 1) { completeLesson(); return; }
     stopTimers(); lessonStep++; answer = []; stepDone = false; renderLesson();

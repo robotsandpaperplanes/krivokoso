@@ -97,6 +97,7 @@ function render(){
   blockPreview?.destroy();blockPreview=null;
   if(id?.startsWith('block-')&&Object.hasOwn(blockRegistry,id.slice(6))){
     current={id};lastRoute=id;specimen=null;document.body.classList.remove('nav-open');menu.setAttribute('aria-expanded','false');
+    applySize();
     blockPreview=mountBlockDocumentation(content,id.slice(6));document.title=`${id.slice(6).replaceAll('-',' ')} — Nota Learning Blocks`;syncNavigation();
     if(section)scrollToSection(section);else {window.scrollTo(0,0);content.querySelector('h1').focus({preventScroll:true});}
     return;

@@ -45,7 +45,7 @@
     <section id="room-practice" hidden aria-label="Practice" tabindex="-1">
     <div class="lesson-upper">
       <section class="lesson-main-panel specimen" aria-label="Lesson and practice">
-        <nota-lesson-display id="lesson-console" interval="4" mode="practice"></nota-lesson-display>
+        <nota-lesson-display id="lesson-console" interval="4" mode="practice" stable-readouts></nota-lesson-display>
         <div class="lesson-task">
           <div class="lesson-task-heading"><span class="nk-engraved">YOUR TURN</span><h2 id="task-title"></h2><span id="task-count" class="lesson-task-count">0 / 3</span></div>
           <div class="lesson-task-body"><div class="nk-chord-sockets" id="task-notes" aria-label="Selected notes"><span>—</span><span>—</span><span>—</span></div><div class="lesson-task-actions"><nota-button id="check-task" label="Check answer" icon="arrow" tone="ivory" disabled></nota-button><nota-button id="hear-task" label="Hear my chord" icon="play" tone="dark" disabled></nota-button><button class="nk-text-button nk-hit" id="reset-task" disabled>↺ Clear</button></div></div>
@@ -75,7 +75,12 @@
       </div>
       <div class="lesson-instrument-footer">
         <span class="lesson-instrument-copy"><span data-instrument-copy="piano">Mouse or A–K · Hold to sustain · Release to stop</span><span data-instrument-copy="guitar">Click a fret · 0 = open string · Use any octave</span></span>
-        <span class="lesson-session-lamp"><i></i><span id="lesson-sound-status">Ready to play</span></span>
+        <span class="lesson-session-lamp"><i aria-hidden="true"></i><span class="lesson-sound-copy">
+          <span id="lesson-sound-status">Ready to play</span>
+          <span class="lesson-sound-sample" aria-hidden="true">Ready to play</span>
+          <span class="lesson-sound-sample" aria-hidden="true">Playing</span>
+          <span class="lesson-sound-sample" aria-hidden="true">Sound off</span>
+        </span></span>
       </div>
     </section>
     <div class="room-success" role="status">

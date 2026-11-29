@@ -11,6 +11,15 @@ function copy(root,c) {
 function audioExample(root,c,ctx,label='Listen') {
   copy(root,c);root.append(kitButton(label,()=>{ctx.play(c);ctx.complete();},'amber'));
 }
+function mountBlockInstrument(root, kind, onNote) {
+  const viewport = node('div', undefined, 'nk-instrument-viewport');
+  const instrument = node(kind === 'piano' ? 'nota-piano' : 'nota-fretboard');
+  instrument.setAttribute('labels', '');
+  instrument.addEventListener('noteon', onNote);
+  viewport.append(instrument);
+  root.append(viewport);
+  return instrument;
+}
 function exerciseBlock(root,b,ctx) {
   const e=ctx.exercises[b.config.exerciseId];
   const state=ctx.state.exercise ||= createExerciseState(e);
@@ -23,15 +32,17 @@ function exerciseBlock(root,b,ctx) {
   }
   let control;
   if(e.type==='note-selection') {
-    control=node(e.interaction.instrument==='piano'?'nota-piano':'nota-fretboard');control.setAttribute('labels','');
-    control.addEventListener('noteon',event=>{collectNote(e,state,event.detail.midi);sync();});
+    control = mountBlockInstrument(root, e.interaction.instrument, event => {
+      collectNote(e, state, event.detail.midi);
+      sync();
+    });
   } else {
     control=node('nota-segments');control.setAttribute('label',e.instructions);control.setAttribute('options',JSON.stringify(e.interaction.options));
     // Empty selection forces an intentional answer even when the first choice is correct.
     control.setAttribute('value',state.answer??'');
     control.addEventListener('change',event=>{state.answer=event.detail.value;state.checked=false;sync();});
+    root.append(control);
   }
-  root.append(control);
   const selected=node('p',undefined,'block-answer');selected.setAttribute('aria-live','polite');root.append(selected);
   const actions=node('div',undefined,'block-actions');
   const check=kitButton('Check answer',()=>{const attempt=submitAnswer(e,state);if(attempt)ctx.attempt(attempt);sync();},'amber');
@@ -73,7 +84,9 @@ const blockRenderers={
       explainer.setAttribute('interval-structure',JSON.stringify(c.intervalStructure));
       explainer.addEventListener('explainstart',()=>ctx.complete());
       root.append(explainer);
-    }else{const instrument=node(c.component==='piano'?'nota-piano':'nota-fretboard');instrument.setAttribute('labels','');instrument.addEventListener('noteon',()=>ctx.complete());root.append(instrument);}
+    } else {
+      mountBlockInstrument(root, c.component, () => ctx.complete());
+    }
   },
   exercise:exerciseBlock,
 };

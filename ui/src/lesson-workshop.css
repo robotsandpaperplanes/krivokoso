@@ -15,7 +15,6 @@
 .lesson-workshop .block-actions { display:flex; gap:12px; flex-wrap:wrap; margin:18px 0; }
 .lesson-workshop .learning-block { margin:20px 0; padding:24px; background:linear-gradient(#2d3c48,#263540); border:1px solid #53616a; border-radius:8px; min-width:0; }
 .lesson-workshop .learning-block h2 { font:500 28px/1.25 Fraunces,serif; color:#f3e6ce; }
-.lesson-workshop .learning-block nota-piano,.lesson-workshop .learning-block nota-fretboard { display:block; max-width:100%; }
 .lesson-workshop .block-comparison { border-top:1px solid #53616a; padding:12px 0; }
 .lesson-workshop .lesson-progress,.lesson-workshop [data-tone=success] { color:#c8dfb8; }
 .lesson-workshop [data-tone=retry],.lesson-workshop .block-objective { color:#f4c179; }

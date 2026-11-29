@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;650;700&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
 
 @import url('./kit-tokens.css');
+@import url('./instrument-viewport.css');
 
 * { box-sizing: border-box; }
 body.nota-kit { margin: 0; color: var(--ink); background: var(--grain), radial-gradient(ellipse at 50% 0, #26333e 0, #1a242d 65%); font: 14px var(--sans); -webkit-font-smoothing: antialiased; }
@@ -263,20 +264,6 @@ nota-button[data-preview-state=focus] .nk-button { outline: 2px solid #f7dba6; o
 .nk-feedback { display: flex; align-items: flex-start; gap: 9px; border-left: 2px solid var(--nk-result-color); background: #101f293d; padding: 11px 12px; margin-top: 17px; color: var(--nk-result-color); font: 12px/1.6 var(--sans); text-align: left; width: 100%; }
 .nk-feedback>span:first-child { font: 17px/1.2 var(--mono); flex-shrink: 0; }
 
-.nk-instrument-viewport {
-  --nk-viewport-hit: var(--nk-hit);
-  /* Reserve the larger shell: six fret rows plus 40px of trim, or the scaled piano plus 39px of trim. */
-  --nk-viewport-surface: max(calc(6 * var(--nk-viewport-hit) + 40px), calc(191px * var(--nk-scale) + 39px));
-  --nk-viewport-scroll-row: calc(var(--nk-viewport-surface) + 8px);
-  --nk-viewport-rail-row: calc(max(34px, var(--nk-viewport-hit)) + 9px);
-  inline-size: 100%;
-  min-inline-size: 0;
-  min-block-size: calc(var(--nk-viewport-scroll-row) + var(--nk-viewport-rail-row));
-}
-@media (pointer: coarse) {
-  .nk-instrument-viewport { --nk-viewport-hit: max(56px, var(--nk-hit)); }
-  :where([data-target=pc]) .nk-instrument-viewport { --nk-viewport-hit: var(--nk-hit); }
-}
 .nk-instrument-viewport > :is(nota-piano, nota-fretboard) {
   --nk-hit: var(--nk-viewport-hit);
   display: grid;
@@ -499,6 +486,23 @@ nota-button[feedback] > .nk-button { border-color: var(--nk-result-color); box-s
 [data-notation=solfege] .nk-fret-note { font-size:calc(8px * var(--nk-scale)); min-width:calc(32px * var(--nk-scale)); width:auto; padding:0 2px; }
 [data-notation=solfege] .nk-black-key .nk-note-label { font-size:calc(7px * var(--nk-scale)); letter-spacing:-.3px; }
 .nk-screen-chord-name,.nk-chord-name { overflow-wrap:anywhere; }
+nota-lesson-display[stable-readouts] :is(.nk-screen-interval, .nk-screen-interval-copy, .nk-screen-chord) { min-inline-size: 0; }
+nota-lesson-display[stable-readouts] .nk-screen-interval-body { flex-wrap: nowrap; }
+nota-lesson-display[stable-readouts] .nk-screen-interval-copy { flex: 1; }
+nota-lesson-display[stable-readouts] :is(.nk-screen-interval-name, .nk-screen-interval-notes, .nk-screen-chord-name) {
+  /* Keep one line plus room for a thin horizontal scrollbar. */
+  block-size: calc(1lh + .75rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+nota-lesson-display[stable-readouts] .nk-screen-playing-notes {
+  block-size: 2lh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+nota-lesson-display[stable-readouts] [data-scroll-readout]:focus-visible { outline-offset: -2px; }
 html:not([lang=en]) h1 { font-family:var(--sans); font-weight:500; }
 @media(hover:hover) and (pointer:fine) { .preference-picker button:hover { color:#f8dfaf; border-color:#c9a77399; box-shadow:inset 0 1px #f5d29c22,0 0 12px #e4ad5020; } }
 @media(max-width:1020px) { .preferences-bar { gap:16px 24px; }.preference-setting { flex:1; align-items:flex-start; flex-direction:column; gap:8px; }.preference-save { width:100%; margin-left:0; } }
