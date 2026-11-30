@@ -4,9 +4,10 @@ This workspace brings together the runnable Nota prototype and its curriculum ha
 
 ## Run locally
 
-Use Node.js 20.11 or newer, npm, and a modern browser. The app has no npm dependencies to install. From this directory, run:
+Use Node.js 20.11 or newer, npm, and a modern browser. From this directory, install dependencies and start the app:
 
 ```sh
+npm ci
 npm run dev
 ```
 
@@ -25,7 +26,7 @@ npm run dev
 | [Original prototype](http://127.0.0.1:5173/) | Earlier four-lesson experience and practice studio |
 | [About Nota](http://127.0.0.1:5173/about) | A short note from the author, linked from the learner sidebar |
 
-The Student Workspace opens in Courses. Course detail URLs use `/courses/:id`, and instrument URLs use `/student/playground/:id`. The workspace reads progress from the Pilot and legacy lesson stores and honors the language selected on the [homepage](http://127.0.0.1:5173/). See the [browser screenshots and verification](design-qa.md).
+The Student Workspace opens in Courses. Course detail URLs use `/courses/:id`, and instrument URLs use `/student/playground/:id`. The workspace reads progress from the Pilot and legacy lesson stores and honors the language selected on the [homepage](http://127.0.0.1:5173/). Legacy progress follows the current guest or account scope. Pilot research and progress remain browser-local. See the [browser screenshots and verification](design-qa.md).
 
 The server binds to `127.0.0.1`. Use `PORT=5174 npm run dev` on macOS or Linux to select a different port. Sound uses browser synthesis and starts after a user interaction. Google Fonts are optional for local operation; the styles include system fallbacks. See [UI dependencies](ui/DEPENDENCIES.md) for browser and asset details.
 
@@ -38,6 +39,8 @@ npm run build
 The build writes static pages and the standalone HTML files to `ui/dist/`. The shareable pilot is `ui/dist/pilot.html` (static assets) or `ui/dist/nota-pilot.html` (standalone). The component-library bundle is `ui/dist/nota-library.html`; keep `nota-lesson.html` beside it for the live room preview. Student Preview remains available as `ui/dist/nota-student.html`. Use `/pilot.html`, `/library.html` and `/student.html` on static hosts or configure their extensionless routes as rewrites. The root npm scripts delegate to the original UI Kit scripts and share their routes and output paths.
 
 To verify the imported baseline against the export manifest, run `(cd ui && shasum -a 256 -c CHECKSUMS.sha256)`. The manifest records the original export and will flag later changes to its files.
+
+The hosted homepage has an Account entry. Guests can use the app immediately. To test sign-in and cross-device progress, follow the [account and Supabase setup guide](docs/ACCOUNT_PERSISTENCE.md). The standalone HTML bundles use browser-local learner storage.
 
 ## Project documentation
 

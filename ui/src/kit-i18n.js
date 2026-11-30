@@ -1,3 +1,4 @@
+import { getLearnerPreferences, setLearnerPreferences, LEARNER_PREFERENCE_KEY } from './learner-storage.js';
 import { KIT_NOTES, CHORD_NOTE_LABELS, INTERVAL_NAMES, identifyChord } from './kit-model.js';
 
 // English is the source language. Note naming is deliberately independent of locale.
@@ -102,7 +103,7 @@ KIT_MESSAGES.push(
   ['✓ You built {chord}. Three notes, one new sound.','✓ Получился {chord}. Три ноты, новое звучание.','✓ Has construido {chord}. Tres notas, un nuevo sonido.'],['↺ Try {notes}. Clear the notes or play a different one.','↺ Попробуй {notes}. Очисти ноты или сыграй другую.','↺ Prueba {notes}. Borra las notas o toca una diferente.']
 );
 const kitDictionary = new Map(KIT_MESSAGES.map(([en,ru,es])=>[en,{en,ru,es}]));
-export const KIT_PREFERENCE_KEY='nota-kit-preferences-v1';
+export const KIT_PREFERENCE_KEY=LEARNER_PREFERENCE_KEY;
 export function normalizeKitPreferences(value={}) {
   return {language:['en','ru','es'].includes(value?.language)?value.language:'en', notation:['letters','solfege'].includes(value?.notation)?value.notation:'letters'};
 }
@@ -113,23 +114,33 @@ export function readKitPreferences(storage) {
   try{return parseKitPreferences(storage.getItem(KIT_PREFERENCE_KEY));}catch{return normalizeKitPreferences();}
 }
 let kitPreferences;
-try{kitPreferences=readKitPreferences(globalThis.localStorage);}catch{kitPreferences=normalizeKitPreferences();}
-export function getKitPreferences(){return {...kitPreferences};}
+function currentKitPreferences() {
+  return kitPreferences ??= normalizeKitPreferences(getLearnerPreferences());
+}
+export function getKitPreferences(){return {...currentKitPreferences()};}
 export function refreshKitPreferences() {
-  try{kitPreferences=parseKitPreferences(globalThis.localStorage.getItem(KIT_PREFERENCE_KEY));}catch{ /* Keep the session preference if storage is unavailable. */ }
+  kitPreferences=normalizeKitPreferences(getLearnerPreferences());
   return getKitPreferences();
 }
+function dispatchKitPreferences(saved) {
+  if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('nota-preferences',{detail:{...getKitPreferences(),saved}}));
+}
 export function setKitPreferences(patch) {
-  kitPreferences=normalizeKitPreferences({...kitPreferences,...patch});
-  let saved=false;
-  try{globalThis.localStorage.setItem(KIT_PREFERENCE_KEY,JSON.stringify(kitPreferences));saved=true;}catch{}
-  if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('nota-preferences',{detail:{...kitPreferences,saved}}));
+  const saved=setLearnerPreferences(normalizeKitPreferences({...getLearnerPreferences(),...patch}));
+  refreshKitPreferences();
+  dispatchKitPreferences(saved);
   return saved;
 }
-export function kitText(source,values={},language=kitPreferences.language) {
+if(typeof window!=='undefined')window.addEventListener('nota-learner-storage',event=>{
+  if(!event.detail.keys.includes(KIT_PREFERENCE_KEY))return;
+  const before=getKitPreferences();
+  const after=refreshKitPreferences();
+  if(before.language!==after.language||before.notation!==after.notation)dispatchKitPreferences(true);
+});
+export function kitText(source,values={},language=currentKitPreferences().language) {
   return (kitDictionary.get(source)?.[language]||source).replace(/\{(\w+)\}/g,(match,key)=>values[key]??match);
 }
-export function kitSpelling(spelling,preferences=kitPreferences) {
+export function kitSpelling(spelling,preferences=currentKitPreferences()) {
   if(preferences.notation!=='solfege')return spelling;
   const syllables=preferences.language==='ru'?['До','Ре','Ми','Фа','Соль','Ля','Си']:['Do','Re','Mi','Fa','Sol','La','Si'];
   return String(spelling).replace(/^([CDEFGAB])/,(_,letter)=>syllables['CDEFGAB'.indexOf(letter)]);
@@ -143,7 +154,7 @@ export function kitChord(notes) {
   const [root,quality]=chordName.split(' ');
   return `${kitSpelling(root)} ${kitText(quality)}`;
 }
-export function kitSemitones(n,language=kitPreferences.language) {
+export function kitSemitones(n,language=currentKitPreferences().language) {
   if(language==='ru')return `${n} ${n%10===1&&n%100!==11?'полутон':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'полутона':'полутонов'}`;
   return `${n} ${language==='es'?(n===1?'semitono':'semitonos'):(n===1?'semitone':'semitones')}`;
 }

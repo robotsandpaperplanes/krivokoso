@@ -1,3 +1,4 @@
+import './account-startup.js';
 import { blockRegistry } from './learning-block-registry.js';
 import { lessonTemplates, validationLessons, catalogLesson } from './lesson-content.js';
 import { validateLesson } from './lesson-schema.js';

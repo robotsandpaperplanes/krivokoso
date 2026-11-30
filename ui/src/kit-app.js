@@ -1,4 +1,6 @@
-import { kitText, kitNote, kitChord, bindKitText, getKitPreferences, setKitPreferences } from './kit-i18n.js';
+import './account-startup.js';
+import { kitText, kitNote, kitChord, bindKitText, getKitPreferences, setKitPreferences, KIT_PREFERENCE_KEY } from './kit-i18n.js';
+import { getLearnerPreferences, setLearnerPreferences } from './learner-storage.js';
 import './kit.js';
 import { KitAudio } from './kit-audio.js';
 import { hitSize } from './kit-model.js';
@@ -22,9 +24,9 @@ function localizePage(){
   document.body.dataset.notation=preferences.notation;
   translatePage();
   document.title=kitText('Nota — The interface workshop');
-  for(const key of ['language','notation'])document.querySelectorAll(`[data-${key}]`).forEach(button=>{if(button.tagName!=='BUTTON')return;const selected=button.dataset[key]===preferences[key];button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1;});
+  document.querySelectorAll('button[data-notation]').forEach(button=>{const selected=button.dataset.notation===preferences.notation;button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1;});
   controls['preference-save-label'].textContent=kitText(preferencesSaved?'Saved on this device':'For this session');
-  controls['master-sound-label'].textContent=kitText(audio.muted?'Sound off':'Sound on');
+  syncWorkshopSound();
   controls['piano-range-label'].textContent=kitText('25 NOTES · {from}—{to}',{from:kitNote(60),to:kitNote(84)});
   controls['guitar-tuning-label'].textContent=kitText('STANDARD TUNING · {notes}',{notes:[40,45,50,55,59,64].map(midi=>kitNote(midi,{octave:false})).join(' ')});
   controls['interval-description'].textContent=kitText('Keep {root} still. Move the second note. Listen to the space between.',{root:kitNote(60,{octave:false})});
@@ -33,20 +35,46 @@ function localizePage(){
   controls['switch-detail'].textContent=switchCopy();
   applySize();
 }
-for(const key of ['language','notation']){
-  const buttons=[...document.querySelectorAll(`button[data-${key}]`)];
-  const select=button=>setKitPreferences({[key]:button.dataset[key]});
-  buttons.forEach((button,index)=>{
-    button.addEventListener('click',()=>select(button));
-    button.addEventListener('keydown',event=>{
-      let next=index;
-      if(['ArrowRight','ArrowDown'].includes(event.key))next=(index+1)%buttons.length;
-      else if(['ArrowLeft','ArrowUp'].includes(event.key))next=(index+buttons.length-1)%buttons.length;
-      else if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else return;
-      event.preventDefault();select(buttons[next]);buttons[next].focus();
-    });
+const notationButtons=[...document.querySelectorAll('button[data-notation]')];
+const selectNotation=button=>setKitPreferences({notation:button.dataset.notation});
+notationButtons.forEach((button,index)=>{
+  button.addEventListener('click',()=>selectNotation(button));
+  button.addEventListener('keydown',event=>{
+    let next=index;
+    if(['ArrowRight','ArrowDown'].includes(event.key))next=(index+1)%notationButtons.length;
+    else if(['ArrowLeft','ArrowUp'].includes(event.key))next=(index+notationButtons.length-1)%notationButtons.length;
+    else if(event.key==='Home')next=0;else if(event.key==='End')next=notationButtons.length-1;else return;
+    event.preventDefault();selectNotation(notationButtons[next]);notationButtons[next].focus();
   });
+});
+function syncWorkshopSound(){
+  controls['master-sound'].setAttribute('aria-pressed',String(!audio.muted));
+  controls['master-sound-label'].textContent=kitText(audio.muted?'Sound off':'Sound on');
 }
+function syncWorkshopLabels(value){
+  controls['labels-toggle'].checked=value;
+  controls['kit-piano'].labels=value;
+  controls['kit-guitar'].labels=value;
+}
+function syncWorkshopPreferences(){
+  const {instrument,muted,labels,volume,tone,feedback}=getLearnerPreferences();
+  voice=instrument;
+  controls['voice-segments'].value=instrument;
+  if(audio.muted!==muted)audio.setMuted(muted);
+  audio.feedback=feedback;
+  controls['feedback-toggle'].checked=feedback;
+  controls['level-fader'].value=volume;
+  controls['tone-knob'].value=tone;
+  audio.setLevel(volume);
+  audio.setTone(tone);
+  syncWorkshopSound();
+  syncWorkshopLabels(labels);
+}
+function saveWorkshopPreferences(patch){
+  preferencesSaved=setLearnerPreferences(patch);
+  controls['preference-save-label'].textContent=kitText(preferencesSaved?'Saved on this device':'For this session');
+}
+window.addEventListener('nota-learner-storage',event=>{if(event.detail.keys.includes(KIT_PREFERENCE_KEY))syncWorkshopPreferences();});
 window.addEventListener('nota-preferences',event=>{preferencesSaved=event.detail.saved;localizePage();});
 function later(fn,delay){const id=setTimeout(()=>{demoTimers.delete(id);fn();},delay);demoTimers.add(id);}
 function clearDemo(){demoTimers.forEach(clearTimeout);demoTimers.clear();}
@@ -81,7 +109,7 @@ controls['kit-scale'].addEventListener('input',e=>{scale=Number(e.target.value);
 coarse.addEventListener('change',applySize);
 controls['show-hitboxes'].addEventListener('click',()=>{const enabled=controls['show-hitboxes'].getAttribute('aria-pressed')!=='true';controls['show-hitboxes'].setAttribute('aria-pressed',String(enabled));document.body.classList.toggle('show-hitboxes',enabled);audio.effect('press');});
 controls['master-sound'].addEventListener('click',()=>{
-  const muted=!audio.muted;audio.setMuted(muted);controls['master-sound'].setAttribute('aria-pressed',String(!muted));controls['master-sound-label'].textContent=kitText(muted?'Sound off':'Sound on');
+  const muted=!audio.muted;audio.setMuted(muted);syncWorkshopSound();saveWorkshopPreferences({muted});
   if(!muted)audio.effect('switch');status(muted?'Sound is off. Visual feedback stays on.':'Sound is on. Try any control.');
 });
 
@@ -104,10 +132,12 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const id=e.target.id,value=e.detail?.value;if(value===undefined)return;
-  if(id==='feedback-toggle'){audio.feedback=value;if(value)audio.effect('switch');status(value?'Interface clicks are on.':'Interface clicks are off. Instruments still play.');}
-  if(id==='labels-toggle'){audio.effect('switch');controls['kit-piano'].labels=value;controls['kit-guitar'].labels=value;status(value?'Note names are visible.':'Note names are hidden.');}
+  if(id==='tone-knob')saveWorkshopPreferences({tone:value});
+  if(id==='level-fader')saveWorkshopPreferences({volume:value});
+  if(id==='feedback-toggle'){audio.feedback=value;saveWorkshopPreferences({feedback:value});if(value)audio.effect('switch');status(value?'Interface clicks are on.':'Interface clicks are off. Instruments still play.');}
+  if(id==='labels-toggle'){audio.effect('switch');syncWorkshopLabels(value);saveWorkshopPreferences({labels:value});status(value?'Note names are visible.':'Note names are hidden.');}
   if(id==='metro-toggle'){audio.effect('switch');if(value)startMetronome();else stopMetronome();switchCopy=()=>kitText(value?'Metronome running at {tempo} BPM.':'Metronome stopped.',{tempo});controls['switch-detail'].textContent=switchCopy();}
-  if(id==='voice-segments'){voice=value;audio.effect('switch');audio.note(60,voice,450);status(()=>kitText('{voice} voice selected for previews.',{voice:kitText(voice==='piano'?'Piano':'Guitar')}));}
+  if(id==='voice-segments'){voice=value;saveWorkshopPreferences({instrument:value});audio.effect('switch');audio.note(60,voice,450);status(()=>kitText('{voice} voice selected for previews.',{voice:kitText(voice==='piano'?'Piano':'Guitar')}));}
   if(id==='tempo-segments'){tempo=Number(value);audio.effect('switch');if(controls['metro-toggle'].checked)startMetronome();controls['rhythm-pad'].stop(false);controls['rhythm-pad'].setAttribute('tempo',tempo);switchCopy=()=>kitText('Metronome set to {tempo} BPM.',{tempo});controls['switch-detail'].textContent=switchCopy();status(()=>kitText('Tempo {tempo} BPM',{tempo}));}
   if(id==='chord-segments'){chord=value;audio.effect('switch');playChord();}
 });
@@ -140,6 +170,5 @@ window.addEventListener('nota-audio-error',()=>status('Audio is unavailable in t
 window.addEventListener('blur',stopEverything);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopEverything();});
 window.addEventListener('pagehide',stopEverything);
-// Persist the initial defaults too; blocked storage leaves the controls usable.
-preferencesSaved=setKitPreferences({});
+syncWorkshopPreferences();
 localizePage();

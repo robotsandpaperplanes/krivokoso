@@ -1,7 +1,10 @@
+import './account-startup.js';
 import { expansionCourses } from './expansion-content.js';
-import { ExpansionProgress } from './expansion-progress.js';
+import { EXPANSION_RESUME_KEY, ExpansionProgress } from './expansion-progress.js';
 import { LessonRenderer } from './lesson-renderer.js';
 import { node, kitButton } from './learning-blocks.js';
+import { getKitPreferences } from './kit-i18n.js';
+import { learnerStorage } from './learner-storage.js';
 
 const coursePicker = document.querySelector('#course-picker');
 const courseLessons = document.querySelector('#course-lessons');
@@ -11,20 +14,31 @@ const courseLessonActions = document.querySelector('#course-lesson-actions');
 const courseStatus = document.querySelector('#course-status');
 const coursesById = new Map(expansionCourses.map(course => [course.id, course]));
 const lessonsById = new Map(expansionCourses.flatMap(course => course.lessons.map(lesson => [lesson.id, { course, lesson }])));
-let openCourse, courseRenderer, muted = false;
+let openCourse, courseRenderer;
 let lessonDetails = new Map();
-let browserStorage;
-try {
-  browserStorage = window.localStorage;
-} catch {
-  // The preview is usable for this visit when browser storage is unavailable.
-}
-const courseProgress = new ExpansionProgress(browserStorage, () => updateCourseProgress());
+const courseProgress = new ExpansionProgress(learnerStorage, () => updateCourseProgress(),
+  (key, value, options) => learnerStorage.setItem(key, value, options));
 
 function courseLink(label, id, className) {
   const link = node('a', label, className);
   link.href = '#' + id;
   return link;
+}
+
+function updateCourseResume() {
+  const saved = lessonsById.get(courseProgress.lastLessonId());
+  const previous = courseOverview.querySelector('.course-resume-link');
+  if (!saved) {
+    previous?.remove();
+    return;
+  }
+  const lesson = saved.lesson;
+  const label = getKitPreferences().language === 'ru' ? 'Продолжить урок' : 'Resume lesson';
+  const title = `${label} · ${lesson.title}`;
+  const link = previous ?? courseLink('', lesson.id, 'course-resume-link');
+  if (link.hash !== '#' + lesson.id) link.hash = '#' + lesson.id;
+  if (link.textContent !== title) link.textContent = title;
+  if (!previous) courseOverview.querySelector('.course-meta').after(link);
 }
 
 function updateCourseProgress() {
@@ -41,6 +55,7 @@ function updateCourseProgress() {
     const completion = courseOverview.querySelector('.course-meta');
     const done = openCourse.lessons.filter(lesson => courseProgress.completed(lesson.id)).length;
     completion.textContent = `${openCourse.estimatedDurationMinutes} min total · ${done} of ${openCourse.lessons.length} lessons completed`;
+    updateCourseResume();
   }
   if (courseProgress.storageFailed) courseStatus.textContent = 'Progress is available during this visit. Browser storage is unavailable.';
 }
@@ -99,7 +114,6 @@ function mountCourseLesson(lesson, session, focus) {
         courseStatus.textContent = 'No different practice set is available for this lesson.';
         return;
       }
-      muted = courseRenderer.audio.muted;
       courseRenderer.destroy();
       if (!courseProgress.storageFailed) courseStatus.textContent = '';
       mountCourseLesson(lesson, nextSession, true);
@@ -107,7 +121,7 @@ function mountCourseLesson(lesson, session, focus) {
     courseLessonActions.append(fresh);
   }
   courseRenderer = new LessonRenderer(courseLesson, session.lesson, {
-    session, learner: true, muted,
+    session, learner: true, persistAudioPreferences: true,
     onRestart: () => {
       courseLessonActions.querySelector('nota-button')?.remove();
       if (!courseProgress.storageFailed) courseStatus.textContent = '';
@@ -124,13 +138,12 @@ function mountCourseLesson(lesson, session, focus) {
   if (focus) courseLesson.querySelector('h2')?.focus();
 }
 
-function showCourseLocation(focus) {
+function showCourseLocation(focus, recordAccess = false) {
   const id = location.hash.slice(1);
   const target = lessonsById.get(id);
   openCourse = target?.course ?? coursesById.get(id) ?? expansionCourses[0];
   const openLesson = target?.lesson;
   if (courseRenderer) {
-    muted = courseRenderer.audio.muted;
     courseRenderer.destroy();
     courseRenderer = null;
   }
@@ -144,6 +157,7 @@ function showCourseLocation(focus) {
   try {
     if (openLesson) {
       mountCourseLesson(openLesson, courseProgress.open(openLesson), focus);
+      if (recordAccess || !courseProgress.lastLessonId()) courseProgress.noteAccess(openLesson.id);
       if (!courseProgress.storageFailed && courseProgress.hadResumeIssue(openLesson.id)) {
         courseStatus.textContent = 'Your saved step could not be restored. This lesson starts at the beginning.';
       }
@@ -166,5 +180,11 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   event.preventDefault();
   document.querySelector('#course-selection').focus();
 });
-window.addEventListener('hashchange', () => showCourseLocation(true));
+window.addEventListener('hashchange', () => showCourseLocation(true, true));
+window.addEventListener('nota-learner-storage', event => {
+  if (event.detail.keys.some(key => key === EXPANSION_RESUME_KEY || key.startsWith('nota-experimental-courses-v1:'))) {
+    updateCourseProgress();
+  }
+});
+window.addEventListener('nota-preferences', updateCourseResume);
 showCourseLocation(Boolean(location.hash));

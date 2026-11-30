@@ -1,8 +1,9 @@
 import './kit-elements.js';
 import { chordQualityDefinitions } from './curriculum-music.js';
 import { KitAudio } from './kit-audio.js';
-import { kitInterval, kitNote, kitText } from './kit-i18n.js';
+import { kitInterval, kitNote, kitText, KIT_PREFERENCE_KEY } from './kit-i18n.js';
 import { hitSize } from './kit-model.js';
+import { getLearnerPreferences, setLearnerPreferences } from './learner-storage.js';
 
 export const workspaceInstruments = [
   {
@@ -180,6 +181,19 @@ export function mountWorkspaceInstrument(host, id, locale = 'en') {
     instrument.allNotesOff();
   }
 
+  function syncInstrumentPreferences() {
+    const { labels: showNoteLabels, muted, volume, tone, feedback } = getLearnerPreferences();
+    noteLabels.checked = showNoteLabels;
+    instrument.labels = showNoteLabels;
+    audio.setLevel(volume);
+    audio.setTone(tone);
+    audio.feedback = feedback;
+    if (audio.muted !== muted) {
+      if (muted) stopPlayback();
+      audio.setMuted(muted);
+    }
+  }
+
   function sync() {
     const selected = mode.value;
     const notes = getPattern();
@@ -214,7 +228,10 @@ export function mountWorkspaceInstrument(host, id, locale = 'en') {
   for (const control of [mode, scale, chord, root.control, interval.control]) {
     control.addEventListener('input', () => { stopPreview(); sync(); }, { signal });
   }
-  noteLabels.addEventListener('change', event => { instrument.labels = event.detail.value; }, { signal });
+  noteLabels.addEventListener('change', event => {
+    instrument.labels = event.detail.value;
+    setLearnerPreferences({ labels: event.detail.value });
+  }, { signal });
   listen.addEventListener('activate', playPattern, { signal });
   reset.addEventListener('activate', () => {
     stopPlayback();
@@ -225,6 +242,7 @@ export function mountWorkspaceInstrument(host, id, locale = 'en') {
     interval.control.value = 7;
     noteLabels.checked = true;
     instrument.labels = true;
+    setLearnerPreferences({ labels: true });
     sync();
   }, { signal });
 
@@ -232,12 +250,16 @@ export function mountWorkspaceInstrument(host, id, locale = 'en') {
   instrument.addEventListener('noteoff', ({ detail }) => audio.endNote(detail.voiceId), { signal });
   window.addEventListener('blur', stopPlayback, { signal });
   window.addEventListener('pagehide', stopPlayback, { signal });
+  window.addEventListener('nota-learner-storage', event => {
+    if (event.detail.keys.includes(KIT_PREFERENCE_KEY)) syncInstrumentPreferences();
+  }, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPlayback(); }, { signal });
   window.addEventListener('nota-audio-error', () => {
     audioStatus.textContent = kitText('Audio is unavailable in this browser. The visual controls still work.', {}, locale);
   }, { signal });
   coarse.addEventListener('change', sizeControls, { signal });
   sizeControls();
+  syncInstrumentPreferences();
   sync();
 
   return () => {

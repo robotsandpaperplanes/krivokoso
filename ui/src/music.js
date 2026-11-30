@@ -1,14 +1,16 @@
+import { learnerStorage, LEARNER_LEGACY_KEY } from './learner-storage.js';
+
 export const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 export const noteName = (midi) => NOTE_NAMES[((midi % 12) + 12) % 12];
 export const octave = (midi) => Math.floor(midi / 12) - 1;
 export const frequency = (midi) => 440 * 2 ** ((midi - 69) / 12);
 export const SHORTCUTS = { a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66, g: 67, y: 68, h: 69, u: 70, j: 71, k: 72 };
 export const STRINGS = [64, 59, 55, 50, 45, 40];
-export const LEGACY_PROGRESS_KEY = 'nota-progress-v1';
+export const LEGACY_PROGRESS_KEY = LEARNER_LEGACY_KEY;
 
 export function readLegacyProgress(storage) {
   try {
-    return JSON.parse((storage ?? globalThis.localStorage).getItem(LEGACY_PROGRESS_KEY)) || {};
+    return JSON.parse((storage ?? learnerStorage).getItem(LEGACY_PROGRESS_KEY)) || {};
   } catch {
     return {};
   }

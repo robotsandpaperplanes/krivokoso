@@ -83,3 +83,8 @@ Source: the user's “Pilot Course Implementation” request explicitly authoriz
 The pilot catalog is authored as schema-v1 lesson data, with the three recovered prototypes reviewed and adapted for the proposed sequence. The independent host at `/pilot` uses the existing blocks, exercise engine, lesson renderer and UI Kit; new pages per lesson are unnecessary. The pilot progress adapter persists lesson-local state and appends research outcomes without writing to the legacy or Student Preview keys. The 12-day schedule remains advice.
 
 Verification requires root syntax checks, tests and build, then affected route and standalone smoke tests: first wrong/correct attempts and retries, hint persistence, reload at a middle step, browser restart, completion and optional feedback, course questionnaire, export content, confirmed reset, keyboard/narrow layout and audio cleanup. Audible quality, physical touch and latency still require testing on target devices before external deployment.
+
+
+## Internal learner accounts
+
+The account persistence brief authorizes manually provisioned email/password accounts, optional guest progress import, and cross-device storage for the existing legacy and experimental learner data. Keep the Pilot research protocol, Student Preview prerequisites, and curriculum approval status separate. [Account architecture, setup and validation](ACCOUNT_PERSISTENCE.md) tracks the integration and the remaining project-owner configuration.

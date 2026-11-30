@@ -1,4 +1,6 @@
-import { kitText, kitNote, kitChord, bindKitText, getKitPreferences, setKitPreferences } from './kit-i18n.js';
+import './account-startup.js';
+import { kitText, kitNote, kitChord, bindKitText, getKitPreferences, setKitPreferences, KIT_PREFERENCE_KEY } from './kit-i18n.js';
+import { getLearnerPreferences, setLearnerPreferences } from './learner-storage.js';
 import './kit-elements.js';
 import './kit-display.js';
 import './kit-explainer.js';
@@ -40,7 +42,7 @@ function renderLessonTask(){
 function renderLesson(){
   const prefs=getKitPreferences();document.documentElement.lang=prefs.language;document.body.dataset.notation=prefs.notation;
   lessonTranslate();document.title=kitText('Nota — Your first chord');
-  for(const key of ['language','notation'])document.querySelectorAll(`button[data-${key}]`).forEach(button=>{const selected=button.dataset[key]===prefs[key];button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1;});
+  document.querySelectorAll('button[data-notation]').forEach(button=>{const selected=button.dataset.notation===prefs.notation;button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1;});
   instrumentTranslate();
   lessonElements['lesson-piano-range'].textContent=kitText('25 NOTES · {from}—{to}',{from:kitNote(60),to:kitNote(84)});
   lessonElements['lesson-last-note'].value=lessonLastNote===null?kitText('READY'):kitNote(lessonLastNote);
@@ -52,25 +54,50 @@ function silenceLesson(){lessonElements['lesson-explainer'].stop();lessonElement
 function auditionLesson(notes,duration=1000){lessonAudio.stopPreviews();notes.forEach(note=>lessonAudio.note(note,lessonVoice,duration));}
 function setLessonInstrument(value){
   silenceLesson();lessonVoice=value;lessonLastNote=null;document.body.dataset.instrument=value;
+  lessonElements['lesson-voice'].value=value;
   lessonNotes.clear();lessonResult='';lessonElements['lesson-room'].setCompleted(false);lessonStatus('initial');
   for(const instrument of ['piano','guitar']){const node=lessonElements[`lesson-${instrument}`];node.hidden=instrument!==value;node.disabled=instrument!==value||lessonElements['lesson-room'].phase!=='practice';}
   renderLesson();
 }
 function sizeLessonTargets(){const touch=lessonPointer.matches;document.body.dataset.target=touch?'touch':'pc';document.body.style.setProperty('--nk-hit',`${hitSize(touch?'touch':'pc',1)}px`);}
-for(const key of ['language','notation']){
-  const buttons=[...document.querySelectorAll(`button[data-${key}]`)];
-  buttons.forEach((button,index)=>{
-    const select=next=>{setKitPreferences({[key]:buttons[next].dataset[key]});};
-    button.addEventListener('click',()=>select(index));
-    button.addEventListener('keydown',event=>{let next=index;if(['ArrowRight','ArrowDown'].includes(event.key))next=(index+1)%buttons.length;else if(['ArrowLeft','ArrowUp'].includes(event.key))next=(index+buttons.length-1)%buttons.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else return;event.preventDefault();select(next);buttons[next].focus();});
-  });
+const lessonNotationButtons=[...document.querySelectorAll('button[data-notation]')];
+lessonNotationButtons.forEach((button,index)=>{
+  const select=next=>{setKitPreferences({notation:lessonNotationButtons[next].dataset.notation});};
+  button.addEventListener('click',()=>select(index));
+  button.addEventListener('keydown',event=>{let next=index;if(['ArrowRight','ArrowDown'].includes(event.key))next=(index+1)%lessonNotationButtons.length;else if(['ArrowLeft','ArrowUp'].includes(event.key))next=(index+lessonNotationButtons.length-1)%lessonNotationButtons.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=lessonNotationButtons.length-1;else return;event.preventDefault();select(next);lessonNotationButtons[next].focus();});
+});
+function syncLessonLabels(value){
+  lessonElements['lesson-labels'].checked=value;
+  lessonElements['lesson-piano'].labels=value;
+  lessonElements['lesson-guitar'].labels=value;
 }
+function syncLessonPreferences(){
+  const {instrument,muted,labels,tone,volume,feedback}=getLearnerPreferences();
+  lessonElements['lesson-tone'].value=tone;
+  lessonElements['lesson-level'].value=volume;
+  lessonElements['lesson-sound'].checked=!muted;
+  lessonAudio.setTone(tone);
+  lessonAudio.setLevel(volume);
+  lessonAudio.feedback=feedback;
+  if(lessonAudio.muted!==muted)lessonAudio.setMuted(muted);
+  syncLessonLabels(labels);
+  // A preferred instrument from another device should never clear this room's work.
+  if(instrument!==lessonVoice&&!lessonElements['lesson-room'].unlocked)setLessonInstrument(instrument);
+  else renderLesson();
+}
+function saveLessonPreferences(patch){
+  lessonSaved=setLearnerPreferences(patch);
+  lessonElements['lesson-save-label'].textContent=kitText(lessonSaved?'Language & note names saved':'For this session');
+}
+window.addEventListener('nota-learner-storage',event=>{if(event.detail.keys.includes(KIT_PREFERENCE_KEY))syncLessonPreferences();});
 window.addEventListener('nota-preferences',event=>{lessonSaved=event.detail.saved;renderLesson();});
 document.addEventListener('change',event=>{
   const {value}=event.detail||{};if(value===undefined)return;
-  if(event.target.id==='lesson-voice'){setLessonInstrument(value);lessonAudio.effect('switch');}
-  if(event.target.id==='lesson-labels'){for(const instrument of ['piano','guitar'])lessonElements[`lesson-${instrument}`].labels=value;lessonAudio.effect('switch');}
-  if(event.target.id==='lesson-sound'){lessonAudio.setMuted(!value);if(value)lessonAudio.effect('switch');renderLesson();}
+  if(event.target.id==='lesson-voice'){setLessonInstrument(value);saveLessonPreferences({instrument:value});lessonAudio.effect('switch');}
+  if(event.target.id==='lesson-labels'){syncLessonLabels(value);saveLessonPreferences({labels:value});lessonAudio.effect('switch');}
+  if(event.target.id==='lesson-sound'){lessonAudio.setMuted(!value);saveLessonPreferences({muted:!value});if(value)lessonAudio.effect('switch');renderLesson();}
+  if(event.target.id==='lesson-tone')saveLessonPreferences({tone:value});
+  if(event.target.id==='lesson-level')saveLessonPreferences({volume:value});
 });
 document.addEventListener('input',event=>{
   const {value}=event.detail||{};if(value===undefined)return;
@@ -123,4 +150,4 @@ window.addEventListener('blur',silenceLesson);
 window.addEventListener('pagehide',silenceLesson);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silenceLesson();});
 lessonPointer.addEventListener('change',sizeLessonTargets);
-sizeLessonTargets();lessonSaved=setKitPreferences({});renderLesson();
+sizeLessonTargets();syncLessonPreferences();
