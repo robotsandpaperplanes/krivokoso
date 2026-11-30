@@ -1,6 +1,6 @@
 # Architecture
 
-The root package exposes a single run and validation workflow. `ui/` owns the static runtime, and `curriculum/` owns curriculum evidence and future authored lesson records. The legacy, workshop, library, lesson-room, Playground and Student Preview pages share a local origin. `/kit`, `/library`, `/lesson`, `/playground` and `/student` reuse the modern UI Kit and preferences. `/` runs the earlier prototype with separate audio, lesson data and progress. The runtime has no dependency on the curriculum Markdown.
+The root package exposes a single run and validation workflow. `ui/` owns the static runtime, and `curriculum/` owns curriculum evidence and future authored lesson records. The legacy, workshop, library, lesson-room, Playground and Student Preview pages share a local origin. `/kit`, `/library`, `/lesson`, `/playground` and `/student` reuse the modern UI Kit and preferences. `/` runs the earlier prototype with separate audio and lesson data. Its progress and preferences use the scoped learner storage described below. The runtime has no dependency on the curriculum Markdown.
 
 ## Responsibilities
 
@@ -18,7 +18,7 @@ All module names above refer to [`ui/src/`](../ui/src/). These boundaries descri
 
 - Preserve custom-element events, the IDs and CSS cascade used by the room, and the root-relative page and asset paths. The component library uses light DOM and global styles. See the [component API](../ui/COMPONENT_LIBRARY.md).
 - The build flattens module files in an explicit order for the standalone pages. If modules move or are added, verify both normal pages and standalone bundles. Static hosting needs route rewrites for `/kit` and `/lesson` if those URLs are required. See the [build and route notes](../ui/README.md).
-- The room keeps attempts and completion in page memory. `nota-progress-v1` stores legacy app progress, and `nota-kit-preferences-v1` stores current kit and room preferences. Any future shared progress model needs a decision about migration, origin and compatibility. See the [UI issue inventory](../ui/UNRESOLVED_ISSUES.md).
+- The reference room keeps attempts and completion in page memory. The guest `nota-progress-v1` and `nota-kit-preferences-v1` keys retain the legacy app progress and shared preferences. Hosted accounts use isolated storage for the same records. See the [account architecture](ACCOUNT_PERSISTENCE.md).
 
 ## Consolidated UI reference
 
@@ -76,7 +76,7 @@ The static `/pilot.html` page and self-contained `nota-pilot.html` bundle use th
 
 `/courses`, `/courses/:id`, `/student/playground` and `/student/playground/:id` share `courses.html`. The route host coordinates browser history, focus, per-entry scroll restoration, and native view transitions for tile expansion and collapse. `workspace-identities.css` assigns each tile and expanded surface the same material by item ID. The dev server and Vercel rewrites map the four routes to the shared HTML.
 
-The Courses catalog composes the triad pilot and the four legacy lessons. It reads learner progress through the existing adapters. Pilot lessons open at `/pilot?lesson=<id>` and legacy lessons at `/?lesson=<id>`. Each lesson host continues to own learner state, availability and practice. The homepage sets the shared UI Kit language preference used across the Student Workspace.
+The Courses catalog composes the triad pilot and the four legacy lessons. It reads local Pilot progress and scoped legacy progress through the existing adapters. Pilot lessons open at `/pilot?lesson=<id>` and legacy lessons at `/?lesson=<id>`. Each lesson host continues to own learner state, availability and practice. The homepage sets the shared UI Kit language preference used across the Student Workspace.
 
 The student Playground hosts the UI Kit Piano and Fretboard inside the Unified Instrument Viewport. Workspace controls use the canonical Kit components for note labels, root selection, and scale, triad and interval exploration. The instrument host maps selected notes to highlights and passes playback to Kit Audio. For Rhythm, the workspace reserves the same instrument area with a localized preview message. A future free-practice Rhythm implementation can use the existing beat and drum sounds. It needs cancellable scheduling with configurable meter, subdivisions and accents, and a pattern model for editing rhythms. The internal JSON editor continues to use `/playground`.
 
@@ -85,3 +85,10 @@ The student Playground hosts the UI Kit Piano and Fretboard inside the Unified I
 `/experimental-courses` is the experimental catalog linked from Student Preview. Course and lesson fragments from the earlier preview URL resolve to the same IDs at the new path. `expansion-content.js` authors the course map and schema-v1 lesson data. Course and lesson prerequisites describe recommended study order. The catalog passes ordinary and materialized lesson definitions to the shared renderer. `curriculum-music.js` owns the spelled-pitch and voicing rules, and `curriculum-exercises.js` turns constrained authoring sets into concrete practice steps before a session starts.
 
 `expansion-progress.js` saves each lesson's seed, cursor, exercise state and completion credit together under `nota-experimental-courses-v1:`. A lesson restart reuses the seed. Choosing another set advances it and retains completion credit. A content revision that changes generated IDs or answers must bump the affected lesson's content version so an older cursor cannot be applied to a different question. The first practice set is reproducible across browsers. Storage is browser- and origin-local. The preview is also available as `nota-courses.html` alongside the other standalone entries.
+
+
+## Accounts and learner storage
+
+Hosted entry points restore Supabase Auth before mounting learner controllers. The existing lesson hosts read and write through a synchronous storage adapter. Guests keep the original browser keys. Authenticated learners use a project-and-user-scoped snapshot and an outbox of pending changes. The Pilot and Student Preview retain their own storage and session boundaries.
+
+The sync coordinator applies the existing lesson records to a versioned PostgreSQL document using revision-checked writes. It combines independent attempts and completion while preserving each active lesson session's resume and grading semantics. See [account setup, merge rules and verification](ACCOUNT_PERSISTENCE.md).

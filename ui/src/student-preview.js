@@ -1,3 +1,4 @@
+import './account-startup.js';
 import './kit-elements.js';
 import { studentCatalog } from './student-content.js';
 import { StudentPreviewSession } from './student-session.js';

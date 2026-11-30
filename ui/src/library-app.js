@@ -1,3 +1,4 @@
+import './account-startup.js';
 import { validateIntervalStructure } from './kit-interval-layout.js';
 import { mountBlockDocumentation } from './lesson-workshop.js';
 import { blockRegistry } from './learning-block-registry.js';
@@ -78,7 +79,6 @@ function configFields(){
 function settings(){
   const preferences=getKitPreferences();
   return `<div class="library-preview-settings" aria-label="Preview preferences">
-    ${select('Preview language','language',[['en','English'],['ru','Русский'],['es','Español']],preferences.language)}
     ${select('Note names','notation',[['letters','C · D · E'],['solfege','Do · Re · Mi']],preferences.notation)}
     ${select('Input targets','target',[['auto','Auto'],['pc','PC'],['touch','Touch']],previewMode)}
     ${field('Scale','scale','range',previewScale,'min="0.85" max="1.4" step="0.05"')}
@@ -120,7 +120,7 @@ function render(){
     <section class="library-section" id="states"><h2>States</h2><p>${current.states}</p>${current.id==='button'?buttonStates():`<p>Use the actual preview to reach interactive states. ${current.composition?'Complete the explanation, check an incorrect answer, then play C, E and G and check again.':'The Disabled and Feedback controls expose host states. Tab to focus; press, drag or play to see the live interaction.'}</p>`}<p class="library-note">Feedback is presentation state. It does not change the value, submit an answer or play a sound. Hover and focus samples, where shown, hold a visual state for comparison.</p></section>
     <section class="library-section" id="properties"><h2>Properties & methods</h2><p>Boolean attributes use presence. Set structural options before insertion; only the mutable APIs listed here are supported at runtime.</p>${table(['Name','Contract / default','Usage'],[...current.props,...(current.composition?[]:sharedProps.filter(row=>!current.props.some(p=>p[0]===row[0])))])}<h3 style="margin-top:28px">Events</h3>${table(['Event','Detail'],current.events)}</section>
     <section class="library-section" id="behavior"><h2>Interaction & behavior</h2><p>${current.behavior}</p><p>Components render into light DOM. User events bubble; NotaControl events are also composed. Setting a property synchronizes the view without simulating a user event. The host owns playback and cleanup.</p></section>
-    <section class="library-section" id="usage"><h2>Usage guidelines</h2><p>${current.usage}</p>${isInstrument()?'<h3>Instrument Viewport</h3><p>Switch instruments to compare their dimensions in the same viewport. Choose Compact to try horizontal scrolling. The viewport fills its parent, and both instruments keep the same height. The input target and scale settings apply to both. Size the parent to constrain width and allow the viewport to take its intrinsic height.</p>':''}<p>Documentation is in English, matching the project’s component reference. Preview language and note naming use the existing independent preferences, shared with the workshop and lesson room.</p><h3>Integration boundaries</h3><p>${current.composition?'The coordinator requires the existing composition. Reuse lesson.html and its controller; do not create an empty room element and expect it to generate a lesson.':'Import the public registration entry and the shared styles. Listen for the documented events in your page controller. Keep authored content, learning rules and audio outside reusable visual controls.'}</p><p>Existing limitations: global CSS, some configuration fixed at connection, prototype exercise content and unverified physical multi-touch/audio latency. See <code>ui/UNRESOLVED_ISSUES.md</code> and <code>ui/COMPONENT_AUDIT.md</code> for the full inventory.</p></section>
+    <section class="library-section" id="usage"><h2>Usage guidelines</h2><p>${current.usage}</p>${isInstrument()?'<h3>Instrument Viewport</h3><p>Switch instruments to compare their dimensions in the same viewport. Choose Compact to try horizontal scrolling. The viewport fills its parent, and both instruments keep the same height. The input target and scale settings apply to both. Size the parent to constrain width and allow the viewport to take its intrinsic height.</p>':''}<p>Documentation is in English, matching the project’s component reference. Previews use the language set on the homepage. Note naming is shared with the workshop and lesson room.</p><h3>Integration boundaries</h3><p>${current.composition?'The coordinator requires the existing composition. Reuse lesson.html and its controller; do not create an empty room element and expect it to generate a lesson.':'Import the public registration entry and the shared styles. Listen for the documented events in your page controller. Keep authored content, learning rules and audio outside reusable visual controls.'}</p><p>Existing limitations: global CSS, some configuration fixed at connection, prototype exercise content and unverified physical multi-touch/audio latency. See <code>ui/UNRESOLVED_ISSUES.md</code> and <code>ui/COMPONENT_AUDIT.md</code> for the full inventory.</p></section>
     <footer class="library-page-footer">${index?`<a href="#${components[index-1].id}">Previous: ${components[index-1].name}</a>`:'<span></span>'}${index<components.length-1?`<a href="#${components[index+1].id}">Next: ${components[index+1].name}</a>`:'<a href="/kit">Open the workshop</a>'}</footer>`;
   syncNavigation();
   if(current.composition){specimen=null;updateExample();}else mountSpecimen();
@@ -195,7 +195,7 @@ function configure(event){
   const input=event.target,key=input.dataset.config;if(!key)return;
   const value=input.type==='checkbox'?input.checked:input.value;
   if(key==='variant'){variantIndex=Number(value);mountSpecimen();return;}
-  if(['language','notation'].includes(key)){stopPreview();setKitPreferences({[key]:value});return;}
+  if(key==='notation'){stopPreview();setKitPreferences({[key]:value});return;}
   if(key==='target'){previewMode=value;applySize();return;}
   if(key==='scale'){previewScale=Number(value);applySize();return;}
   if(!specimen)return;

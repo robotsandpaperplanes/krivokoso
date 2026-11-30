@@ -1,3 +1,4 @@
+import './account-startup.js';
 import './kit-elements.js';
 import { pilotCatalog } from './pilot-content.js';
 import { validateLesson } from './lesson-schema.js';

@@ -1,4 +1,5 @@
-import { getKitPreferences, KIT_PREFERENCE_KEY, refreshKitPreferences } from './kit-i18n.js';
+import './account-startup.js';
+import { getKitPreferences, refreshKitPreferences } from './kit-i18n.js';
 import { LEGACY_PROGRESS_KEY } from './music.js';
 import { PILOT_PROGRESS_KEY } from './pilot-progress.js';
 import { readCourses } from './course-data.js';
@@ -311,10 +312,9 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) refreshWorkspace({ progress: true, locale: refreshKitPreferences().language });
 });
 window.addEventListener('nota-preferences', event => refreshWorkspace({ locale: event.detail.language }));
+window.addEventListener('nota-learner-storage', event => {
+  if (event.detail.keys.includes(LEGACY_PROGRESS_KEY)) refreshWorkspace({ progress: true });
+});
 window.addEventListener('storage', event => {
-  if (event.key === null || event.key === KIT_PREFERENCE_KEY) {
-    refreshWorkspace({ progress: event.key === null, locale: refreshKitPreferences().language });
-  } else if (event.key === PILOT_PROGRESS_KEY || event.key === LEGACY_PROGRESS_KEY) {
-    refreshWorkspace({ progress: true });
-  }
+  if (event.key === PILOT_PROGRESS_KEY || event.key === null) refreshWorkspace({ progress: true });
 });

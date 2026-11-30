@@ -2,11 +2,13 @@ import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { parseArgs } from 'node:util';
+import { accountBuildConfig, accountConfigModule, accountSDKPath } from './account-config.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const { values } = parseArgs({ options: { host: { type: 'string' }, port: { type: 'string' }, strictPort: { type: 'boolean' } } });
 const port = Number(values.port ?? process.env.PORT ?? 5173);
 const host = values.host ?? '127.0.0.1';
+const accountConfig = accountBuildConfig();
 const pages = new Set(['index', 'about', 'library', 'kit', 'playground', 'student', 'pilot', 'lesson', 'courses', 'experimental-courses']);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 
@@ -25,6 +27,14 @@ const server = http.createServer(async (req, res) => {
   try {
     const route = resolvePage(decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
     if (!route) { res.writeHead(404).end('Not found'); return; }
+    if (route === '/src/nota-account-config.js') {
+      res.writeHead(200, { 'Content-Type': types['.js'], 'Cache-Control': 'no-store' }).end(accountConfigModule(accountConfig));
+      return;
+    }
+    if (route === '/src/nota-supabase-sdk.js' && accountConfig.url) {
+      res.writeHead(200, { 'Content-Type': types['.js'], 'Cache-Control': 'no-store' }).end(await readFile(accountSDKPath()));
+      return;
+    }
     const path = resolve(root, `.${route}`);
     if (!path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     if (!(await stat(path)).isFile()) { res.writeHead(404).end('Not found'); return; }

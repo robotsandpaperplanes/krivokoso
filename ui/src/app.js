@@ -1,4 +1,8 @@
+import './account-startup.js';
 import { NOTE_NAMES, noteName, octave, SHORTCUTS, STRINGS, lessons, scoreTaps, LEGACY_PROGRESS_KEY, readLegacyProgress } from './music.js';
+import { accountEntryLabel, accountSyncNotice, mountAccountUI } from './account-ui.js';
+import { getAccountState } from './account-runtime.js';
+import { learnerStorage, getLearnerPreferences, setLearnerPreferences } from './learner-storage.js';
 import { musicAudio } from './audio.js';
 import { getKitPreferences, KIT_PREFERENCE_KEY, kitText, refreshKitPreferences, setKitPreferences } from './kit-i18n.js';
 
@@ -32,11 +36,14 @@ const paths = {
 };
 const icon = (name, cls = '') => `<svg class="icon ${cls}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.note}</svg>`;
 const saved = readLegacyProgress();
+const initialPreferences = getLearnerPreferences();
+musicAudio.muted = initialPreferences.muted;
 const state = {
-  view: 'learn', instrument: saved.instrument === 'guitar' ? 'guitar' : 'piano', labels: true,
+  view: 'learn', instrument: initialPreferences.instrument, labels: initialPreferences.labels,
   completed: Array.isArray(saved.completed) ? saved.completed.filter(id => lessons.some(l => l.id === id)) : [],
   activity: Array.isArray(saved.activity) ? saved.activity.filter(d => typeof d === 'string') : [],
-  sound: true, bpm: 80, metronome: false, notesPlayed: Number.isFinite(saved.notesPlayed) ? saved.notesPlayed : 0,
+  sound: !initialPreferences.muted, bpm: initialPreferences.bpm, metronome: false,
+  notesPlayed: Number.isFinite(saved.notesPlayed) ? saved.notesPlayed : 0, resume: legacyResume(saved.resume),
 };
 let currentLesson = null;
 let lessonStep = 0;
@@ -57,8 +64,54 @@ const hostedHomepage = Boolean(document.querySelector('script[src="/src/app.js"]
 const homeLanguages = [['en', 'English'], ['ru', 'Русский'], ['es', 'Español']];
 const courseLabels = { en: 'Courses', ru: 'Курсы', es: 'Cursos' };
 const dateKey = () => new Date().toLocaleDateString('en-CA');
-function persist() {
-  try { localStorage.setItem(LEGACY_PROGRESS_KEY, JSON.stringify({ completed: state.completed, activity: state.activity, instrument: state.instrument, notesPlayed: state.notesPlayed })); } catch { /* In private storage contexts the prototype still works for this session. */ }
+function persist(patch = {}, previous) {
+  learnerStorage.setItem(LEGACY_PROGRESS_KEY, JSON.stringify({
+    completed: state.completed, activity: state.activity, notesPlayed: state.notesPlayed, ...patch,
+  }), previous ? { previous: JSON.stringify(previous) } : undefined);
+}
+
+function legacyResume(value) {
+  const lesson = lessons.find(item => item.id === value?.lessonId);
+  if (!lesson || !Number.isInteger(value.step) || value.step < 0 || value.step >= Math.max(1, lesson.steps.length)) return null;
+  const resume = { lessonId: lesson.id, step: value.step, complete: value.complete === true };
+  if (lesson.id === 'chords') {
+    if (Array.isArray(value.chord) && value.chord.length <= 3 && value.chord.every(note => Number.isInteger(note) && note >= 0 && note <= 127)) resume.chord = value.chord;
+    if (Array.isArray(value.frets) && value.frets.length <= 3 && value.frets.every(fret => typeof fret === 'string' && /^[0-5]-[0-8]$/.test(fret))) resume.frets = value.frets;
+  }
+  return resume;
+}
+
+function persistLessonPosition(complete = false) {
+  const resume = { lessonId: currentLesson.id, step: lessonStep, complete };
+  if (currentLesson.id === 'chords' && lessonStep > 0) {
+    resume.chord = [...selectedChord];
+    resume.frets = [...selectedFrets];
+  }
+  const previous = { resume: state.resume, rhythmResult: state.rhythmResult };
+  state.resume = resume;
+  const result = complete && currentLesson.id === 'rhythm' && rhythm.score;
+  if (result) state.rhythmResult = result;
+  persist({ resume, ...(result ? { rhythmResult: result } : {}) }, previous);
+}
+
+function refreshLegacyLearner() {
+  const stored = readLegacyProgress();
+  if (Array.isArray(stored.completed)) {
+    state.completed = lessons.filter(lesson => state.completed.includes(lesson.id) || stored.completed.includes(lesson.id)).map(lesson => lesson.id);
+  }
+  if (Array.isArray(stored.activity)) {
+    state.activity = [...new Set([...state.activity, ...stored.activity.filter(day => typeof day === 'string')])];
+  }
+  if (Number.isFinite(stored.notesPlayed)) state.notesPlayed = Math.max(state.notesPlayed, stored.notesPlayed);
+  if (currentLesson) return;
+  state.resume = legacyResume(stored.resume);
+  state.rhythmResult = stored.rhythmResult;
+  const preferences = getLearnerPreferences();
+  state.instrument = preferences.instrument;
+  state.labels = preferences.labels;
+  state.sound = !preferences.muted;
+  musicAudio.muted = preferences.muted;
+  state.bpm = preferences.bpm;
 }
 function trackActivity() {
   if (!state.activity.includes(dateKey())) state.activity.push(dateKey());
@@ -108,6 +161,8 @@ function updateHomeLanguage() {
   const { language } = getKitPreferences();
   const picker = document.querySelector('#home-language');
   const courses = document.querySelector('[data-home-courses]');
+  const account = document.querySelector('[data-account-open]');
+  if (account) account.textContent = accountEntryLabel();
   if (picker) {
     picker.lang = language;
     picker.value = language;
@@ -132,15 +187,22 @@ function sideBar() {
   return `<aside class="sidebar"><a class="brand" href="#learn" data-action="nav" data-view="learn" aria-label="Nota home"><span class="brand-symbol">n<span>·</span></span><span>nota<span class="brand-period">.</span></span></a><div class="workspace-label">YOUR MUSICAL JOURNEY</div><nav class="main-nav" aria-label="Main navigation">${[['learn', 'Learn'], ['practice', 'Practice studio'], ['progress', 'Your progress']].map(([view, label]) => `<button class="nav-item ${state.view === view ? 'active' : ''}" data-action="nav" data-view="${view}" aria-label="${label}" ${state.view === view ? 'aria-current="page"' : ''}>${icon(view)}<span>${label}</span>${state.view === view ? '<span class="nav-dot"></span>' : ''}</button>`).join('')}${courseLink}</nav><div class="sidebar-path"><span class="workspace-label">YOUR PATH</span><div class="path-name"><span class="path-icon">${icon('sprout')}</span><div>Starting from zero<span>Small steps. Real music.</span></div></div><div class="sidebar-progress"><span style="width:${state.completed.length / 4 * 100}%"></span></div><p>${state.completed.length} of 4 lessons completed</p></div><div class="sidebar-bottom"><div class="small-note">${icon('headphones')}<p>A little practice.<br>A little magic.</p><span>There’s a musician in you.</span></div><div class="profile"><span class="avatar">Y</span><div>Your own tempo<span>Beginner · Exploring</span></div><span class="profile-dot"></span></div>${aboutLink}</div></aside>`;
 }
 function header() {
-  return `<header class="topbar"><div class="breadcrumb"><span>My workspace</span>${icon('chevron')}<strong>${state.view === 'learn' ? 'Learn' : state.view === 'practice' ? 'Practice studio' : 'Your progress'}</strong></div><div class="topbar-right"><span class="prototype-badge"><span></span>PLAYABLE PROTOTYPE</span><span class="top-stat">${icon('flame')}<b>${state.activity.length || 0}</b><span>${state.activity.length === 1 ? 'day played' : 'days played'}</span></span><span class="xp">${icon('sparkle')} ${state.completed.length * 30} XP</span>${homeLanguagePicker()}<button class="avatar top-avatar" data-action="nav" data-view="progress" aria-label="View your progress">Y</button></div></header>`;
+  const accountEntry = hostedHomepage && state.view === 'learn'
+    ? `<button class="account-entry" data-account-open aria-haspopup="dialog">${accountEntryLabel()}</button>`
+    : '<button class="avatar top-avatar" data-action="nav" data-view="progress" aria-label="View your progress">Y</button>';
+  return `<header class="topbar"><div class="breadcrumb"><span>My workspace</span>${icon('chevron')}<strong>${state.view === 'learn' ? 'Learn' : state.view === 'practice' ? 'Practice studio' : 'Your progress'}</strong></div><div class="topbar-right"><span class="prototype-badge"><span></span>PLAYABLE PROTOTYPE</span><span class="top-stat">${icon('flame')}<b>${state.activity.length || 0}</b><span>${state.activity.length === 1 ? 'day played' : 'days played'}</span></span><span class="xp">${icon('sparkle')} ${state.completed.length * 30} XP</span>${homeLanguagePicker()}${accountEntry}</div></header>`;
 }
 function lessonCard(lesson) {
   const completed = state.completed.includes(lesson.id);
   return `<button class="lesson-card ${lesson.color}" data-action="lesson" data-lesson="${lesson.id}"><div class="lesson-card-top"><span class="lesson-number">${lesson.number}</span><span class="lesson-card-status">${completed ? `${icon('check')} Completed` : `${icon('clock')} ${lesson.time}`}</span></div><div class="lesson-art art-${lesson.id}" aria-hidden="true">${lesson.id === 'rhythm' ? '<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>' : lesson.id === 'intervals' ? '<span class="interval-note low">C</span><i></i><span class="interval-note high">G</span><small>the space between</small>' : '<span>C</span><span>E</span><span>G</span>'}</div><div class="lesson-card-bottom"><div><h3>${lesson.title}</h3><p>${lesson.subtitle}</p></div><span class="card-arrow">${icon('arrow')}</span></div></button>`;
 }
 function renderLearn() {
+  const resume = state.resume && !state.resume.complete;
+  const primaryLesson = resume ? state.resume.lessonId : 'notes';
+  const startLabel = resume ? (getKitPreferences().language === 'ru' ? 'Продолжить урок' : 'Continue lesson')
+    : state.completed.includes('notes') ? 'Play it again' : 'Start lesson';
   return `<section class="page-heading"><div><div class="eyebrow"><span class="tiny-star">✳</span> YOUR NEXT CHAPTER STARTS HERE</div><h1>Let’s make some music<span>.</span></h1><p>No experience needed. Just a little curiosity.</p></div><div class="level-tag"><span class="level-dots"><i></i><i></i><i></i></span>Made for beginners</div></section>
-+  <section class="dashboard-grid"><div class="studio-card"><div class="studio-top"><span class="eyebrow">${icon('sparkle')} YOUR FIRST NOTES</span>${instrumentToggle()}</div><div class="studio-intro"><div><h2>It all starts with a note.</h2><p>${reserveInstrumentCopy('Meet the keys. Find your sound. <br>Go on, the piano is yours.', 'Six strings. So many possibilities. <br>Find your sound on the fretboard.')}</p></div><button class="primary-button" data-action="lesson" data-lesson="notes">${state.completed.includes('notes') ? 'Play it again' : 'Start lesson'} ${icon('arrow')}</button></div><div class="instrument-status"><div><span class="live-dot"></span><span id="played-note">${state.instrument === 'piano' ? 'Your piano is ready' : 'Your guitar is ready'}</span></div>${soundButton()}</div>${instrument()}${instrumentFooter()}</div>
++  <section class="dashboard-grid"><div class="studio-card"><div class="studio-top"><span class="eyebrow">${icon('sparkle')} YOUR FIRST NOTES</span>${instrumentToggle()}</div><div class="studio-intro"><div><h2>It all starts with a note.</h2><p>${reserveInstrumentCopy('Meet the keys. Find your sound. <br>Go on, the piano is yours.', 'Six strings. So many possibilities. <br>Find your sound on the fretboard.')}</p></div><button class="primary-button" data-action="lesson" data-lesson="${primaryLesson}"${resume ? ' data-resume="true"' : ''}>${startLabel} ${icon('arrow')}</button></div><div class="instrument-status"><div><span class="live-dot"></span><span id="played-note">${state.instrument === 'piano' ? 'Your piano is ready' : 'Your guitar is ready'}</span></div>${soundButton()}</div>${instrument()}${instrumentFooter()}</div>
 +  <aside class="rhythm-card"><div class="rhythm-card-top"><span class="eyebrow">A LITTLE DAILY PRACTICE</span><span class="time-pill">2 MIN</span></div><div class="metronome-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="metronome-body"><div class="metronome-line"></div><div class="metronome-pendulum"><span></span></div><div class="metronome-foot"></div></div><span class="art-spark spark-one">✧</span><span class="art-spark spark-two">✦</span></div><div class="rhythm-card-copy"><span class="mini-label">LESS THINKING. MORE FEELING.</span><h2>Find your groove.</h2><p>A steady beat is where it all begins.<br>Listen, tap, and get into the rhythm.</p><button class="secondary-button" data-action="lesson" data-lesson="rhythm">Let’s tap ${icon('arrow')}</button></div></aside></section>
 +  <section class="learning-section"><div class="section-heading"><div><h2>Little lessons. Big discoveries.</h2><p>A few minutes today. A new way to hear the world.</p></div><span class="chapter-tag">CHAPTER 01 <span>•</span> THE FOUNDATIONS</span></div><div class="lesson-grid">${lessons.slice(1).map(lessonCard).join('')}</div></section><footer class="page-footer"><span>${icon('heart')} Progress sounds different for everyone. Find your own tempo.</span><span>MADE FOR YOUR FIRST NOTE</span></footer>` .replace(/^\+/gm, '');
 }
@@ -154,10 +216,11 @@ function renderPractice() {
   return `<section class="page-heading"><div><div class="eyebrow">YOUR SPACE TO EXPLORE</div><h1>Make a little noise<span>.</span></h1><p>No right answers here. Just you and your instrument.</p></div>${instrumentToggle()}</section><section class="studio-card practice-card"><div class="studio-top"><span class="eyebrow">${icon('practice')} THE PRACTICE STUDIO</span>${soundButton()}</div><div class="practice-intro"><h2>${readout}</h2><p>${reserveInstrumentCopy('Try C, E, and G together. Then change E to E♭ (the D♯ key) and hear the mood shift.', 'Explore the fretboard. Each fret raises the pitch by one semitone.')}</p></div>${instrument()}${instrumentFooter()}<div class="practice-controls"><div><span class="control-label">METRONOME</span><button class="metro-button ${state.metronome ? 'running' : ''}" data-action="metronome">${icon(state.metronome ? 'pause' : 'play')} ${state.metronome ? 'Stop' : 'Start'}</button></div><label class="tempo-control">Tempo <input type="range" id="tempo" min="50" max="140" step="5" value="${state.bpm}"/><span id="tempo-value">${state.bpm} <small>BPM</small></span></label><span class="beat-lights" aria-label="Four beats">${[0, 1, 2, 3].map(i => `<i data-metro-beat="${i}"></i>`).join('')}</span></div></section><div class="explore-grid"><section class="explore-card"><span class="lesson-icon mint">${icon('chord')}</span><h3>A change of mood</h3><p>A single note can change the whole feeling. Listen to C major and C minor.</p><div class="button-row"><button class="outline-button" data-action="chord-demo" data-chord="major">${icon('play')} C major</button><button class="outline-button" data-action="chord-demo" data-chord="minor">${icon('play')} C minor</button></div></section><section class="explore-card"><span class="lesson-icon lilac">${icon('interval')}</span><h3>Follow your curiosity</h3><p>Find out why some notes feel close and others feel a world apart.</p><button class="text-button" data-action="lesson" data-lesson="intervals">Explore intervals ${icon('arrow')}</button></section></div>`;
 }
 function renderProgress() {
-  return `<section class="page-heading"><div><div class="eyebrow">EVERY SMALL STEP COUNTS</div><h1>Look how far you’ve come<span>.</span></h1><p>Your journey is yours. There’s no need to rush.</p></div><span class="level-tag">${icon('sparkle')} Beginner, becoming</span></section><section class="progress-stats"><div><span>LESSONS COMPLETE</span><strong>${state.completed.length}<small> / 4</small></strong><p>New things you can do</p></div><div><span>EXPERIENCE EARNED</span><strong>${state.completed.length * 30}<small> XP</small></strong><p>A little reward for showing up</p></div><div><span>NOTES PLAYED</span><strong>${state.notesPlayed}</strong><p>Every one was a small discovery</p></div></section><section class="journey-card"><div class="section-heading"><div><h2>Your first chapter</h2><p>The foundations of making music.</p></div><span class="progress-percent">${Math.round(state.completed.length / 4 * 100)}%</span></div><div class="journey-bar"><span style="width:${state.completed.length / 4 * 100}%"></span></div><div class="journey-lessons">${lessons.map(l => `<button data-action="lesson" data-lesson="${l.id}" class="journey-lesson"><span class="lesson-icon ${l.color}">${icon(state.completed.includes(l.id) ? 'check' : l.icon)}</span><div><h3>${l.title}</h3><p>${state.completed.includes(l.id) ? 'Completed · Ready to revisit' : `${l.time} · Ready when you are`}</p></div><span>${state.completed.includes(l.id) ? 'Play again' : 'Let’s try'} ${icon('arrow')}</span></button>`).join('')}</div></section><p class="storage-note">${icon('hint')} This prototype remembers your progress in this browser.</p>`;
+  return `<section class="page-heading"><div><div class="eyebrow">EVERY SMALL STEP COUNTS</div><h1>Look how far you’ve come<span>.</span></h1><p>Your journey is yours. There’s no need to rush.</p></div><span class="level-tag">${icon('sparkle')} Beginner, becoming</span></section><section class="progress-stats"><div><span>LESSONS COMPLETE</span><strong>${state.completed.length}<small> / 4</small></strong><p>New things you can do</p></div><div><span>EXPERIENCE EARNED</span><strong>${state.completed.length * 30}<small> XP</small></strong><p>A little reward for showing up</p></div><div><span>NOTES PLAYED</span><strong>${state.notesPlayed}</strong><p>Every one was a small discovery</p></div></section><section class="journey-card"><div class="section-heading"><div><h2>Your first chapter</h2><p>The foundations of making music.</p></div><span class="progress-percent">${Math.round(state.completed.length / 4 * 100)}%</span></div><div class="journey-bar"><span style="width:${state.completed.length / 4 * 100}%"></span></div><div class="journey-lessons">${lessons.map(l => `<button data-action="lesson" data-lesson="${l.id}" class="journey-lesson"><span class="lesson-icon ${l.color}">${icon(state.completed.includes(l.id) ? 'check' : l.icon)}</span><div><h3>${l.title}</h3><p>${state.completed.includes(l.id) ? 'Completed · Ready to revisit' : `${l.time} · Ready when you are`}</p></div><span>${state.completed.includes(l.id) ? 'Play again' : 'Let’s try'} ${icon('arrow')}</span></button>`).join('')}</div></section><p class="storage-note">${icon('hint')} ${hostedHomepage && getAccountState().email ? 'Your account syncs progress across devices.' : 'This prototype remembers your progress in this browser.'}</p>`;
 }
 function render() {
-  app.innerHTML = `${sideBar()}<div class="app-main">${header()}<main id="main-content">${state.view === 'learn' ? renderLearn() : state.view === 'practice' ? renderPractice() : renderProgress()}</main><footer class="app-secondary-footer">${aboutLink}</footer></div>`;
+  const notice = hostedHomepage ? `<p class="account-sync-notice" data-account-sync-notice role="status">${accountSyncNotice()}</p>` : '';
+  app.innerHTML = `${sideBar()}<div class="app-main">${header()}${notice}<main id="main-content">${state.view === 'learn' ? renderLearn() : state.view === 'practice' ? renderPractice() : renderProgress()}</main><footer class="app-secondary-footer">${aboutLink}</footer></div>`;
   if (hostedHomepage) updateHomeLanguage();
 }
 function highlightNote(midi, duration = 500) {
@@ -222,12 +285,13 @@ function closeLesson() {
   clearLessonState();
   document.querySelector('#lesson-dialog')?.close();
   replaceLegacyLessonLink(null);
+  refreshLegacyLearner();
   render();
   // Rendering refreshes progress. Restore focus to the equivalent launch control.
   const selector = focus?.dataset.lesson ? `[data-action="lesson"][data-lesson="${focus.dataset.lesson}"]` : '[data-action="nav"][aria-current="page"]';
   document.querySelector(selector)?.focus();
 }
-function openLesson(id, launchControl = document.activeElement) {
+function openLesson(id, launchControl = document.activeElement, resume = false, record = true) {
   returnFocus = launchControl;
   stopMetronome();
   stopTimers();
@@ -235,9 +299,11 @@ function openLesson(id, launchControl = document.activeElement) {
   if (!currentLesson) return;
   replaceLegacyLessonLink(currentLesson.id);
   if (currentLesson.id === 'rhythm') state.bpm = Math.min(120, state.bpm);
-  lessonStep = 0;
+  const checkpoint = resume && state.resume?.lessonId === id && !state.resume.complete ? state.resume : null;
+  lessonStep = checkpoint?.step ?? 0;
   answer = [];
-  selectedChord = []; selectedFrets = [];
+  selectedChord = [...(checkpoint?.chord ?? [])];
+  selectedFrets = [...(checkpoint?.frets ?? [])];
   stepDone = false;
   rhythm = { running: false, targets: [], taps: [], start: 0, interval: 60000 / state.bpm, phase: 'ready', score: null };
   dialogRoot.innerHTML = '<dialog id="lesson-dialog" class="lesson-dialog" aria-labelledby="lesson-title"></dialog>';
@@ -245,6 +311,7 @@ function openLesson(id, launchControl = document.activeElement) {
   dialog.addEventListener('cancel', event => { event.preventDefault(); closeLesson(); });
   renderLesson();
   dialog.showModal();
+  if (record) persistLessonPosition();
 }
 function renderLesson() {
   const dialog = document.querySelector('#lesson-dialog');
@@ -353,6 +420,7 @@ function completeLesson() {
   const firstTime = !state.completed.includes(currentLesson.id);
   if (firstTime) state.completed.push(currentLesson.id);
   trackActivity();
+  persistLessonPosition(true);
   const next = lessons[lessons.indexOf(currentLesson) + 1];
   document.querySelector('#lesson-dialog').innerHTML = `<div class="lesson-modal-header"><a class="modal-brand" href="#" data-action="close-lesson">nota<span>.</span></a><span>A SMALL WIN. A REAL ONE.</span><button class="icon-button" data-action="close-lesson" aria-label="Close lesson">${icon('close')}</button></div><div class="completion"><div class="completion-art">${icon('sparkle')}</div><span class="eyebrow">LESSON COMPLETE</span><h2 id="lesson-title">That sounded like progress.</h2><p>${currentLesson.id === 'notes' ? 'C, D, E. Three notes you know now.<br>That’s three more than you started with.' : currentLesson.id === 'intervals' ? 'A second, a third, a fifth.<br>You’re starting to hear the space between notes.' : currentLesson.id === 'chords' ? 'C + E + G = your first major chord.<br>Three small notes. One big feeling.' : 'You showed up and found the beat.<br>That’s how a sense of rhythm grows.'}</p><div class="completion-reward">${icon('sparkle')} ${firstTime ? '+30 XP' : 'Practice makes progress'}<span> ${state.completed.length} / 4 lessons complete</span></div><button class="primary-button" data-action="${next ? 'next-lesson' : 'close-lesson'}" ${next ? `data-lesson="${next.id}"` : ''}>${next ? `Up next: ${next.title}` : 'Back to your journey'} ${icon('arrow')}</button><button class="text-button" data-action="close-lesson">Back to learning</button></div>`;
   document.querySelector('.completion .primary-button')?.focus();
@@ -426,17 +494,20 @@ document.addEventListener('click', event => {
     state.instrument = button.dataset.instrument;
     selectedChord = []; selectedFrets = []; answer = []; stepDone = false;
     if (currentLesson?.id === 'chords') lessonStep = 0;
-    persist();
+    setLearnerPreferences({ instrument: state.instrument });
+    if (currentLesson) persistLessonPosition();
     if (currentLesson) renderLesson(); else render();
     document.querySelector(`${currentLesson ? '#lesson-dialog' : '#app'} [data-action="instrument"][data-instrument="${state.instrument}"]`)?.focus({ preventScroll: true });
   } else if (action === 'sound') {
     state.sound = !state.sound; musicAudio.muted = !state.sound;
+    setLearnerPreferences({ muted: !state.sound });
     if (!state.sound) musicAudio.stop();
     document.querySelectorAll('.sound-button').forEach(el => { el.innerHTML = icon(state.sound ? 'volume' : 'muted'); el.setAttribute('aria-label', state.sound ? 'Mute sound' : 'Enable sound'); el.title = state.sound ? 'Mute sound' : 'Enable sound'; });
   } else if (action === 'labels') {
     state.labels = !state.labels;
+    setLearnerPreferences({ labels: state.labels });
     if (currentLesson) renderLesson(); else render();
-  } else if (action === 'lesson') openLesson(button.dataset.lesson);
+  } else if (action === 'lesson') openLesson(button.dataset.lesson, button, button.dataset.resume === 'true');
   else if (action === 'close-lesson') closeLesson();
   else if (action === 'listen') {
     if (!state.sound) toast('Sound is muted. Use the speaker button to hear the example.');
@@ -447,7 +518,7 @@ document.addEventListener('click', event => {
     feedback.innerHTML = lessonFeedbackCopy.hint(state.instrument === 'guitar' ? step.guitar : step.hint);
   } else if (action === 'next-step' && stepDone) {
     if (lessonStep === currentLesson.steps.length - 1) { completeLesson(); return; }
-    stopTimers(); lessonStep++; answer = []; stepDone = false; renderLesson();
+    stopTimers(); lessonStep++; answer = []; stepDone = false; persistLessonPosition(); renderLesson();
     document.querySelector('#lesson-title').setAttribute('tabindex', '-1');
     document.querySelector('#lesson-title').focus();
   } else if (action === 'next-lesson') {
@@ -455,7 +526,7 @@ document.addEventListener('click', event => {
     replaceLegacyLessonLink(currentLesson.id);
     if (currentLesson.id === 'rhythm') state.bpm = Math.min(120, state.bpm);
     lessonStep = 0; answer = []; selectedChord = []; selectedFrets = []; stepDone = false;
-    rhythm.score = null; renderLesson();
+    rhythm.score = null; persistLessonPosition(); renderLesson();
   } else if (action === 'start-rhythm') startRhythm();
   else if (action === 'tap') tapBeat();
   else if (action === 'finish-rhythm') completeLesson();
@@ -473,8 +544,11 @@ document.addEventListener('input', event => {
     if (state.metronome) startMetronome();
   }
 });
+document.addEventListener('change', event => {
+  if (event.target.id === 'tempo' || event.target.id === 'rhythm-tempo') setLearnerPreferences({ bpm: state.bpm });
+});
 document.addEventListener('keydown', event => {
-  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+  if (document.querySelector('.account-dialog[open]') || event.repeat || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
   if (event.code === 'Space' && currentLesson?.id === 'rhythm' && rhythm.running) { event.preventDefault(); tapBeat(); return; }
   if (currentLesson?.id === 'rhythm' || (currentLesson && !document.querySelector('.lesson-instrument'))) return;
   const note = SHORTCUTS[event.key.toLowerCase()];
@@ -484,30 +558,35 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     stopMetronome(); stopTimers();
     if (rhythm.running) { rhythm.running = false; rhythm.phase = 'ready'; rhythm.score = null; renderLesson(); }
-    if (!currentLesson) render();
+    if (!currentLesson && !document.querySelector('.account-dialog[open]')) render();
   }
 });
 window.addEventListener('pagehide', () => { stopMetronome(); stopTimers(); });
+window.addEventListener('nota-learner-storage', event => {
+  if (!event.detail.keys.includes(KIT_PREFERENCE_KEY) && !event.detail.keys.includes(LEGACY_PROGRESS_KEY)) return;
+  refreshLegacyLearner();
+  if (!currentLesson) render();
+  else if (hostedHomepage) updateHomeLanguage();
+});
 if (hostedHomepage) {
   app.addEventListener('change', event => {
     if (event.target.id !== 'home-language') return;
     setKitPreferences({ language: event.target.value });
     updateHomeLanguage();
   });
-  function syncHomeLanguage() {
-    refreshKitPreferences();
-    updateHomeLanguage();
-  }
+  window.addEventListener('nota-preferences', updateHomeLanguage);
   window.addEventListener('pageshow', event => {
-    if (event.persisted) syncHomeLanguage();
-  });
-  window.addEventListener('storage', event => {
-    if (event.key === KIT_PREFERENCE_KEY || event.key === null) syncHomeLanguage();
+    if (event.persisted) {
+      refreshKitPreferences();
+      updateHomeLanguage();
+    }
   });
 }
+refreshLegacyLearner();
 render();
 const linkedLegacyLesson = lessons.find(lesson => lesson.id === new URLSearchParams(location.search).get('lesson'));
 if (linkedLegacyLesson) {
   const launchControl = document.querySelector(`[data-action="lesson"][data-lesson="${linkedLegacyLesson.id}"]`);
-  openLesson(linkedLegacyLesson.id, launchControl);
+  openLesson(linkedLegacyLesson.id, launchControl, true, false);
 }
+if (hostedHomepage) mountAccountUI();
