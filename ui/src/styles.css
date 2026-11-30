@@ -104,3 +104,22 @@ main{max-width:1500px;margin:auto;padding:40px 42px 20px}.page-heading{display:f
 @media (max-width: 600px) {
   .app-secondary-footer { display: flex; padding-inline: 22px; }
 }
+
+.home-language {
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font: 500 12px var(--font);
+}
+
+.home-language:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .topbar-right:has(.home-language) { gap: 10px; }
+}

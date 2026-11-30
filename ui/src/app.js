@@ -1,5 +1,6 @@
 import { NOTE_NAMES, noteName, octave, SHORTCUTS, STRINGS, lessons, scoreTaps, LEGACY_PROGRESS_KEY, readLegacyProgress } from './music.js';
 import { musicAudio } from './audio.js';
+import { getKitPreferences, KIT_PREFERENCE_KEY, kitText, refreshKitPreferences, setKitPreferences } from './kit-i18n.js';
 
 const paths = {
   sprout: '<path d="M12 21v-8M12 16C5 16 3 12 3 7c6 0 9 3 9 9ZM12 12c0-6 3-9 9-9 0 6-3 9-9 9Z"/>',
@@ -52,6 +53,9 @@ let returnFocus;
 let rhythm = { running: false, targets: [], taps: [], start: 0, interval: 750, phase: 'ready', score: null };
 const app = document.querySelector('#app');
 const dialogRoot = document.querySelector('#dialog-root');
+const hostedHomepage = Boolean(document.querySelector('script[src="/src/app.js"]'));
+const homeLanguages = [['en', 'English'], ['ru', 'Русский'], ['es', 'Español']];
+const courseLabels = { en: 'Courses', ru: 'Курсы', es: 'Cursos' };
 const dateKey = () => new Date().toLocaleDateString('en-CA');
 function persist() {
   try { localStorage.setItem(LEGACY_PROGRESS_KEY, JSON.stringify({ completed: state.completed, activity: state.activity, instrument: state.instrument, notesPlayed: state.notesPlayed })); } catch { /* In private storage contexts the prototype still works for this session. */ }
@@ -100,14 +104,35 @@ function instrumentFooter() {
 }
 const aboutLink = '<a class="about-link" href="/about" aria-label="About Nota">About</a>';
 
+function updateHomeLanguage() {
+  const { language } = getKitPreferences();
+  const picker = document.querySelector('#home-language');
+  const courses = document.querySelector('[data-home-courses]');
+  if (picker) {
+    picker.lang = language;
+    picker.value = language;
+    picker.setAttribute('aria-label', kitText('Interface language'));
+  }
+  if (courses) {
+    courses.lang = language;
+    courses.setAttribute('aria-label', courseLabels[language]);
+    courses.querySelector('span').textContent = courseLabels[language];
+  }
+}
+
+function homeLanguagePicker() {
+  if (!hostedHomepage || state.view !== 'learn') return '';
+  return `<select id="home-language" class="home-language">${homeLanguages.map(([code, name]) => `<option value="${code}" lang="${code}">${name}</option>`).join('')}</select>`;
+}
+
 function sideBar() {
-  const courseLink = document.querySelector('script[src="/src/app.js"]')
-    ? `<a class="nav-item" href="/courses" aria-label="Courses">${icon('sprout')}<span>Courses</span></a>`
+  const courseLink = hostedHomepage
+    ? `<a class="nav-item" href="/courses" data-home-courses>${icon('sprout')}<span>Courses</span></a>`
     : '';
   return `<aside class="sidebar"><a class="brand" href="#learn" data-action="nav" data-view="learn" aria-label="Nota home"><span class="brand-symbol">n<span>·</span></span><span>nota<span class="brand-period">.</span></span></a><div class="workspace-label">YOUR MUSICAL JOURNEY</div><nav class="main-nav" aria-label="Main navigation">${[['learn', 'Learn'], ['practice', 'Practice studio'], ['progress', 'Your progress']].map(([view, label]) => `<button class="nav-item ${state.view === view ? 'active' : ''}" data-action="nav" data-view="${view}" aria-label="${label}" ${state.view === view ? 'aria-current="page"' : ''}>${icon(view)}<span>${label}</span>${state.view === view ? '<span class="nav-dot"></span>' : ''}</button>`).join('')}${courseLink}</nav><div class="sidebar-path"><span class="workspace-label">YOUR PATH</span><div class="path-name"><span class="path-icon">${icon('sprout')}</span><div>Starting from zero<span>Small steps. Real music.</span></div></div><div class="sidebar-progress"><span style="width:${state.completed.length / 4 * 100}%"></span></div><p>${state.completed.length} of 4 lessons completed</p></div><div class="sidebar-bottom"><div class="small-note">${icon('headphones')}<p>A little practice.<br>A little magic.</p><span>There’s a musician in you.</span></div><div class="profile"><span class="avatar">Y</span><div>Your own tempo<span>Beginner · Exploring</span></div><span class="profile-dot"></span></div>${aboutLink}</div></aside>`;
 }
 function header() {
-  return `<header class="topbar"><div class="breadcrumb"><span>My workspace</span>${icon('chevron')}<strong>${state.view === 'learn' ? 'Learn' : state.view === 'practice' ? 'Practice studio' : 'Your progress'}</strong></div><div class="topbar-right"><span class="prototype-badge"><span></span>PLAYABLE PROTOTYPE</span><span class="top-stat">${icon('flame')}<b>${state.activity.length || 0}</b><span>${state.activity.length === 1 ? 'day played' : 'days played'}</span></span><span class="xp">${icon('sparkle')} ${state.completed.length * 30} XP</span><button class="avatar top-avatar" data-action="nav" data-view="progress" aria-label="View your progress">Y</button></div></header>`;
+  return `<header class="topbar"><div class="breadcrumb"><span>My workspace</span>${icon('chevron')}<strong>${state.view === 'learn' ? 'Learn' : state.view === 'practice' ? 'Practice studio' : 'Your progress'}</strong></div><div class="topbar-right"><span class="prototype-badge"><span></span>PLAYABLE PROTOTYPE</span><span class="top-stat">${icon('flame')}<b>${state.activity.length || 0}</b><span>${state.activity.length === 1 ? 'day played' : 'days played'}</span></span><span class="xp">${icon('sparkle')} ${state.completed.length * 30} XP</span>${homeLanguagePicker()}<button class="avatar top-avatar" data-action="nav" data-view="progress" aria-label="View your progress">Y</button></div></header>`;
 }
 function lessonCard(lesson) {
   const completed = state.completed.includes(lesson.id);
@@ -133,6 +158,7 @@ function renderProgress() {
 }
 function render() {
   app.innerHTML = `${sideBar()}<div class="app-main">${header()}<main id="main-content">${state.view === 'learn' ? renderLearn() : state.view === 'practice' ? renderPractice() : renderProgress()}</main><footer class="app-secondary-footer">${aboutLink}</footer></div>`;
+  if (hostedHomepage) updateHomeLanguage();
 }
 function highlightNote(midi, duration = 500) {
   const scope = currentLesson ? dialogRoot : app;
@@ -462,6 +488,23 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.addEventListener('pagehide', () => { stopMetronome(); stopTimers(); });
+if (hostedHomepage) {
+  app.addEventListener('change', event => {
+    if (event.target.id !== 'home-language') return;
+    setKitPreferences({ language: event.target.value });
+    updateHomeLanguage();
+  });
+  function syncHomeLanguage() {
+    refreshKitPreferences();
+    updateHomeLanguage();
+  }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) syncHomeLanguage();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === KIT_PREFERENCE_KEY || event.key === null) syncHomeLanguage();
+  });
+}
 render();
 const linkedLegacyLesson = lessons.find(lesson => lesson.id === new URLSearchParams(location.search).get('lesson'));
 if (linkedLegacyLesson) {

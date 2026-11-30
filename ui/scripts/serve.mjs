@@ -13,6 +13,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 function resolvePage(pathname) {
   if (pathname === '/') return '/index.html';
   if (/^\/courses\/[a-z0-9-]+\/?$/.test(pathname)) return '/courses.html';
+  if (/^\/student\/playground(?:\/[a-z0-9-]+)?\/?$/.test(pathname)) return '/courses.html';
   const page = pathname.replace(/^\//, '').replace(/\/?$/, '').replace(/\.html$/, '');
   if (pages.has(page)) return `/${page}.html`;
   if (pathname === '/favicon.svg' || /^\/src\/[^/]+\.(js|css|webp|woff2)$/.test(pathname)) return pathname;

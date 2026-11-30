@@ -1,26 +1,18 @@
-import { kitText, setKitPreferences } from './kit-i18n.js';
-
-const languages = [
-  ['en', 'English'],
-  ['ru', 'Русский'],
-  ['es', 'Español'],
-];
-
 const courseCopy = {
   en: {
-    courses: 'Courses', path: 'Learning path', progress: 'Course progress',
+    path: 'Learning path', progress: 'Course progress',
     completed: 'Completed', 'in-progress': 'In progress',
     available: 'Available', locked: 'Locked',
     count: (completed, total) => `${completed} of ${total} lessons complete`,
   },
   ru: {
-    courses: 'Курсы', path: 'Порядок уроков', progress: 'Прогресс по курсу',
+    path: 'Порядок уроков', progress: 'Прогресс по курсу',
     completed: 'Пройдено', 'in-progress': 'В процессе',
     available: 'Доступно', locked: 'Недоступно',
     count: (completed, total) => `Пройдено уроков: ${completed} из ${total}`,
   },
   es: {
-    courses: 'Cursos', path: 'Ruta de aprendizaje', progress: 'Progreso del curso',
+    path: 'Ruta de aprendizaje', progress: 'Progreso del curso',
     completed: 'Completada', 'in-progress': 'En curso',
     available: 'Disponible', locked: 'Bloqueada',
     count: (completed, total) => `${completed} de ${total} lecciones completadas`,
@@ -38,76 +30,8 @@ function localized(value, locale) {
   return typeof value === 'string' ? value : value?.[locale] ?? value?.en ?? '';
 }
 
-export function renderCourseHeader({ locale = 'en', catalogHref, onLocaleChange } = {}) {
-  const header = element('header', 'course-header');
-  const top = element('div', 'course-header-top');
-  const brand = element('span', 'kit-brand', 'nota');
-  brand.append(element('span', '', '.'));
-
-  const picker = element('div', 'mode-picker preference-picker course-language');
-  picker.setAttribute('role', 'radiogroup');
-  picker.setAttribute('aria-label', kitText('Interface language', {}, locale));
-
-  const buttons = languages.map(([language, name]) => {
-    const button = element('button', '', language.toUpperCase());
-    button.type = 'button';
-    button.lang = language;
-    button.dataset.language = language;
-    button.setAttribute('aria-label', name);
-    button.setAttribute('role', 'radio');
-    return button;
-  });
-
-  function updateSelection(language) {
-    for (const button of buttons) {
-      const selected = button.dataset.language === language;
-      button.setAttribute('aria-checked', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-    }
-    picker.setAttribute('aria-label', kitText('Interface language', {}, language));
-  }
-
-  function select(button, moveFocus = false) {
-    const language = button.dataset.language;
-    if (moveFocus) button.focus();
-    if (button.getAttribute('aria-checked') === 'true') return;
-    updateSelection(language);
-    setKitPreferences({ language });
-    onLocaleChange?.(language);
-  }
-
-  buttons.forEach((button, index) => {
-    button.addEventListener('click', () => select(button));
-    button.addEventListener('keydown', event => {
-      const offset = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
-      if (!offset && event.key !== 'Home' && event.key !== 'End') return;
-      event.preventDefault();
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
-        : (index + offset + buttons.length) % buttons.length;
-      select(buttons[next], true);
-    });
-  });
-
-  updateSelection(courseCopy[locale] ? locale : 'en');
-  picker.append(...buttons);
-  top.append(brand, picker);
-  header.append(top);
-
-  if (catalogHref) {
-    const back = element('a', 'course-back');
-    back.href = catalogHref;
-    const arrow = element('span', '', '←');
-    arrow.setAttribute('aria-hidden', 'true');
-    back.append(arrow, document.createTextNode((courseCopy[locale] ?? courseCopy.en).courses));
-    header.append(back);
-  }
-  return header;
-}
-
-function coursePresentation(course, { locale, href }) {
-  const tile = href != null;
+function coursePresentation(course, locale, surface, tile) {
   const copy = courseCopy[locale] ?? courseCopy.en;
-  const surface = element(tile ? 'a' : 'section', `course-surface ${tile ? 'course-tile' : 'course-hero'}`);
   const title = element(tile ? 'h2' : 'h1', 'course-title', localized(course.title, locale));
   const description = element('p', 'course-description', localized(course.description ?? course.summary, locale));
   const progress = element('progress', 'course-progress');
@@ -117,8 +41,20 @@ function coursePresentation(course, { locale, href }) {
   progress.value = completed;
   progress.setAttribute('aria-label', copy.progress);
   progress.setAttribute('aria-valuetext', copy.count(completed, total));
+  title.dataset.workspaceShared = 'title';
+  description.dataset.workspaceShared = 'description';
+  progress.dataset.workspaceShared = 'progress';
+
+  const content = element('div', 'course-surface-content');
+  content.append(title, description, progress);
+  if (!tile) {
+    title.tabIndex = -1;
+    const introduction = localized(course.introduction, locale);
+    if (introduction) content.append(element('p', 'course-introduction', introduction));
+  }
 
   const image = element('img', 'course-illustration');
+  image.dataset.workspaceShared = 'illustration';
   if (typeof course.illustration === 'string') {
     surface.dataset.courseIllustration = course.illustration;
     image.src = `/src/course-${course.illustration}.webp`;
@@ -128,33 +64,23 @@ function coursePresentation(course, { locale, href }) {
     image.alt = localized(course.illustration.alt, locale);
   }
 
-  surface.dataset.courseContainer = course.id;
-  title.dataset.courseShared = 'title';
-  description.dataset.courseShared = 'description';
-  progress.dataset.courseShared = 'progress';
-  image.dataset.courseShared = 'illustration';
-  if (tile) surface.href = href;
-  else title.tabIndex = -1;
-
-  const content = element('div', 'course-surface-content');
-  content.append(title, description, progress);
-  surface.append(content);
-  if (image.hasAttribute('src')) surface.append(image);
-  return surface;
+  return image.hasAttribute('src') ? [content, image] : [content];
 }
 
-export function renderCourseCatalog({ courses, locale = 'en', detailsHref }) {
-  const main = element('main', 'course-main course-catalog');
-  const title = element('h1', 'course-catalog-title', (courseCopy[locale] ?? courseCopy.en).courses);
-  title.tabIndex = -1;
-  main.append(title);
-  for (const course of courses) main.append(coursePresentation(course, { locale, href: detailsHref(course) }));
-  return main;
+export function renderCourseTile({ course, locale = 'en', href }) {
+  const tile = element('a', 'course-surface course-tile');
+  tile.dataset.workspaceItem = course.id;
+  tile.href = href;
+  tile.append(...coursePresentation(course, locale, tile, true));
+  return tile;
 }
 
 export function renderCourseDetails({ course, locale = 'en', lessonHref }) {
   const copy = courseCopy[locale] ?? courseCopy.en;
-  const main = element('main', 'course-main course-details');
+  const main = element('main', 'course-main course-surface course-details');
+  main.dataset.workspaceItem = course.id;
+  const hero = element('section', 'course-hero');
+  hero.append(...coursePresentation(course, locale, main, false));
   const path = element('ol', 'course-path');
   path.setAttribute('role', 'list');
   path.setAttribute('aria-label', copy.path);
@@ -176,6 +102,6 @@ export function renderCourseDetails({ course, locale = 'en', lessonHref }) {
     path.append(row);
   }
 
-  main.append(coursePresentation(course, { locale }), path);
+  main.append(hero, path);
   return main;
 }

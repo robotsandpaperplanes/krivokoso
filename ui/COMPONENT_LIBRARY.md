@@ -44,12 +44,16 @@ Set structural configuration before insertion: segment `options`, range limits/p
 | `nota-knob` | `min` 0, `max` 100, `step` 0.1 defaults; `value`, `positions`, `format`, `base-note`, `unit`, `label`, `disabled`; property `value` | `input` during editing, `change` on commit; `{value:number,source:'pointer'|'keyboard'}` | Drag up/right to increase, down/left to decrease; Shift fine control; arrows/PageUp/PageDown/Home/End. Continuous and stepped forms use the same element |
 | 25-position knob variant | `min="0" max="24" positions="25" format="note" base-note="48"`; value 0–24 | Same knob events; exactly 25 detents and 270° travel | Demonstrated range C3–C5. This is a configured knob, not a new custom element |
 | `nota-fader` | Same range API; default 0–100, step 0.1; common page usage step 1 | Same range events and slider keyboard controls; vertical tap/drag, top = max | Output level, value formatting defaults to percent |
-| `nota-piano` | `labels`, `disabled`; properties `labels`, `disabled`; `allNotesOff()` | `noteon` `{midi,voiceId,timbre,source}`; `noteoff` includes voice metadata; held pointer/key notes, glissando, multiple pointers | Fixed C4–C6, 25 notes. White/black keys, wood sides, note lamps and scroll rail |
+| `nota-piano` | `labels`, `disabled`; properties `labels`, `disabled`; `allNotesOff()`, `setHighlightedPitches(notes)` | `noteon` `{midi,voiceId,timbre,source}`; `noteoff` includes voice metadata; held pointer/key notes, glissando, multiple pointers | Fixed C4–C6, 25 notes. White/black keys, wood sides, note lamps and scroll rail |
 | `nota-fretboard` | Same instrument API | Same note events; arrows move frets/strings, Home/End frets 0/12, Space/Enter plucks | Six strings, top-to-bottom MIDI `[64,59,55,50,45,40]`; frets 0–12, open string included. Fixed standard tuning |
 
 Range `unit` defaults to `%`; `format="note"` uses `base-note + value`. Invalid numeric values are snapped/clamped by `kit-model.js`. For predictable behavior, supply valid nonzero ranges and at least two positions when using detents.
 
 Piano shortcuts are defined by `KIT_SHORTCUTS`: A/W/S/E/D/F/T/G/Y/H/U/J/K/O/L/P/;/′ cover C4 through F5. Focused keys also support chromatic arrow navigation, endpoints and Enter/Space. Letter labels are not a full computer-keyboard mapping for every visible key. Pointer release/cancel, blur and visibility cleanup stop notes.
+
+Set `shortcut-scope="focused"` on `nota-piano` to activate its single-key shortcuts only while focus is inside the piano. Hosts that omit it retain page-wide shortcuts.
+
+`setHighlightedPitches(notes, {matchPitchClass: true})` marks each pitch in every octave. Omit the option to match exact MIDI pitches. The marker and accessible note name update independently of playback, label visibility, and focus. Pass an empty array to clear the markers.
 
 ### Instrument Viewport
 
@@ -122,15 +126,14 @@ The workshop has native HTML language and notation radio groups, Auto/PC/Touch s
 
 ## Course navigation views
 
-[`src/course-view.js`](src/course-view.js) composes three light-DOM views. Load [`src/course.css`](src/course.css) after the kit stylesheet. The views use shared typography, colors, focus rings and the existing language preference. Their host supplies course content, completion counts, lesson states and navigation destinations.
+[`src/course-view.js`](src/course-view.js) composes the two light-DOM course surfaces. Load [`src/course.css`](src/course.css) after the kit stylesheet. The views use shared typography, colors and focus rings. Their host supplies course content, completion counts, lesson states and navigation destinations.
 
 | Export | Inputs and behavior |
 | --- | --- |
-| `renderCourseHeader` | `locale`, optional `catalogHref`, optional `onLocaleChange`. The existing EN/RU/ES preference uses an arrow-key navigable radio group. It sets kit preferences and emits the shared `nota-preferences` event. `catalogHref` adds the Back link on detail pages. |
-| `renderCourseCatalog` | `courses`, `locale`, `detailsHref(course)`. Each full-width tile is one native link with a heading, description, illustration and native progress indicator. |
+| `renderCourseTile` | `course`, `locale`, `href`. Returns a native link for the workspace grid with a heading, description, optional illustration and native progress indicator. |
 | `renderCourseDetails` | `course`, `locale`, optional `lessonHref(lesson, course)` for navigation. It reuses the tile presentation as a hero and shows an ordered learning path. Available, completed and in-progress lessons can link to the existing lesson host. A `locked` state, when supplied by the host, has no link. Screen readers receive translated marker statuses and progress counts. |
 
-The shared presentation uses `data-course-container` (course ID) and `data-course-shared` (title, description, illustration and progress) as transition hooks. The route host owns history, focus restoration, and reduced-motion policy. The views render the supplied lesson state without computing prerequisites or writing progress.
+The shared presentation uses `data-workspace-item` for the course ID and `data-workspace-shared` for the title, description, illustration and progress. The workspace host uses those hooks for expansion and collapse, and owns history, focus restoration and reduced-motion policy. The views render the supplied lesson state without computing prerequisites or writing progress.
 
 ## Implemented versus conceptual
 

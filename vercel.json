@@ -6,6 +6,8 @@
     { "source": "/about", "destination": "/about.html" },
     { "source": "/courses/:id", "destination": "/courses.html" },
     { "source": "/courses", "destination": "/courses.html" },
+    { "source": "/student/playground/:id", "destination": "/courses.html" },
+    { "source": "/student/playground", "destination": "/courses.html" },
     { "source": "/experimental-courses", "destination": "/experimental-courses.html" },
     { "source": "/pilot", "destination": "/pilot.html" },
     { "source": "/student", "destination": "/student.html" },

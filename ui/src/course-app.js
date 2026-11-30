@@ -1,179 +1,320 @@
-import { getKitPreferences } from './kit-i18n.js';
+import { getKitPreferences, KIT_PREFERENCE_KEY, refreshKitPreferences } from './kit-i18n.js';
 import { LEGACY_PROGRESS_KEY } from './music.js';
 import { PILOT_PROGRESS_KEY } from './pilot-progress.js';
 import { readCourses } from './course-data.js';
-import { renderCourseCatalog, renderCourseDetails, renderCourseHeader } from './course-view.js';
+import { renderCourseDetails, renderCourseTile } from './course-view.js';
+import { mountWorkspaceInstrument, workspaceInstruments } from './workspace-instruments.js';
 
-const catalogHref = '/courses';
-const detailsHref = course => `${catalogHref}/${course.id}`;
+const destinations = {
+  courses: { href: '/courses', en: 'Courses', ru: 'Курсы', es: 'Cursos' },
+  playground: { href: '/student/playground', en: 'Playground', ru: 'Практика', es: 'Exploración' },
+};
+const messages = {
+  en: {
+    navigation: 'Student Workspace',
+    back: { courses: 'Back to Courses', playground: 'Back to Playground' },
+    missing: { courses: 'Course not found.', playground: 'Instrument not found.' },
+  },
+  ru: {
+    navigation: 'Учебное пространство',
+    back: { courses: 'Назад · Курсы', playground: 'Назад · Практика' },
+    missing: { courses: 'Курс не найден.', playground: 'Инструмент не найден.' },
+  },
+  es: {
+    navigation: 'Espacio de aprendizaje',
+    back: { courses: 'Volver a Cursos', playground: 'Volver a Exploración' },
+    missing: { courses: 'Curso no encontrado.', playground: 'Instrumento no encontrado.' },
+  },
+};
+
 const mount = document.querySelector('#course-app');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const storedScrollPrefix = 'nota-course-scroll:';
-const scrollPositions = new Map();
-let entry;
-let activeCourse;
+const scrollPrefix = 'nota-workspace-scroll:';
+const positions = new Map();
+let active;
+let disposeInstrument;
 let pendingTransition;
 
-// Earlier experimental previews used course and lesson fragments on the catalog URL.
-const previewBookmark = new URL(location.href);
-if (['/courses', '/courses/', '/courses.html'].includes(previewBookmark.pathname) && previewBookmark.hash) {
-  import('./expansion-content.js').then(({ expansionCourses }) => {
-    const id = previewBookmark.hash.slice(1);
-    const knownId = expansionCourses.some(course => course.id === id || course.lessons.some(lesson => lesson.id === id));
-    if (knownId && location.href === previewBookmark.href) {
-      previewBookmark.pathname = '/experimental-courses';
-      location.replace(previewBookmark.href);
-    }
-  }).catch(() => { /* The main catalog remains available if the experimental preview cannot load. */ });
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
 }
 
-function courseId(pathname) {
-  return /^\/courses\/([a-z0-9-]+)\/?$/.exec(pathname)?.[1];
+function parseRoute(pathname) {
+  const path = pathname.replace(/\/$/, '');
+  if (path === '/courses.html') return { area: 'courses' };
+  for (const [area, { href }] of Object.entries(destinations)) {
+    if (path === href) return { area };
+    if (!path.startsWith(href + '/')) continue;
+    const id = path.slice(href.length + 1);
+    if (/^[a-z0-9-]+$/.test(id)) return { area, id };
+  }
+}
+
+function entryState(fromCatalog) {
+  return { notaWorkspaceEntry: `${Date.now()}-${Math.random().toString(36).slice(2)}`, fromCatalog };
 }
 
 function getEntry() {
-  if (history.state?.notaCourseEntry) return history.state;
-  const state = { notaCourseEntry: `${Date.now()}-${Math.random().toString(36).slice(2)}` };
+  if (history.state?.notaWorkspaceEntry) return history.state;
+  const state = { ...history.state, ...entryState() };
   history.replaceState(state, '', location.href);
   return state;
 }
 
+function rememberPosition(key, y) {
+  positions.set(key, y);
+  try { sessionStorage.setItem(scrollPrefix + key, String(y)); } catch { /* Positions remain available in this document. */ }
+}
+
+function readPosition(key) {
+  if (positions.has(key)) return positions.get(key);
+  try { return Number(sessionStorage.getItem(scrollPrefix + key)) || 0; } catch { return 0; }
+}
+
 function saveScroll() {
-  if (!entry) return;
-  const key = entry.notaCourseEntry;
-  scrollPositions.set(key, window.scrollY);
-  try { sessionStorage.setItem(storedScrollPrefix + key, window.scrollY); } catch { /* In-memory positions still work. */ }
+  if (!active) return;
+  const y = window.scrollY;
+  rememberPosition(active.entry.notaWorkspaceEntry, y);
+  if (!active.item) rememberPosition(active.route.area, y);
 }
 
-function restoreScroll(state) {
-  let position = scrollPositions.get(state.notaCourseEntry);
-  if (position === undefined) {
-    try { position = Number(sessionStorage.getItem(storedScrollPrefix + state.notaCourseEntry)); } catch { /* Storage can be disabled. */ }
+function renderHeader(area, expanded, locale, copy) {
+  const header = element('header', `workspace-header${expanded ? ' workspace-header--compact' : ''}`);
+  const nav = element('nav', 'workspace-navigation');
+  nav.setAttribute('aria-label', copy.navigation);
+  for (const [key, destination] of Object.entries(destinations)) {
+    const label = destination[locale] ?? destination.en;
+    const link = element('a', 'workspace-destination');
+    link.href = destination.href;
+    link.dataset.workspaceDestination = key;
+    if (key === area) {
+      link.setAttribute('aria-current', 'page');
+      if (expanded) {
+        link.dataset.workspaceBack = '';
+        link.setAttribute('aria-label', copy.back[area]);
+        const arrow = element('span', 'workspace-back-arrow', '←');
+        arrow.setAttribute('aria-hidden', 'true');
+        link.append(arrow);
+      }
+    }
+    link.append(element('span', 'workspace-nav-label', label));
+    nav.append(link);
   }
-  window.scrollTo(0, position || 0);
+  header.append(nav);
+  return header;
 }
 
-function render(id, state, { moveFocus = false, returnTo } = {}) {
-  const locale = getKitPreferences().language;
-  const courses = readCourses(locale);
-  const course = courses.find(item => item.id === id);
-  const showBack = Boolean(id);
-  const focusedLanguage = document.activeElement?.getAttribute('data-language');
-  const header = renderCourseHeader({ locale, catalogHref: showBack ? catalogHref : undefined });
-  const content = course
-    ? renderCourseDetails({ course, locale, catalogHref, lessonHref: lesson => lesson.href })
-    : renderCourseCatalog({ courses, locale, detailsHref });
+function renderTool(tool, locale, href) {
+  const surface = element(href ? 'a' : 'section', `workspace-tool workspace-tool--${href ? 'tile' : 'expanded'}`);
+  surface.dataset.workspaceItem = tool.id;
+  const intro = element('div', href ? 'course-surface-content' : 'workspace-tool-intro');
+  const title = element(href ? 'h2' : 'h1', 'course-title', tool.title[locale] ?? tool.title.en);
+  const description = element('p', 'course-description', tool.description[locale] ?? tool.description.en);
+  title.dataset.workspaceShared = 'title';
+  description.dataset.workspaceShared = 'description';
+  intro.append(title, description);
+  surface.append(intro);
+  if (href) surface.href = href;
+  else surface.append(element('div', 'workspace-instrument-host'));
+  return surface;
+}
 
-  if (showBack && !course) {
-    const message = document.createElement('p');
-    message.className = 'course-not-found';
+function renderCatalog(route, items, locale, copy) {
+  const { area, id } = route;
+  const destination = destinations[area];
+  const catalog = element('main', 'workspace-main workspace-catalog');
+  catalog.append(element('h1', 'course-sr-only', destination[locale] ?? destination.en));
+  if (id) {
+    const message = element('p', 'workspace-not-found', copy.missing[area]);
     message.setAttribute('role', 'status');
-    message.textContent = { ru: 'Курс не найден.', es: 'Curso no encontrado.' }[locale] ?? 'Course not found.';
-    content.prepend(message);
+    catalog.append(message);
+  }
+  const grid = element('div', `workspace-grid${area === 'playground' ? ' workspace-grid--playground' : ''}`);
+  for (const item of items) {
+    const href = `${destination.href}/${item.id}`;
+    grid.append(area === 'courses'
+      ? renderCourseTile({ course: item, locale, href })
+      : renderTool(item, locale, href));
+  }
+  catalog.append(grid);
+  return catalog;
+}
+
+function render(route, entry, { moveFocus = false, returnTo, locale = getKitPreferences().language } = {}) {
+  const copy = messages[locale] ?? messages.en;
+  const items = route.area === 'courses' ? readCourses(locale) : workspaceInstruments;
+  const item = items.find(candidate => candidate.id === route.id);
+  const header = renderHeader(route.area, Boolean(item), locale, copy);
+  const previousFocus = mount.contains(document.activeElement) ? document.activeElement.href : undefined;
+  let content;
+  if (!item) {
+    content = renderCatalog(route, items, locale, copy);
+  } else if (route.area === 'courses') {
+    content = renderCourseDetails({ course: item, locale });
+    content.classList.add('workspace-main');
+  } else {
+    content = element('main', 'workspace-main');
+    content.append(renderTool(item, locale));
   }
 
-  mount.replaceChildren(header, content);
+  disposeInstrument?.();
+  disposeInstrument = undefined;
   document.documentElement.lang = locale;
-  document.title = `${course?.title ?? content.querySelector('h1')?.textContent ?? 'Courses'} · Nota`;
-  entry = state;
-  activeCourse = course?.id;
-  restoreScroll(state);
+  const heading = content.querySelector('h1');
+  heading.tabIndex = -1;
+  document.title = `${heading.textContent} · Nota`;
+  mount.replaceChildren(header, content);
+  if (item && route.area === 'playground') {
+    disposeInstrument = mountWorkspaceInstrument(content.querySelector('.workspace-instrument-host'), item.id, locale);
+  }
+  active = { route, entry, item, locale };
+  window.scrollTo(0, readPosition(entry.notaWorkspaceEntry));
 
-  const focusTarget = moveFocus
-    ? (returnTo && mount.querySelector(`a[data-course-container="${CSS.escape(returnTo)}"]`)) || content.querySelector('h1')
-    : focusedLanguage && header.querySelector(`[data-language="${CSS.escape(focusedLanguage)}"]`);
-  focusTarget?.focus({ preventScroll: true });
+  if (moveFocus) {
+    const origin = returnTo && content.querySelector(`a[data-workspace-item="${CSS.escape(returnTo)}"]`);
+    (origin || heading).focus({ preventScroll: true });
+  } else if (previousFocus) {
+    [...mount.querySelectorAll('a[href]')].find(link => link.href === previousFocus)?.focus({ preventScroll: true });
+  }
 }
 
-function markSharedCourse(id) {
-  const container = mount.querySelector(`[data-course-container="${CSS.escape(id)}"]`);
-  if (!container) return () => {};
-  const nodes = [container, ...container.querySelectorAll('[data-course-shared]')];
-  container.style.viewTransitionName = 'course-surface';
-  for (const node of nodes.slice(1)) node.style.viewTransitionName = 'course-' + node.dataset.courseShared;
-  return () => nodes.forEach(node => { node.style.viewTransitionName = ''; });
+function markShared(itemId) {
+  const surface = mount.querySelector(`[data-workspace-item="${CSS.escape(itemId)}"]`);
+  const names = [...mount.querySelectorAll('.workspace-destination')].map(link =>
+    [link.querySelector('.workspace-nav-label'), 'nav-' + link.dataset.workspaceDestination]);
+  if (surface) {
+    names.push([surface, 'surface']);
+    for (const node of surface.querySelectorAll('[data-workspace-shared]')) {
+      names.push([node, node.dataset.workspaceShared]);
+    }
+  }
+  for (const [node, name] of names) node.style.viewTransitionName = 'workspace-' + name;
+  return () => names.forEach(([node]) => { node.style.viewTransitionName = ''; });
 }
 
-function renderNavigation(id, state) {
-  const previous = activeCourse;
-  const sharedId = previous || id;
-  const transitionDirection = previous ? 'reverse' : 'forward';
-  const update = () => render(id, state, { moveFocus: true, returnTo: !id && previous });
-  if (pendingTransition) {
-    pendingTransition.skipTransition();
-    pendingTransition = undefined;
-    delete document.documentElement.dataset.courseTransition;
+function finishPendingTransition() {
+  if (!pendingTransition) return;
+  const pending = pendingTransition;
+  pendingTransition = undefined;
+  pending.transition.skipTransition();
+  pending.clear();
+  pending.update();
+  delete document.documentElement.dataset.workspaceTransition;
+}
+
+function renderNavigation(route, entry) {
+  const previous = active;
+  const sameArea = previous.route.area === route.area;
+  const opening = sameArea && !previous.route.id && route.id;
+  const closing = sameArea && previous.item && !route.id;
+  const returnTo = closing ? previous.item.id : undefined;
+  let applied = false;
+  const update = () => {
+    if (applied) return;
+    applied = true;
+    render(route, entry, { moveFocus: true, returnTo });
+  };
+  if ((!opening && !closing) || reducedMotion.matches || !document.startViewTransition) {
     update();
     return;
   }
-  if (!sharedId || (previous && id) || reducedMotion.matches || !document.startViewTransition) {
-    update();
-    return;
-  }
 
-  const clearOld = markSharedCourse(sharedId);
-  let clearNew = () => {};
-  document.documentElement.dataset.courseTransition = transitionDirection;
+  const sharedId = opening || returnTo;
+  const clearOld = markShared(sharedId);
+  let clearNew;
+  let cleared = false;
+  const clear = () => {
+    if (cleared) return;
+    cleared = true;
+    clearOld();
+    clearNew?.();
+  };
+  document.documentElement.dataset.workspaceTransition = opening ? 'forward' : 'reverse';
   const transition = document.startViewTransition(() => {
-    if (pendingTransition !== transition) return;
+    if (pendingTransition?.transition !== transition) return;
     update();
-    clearNew = markSharedCourse(sharedId);
+    clearNew = markShared(sharedId);
   });
-  pendingTransition = transition;
-
-  // A hidden document or canceled traversal may skip the animation. The DOM update still applies.
+  pendingTransition = { transition, update, clear };
   transition.ready.catch(() => {});
   transition.finished.finally(() => {
-    clearOld();
-    clearNew();
-    if (pendingTransition === transition) {
+    clear();
+    if (pendingTransition?.transition === transition) {
       pendingTransition = undefined;
-      delete document.documentElement.dataset.courseTransition;
+      delete document.documentElement.dataset.workspaceTransition;
     }
   }).catch(() => {});
 }
 
 history.scrollRestoration = 'manual';
-render(courseId(location.pathname), getEntry());
+const initialRoute = parseRoute(location.pathname) ?? { area: 'courses' };
+render(initialRoute, getEntry());
+
+// Earlier experimental previews used course and lesson fragments on the catalog URL.
+if (initialRoute.area === 'courses' && !initialRoute.id && location.hash) {
+  const bookmark = new URL(location.href);
+  import('./expansion-content.js').then(({ expansionCourses }) => {
+    const id = bookmark.hash.slice(1);
+    const known = expansionCourses.some(course => course.id === id || course.lessons.some(lesson => lesson.id === id));
+    if (known && location.href === bookmark.href) {
+      bookmark.pathname = '/experimental-courses';
+      location.replace(bookmark.href);
+    }
+  }).catch(() => { /* The workspace remains available if experimental content cannot load. */ });
+}
 
 mount.addEventListener('click', event => {
   const link = event.target.closest('a[href]');
   if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
   const destination = new URL(link.href);
-  const destinationId = courseId(destination.pathname);
-  if (destination.origin !== location.origin || (destination.pathname !== catalogHref && !destinationId)) return;
+  const route = parseRoute(destination.pathname);
+  if (destination.origin !== location.origin || !route) return;
   event.preventDefault();
-  if (activeCourse === destinationId && location.pathname === destination.pathname) return;
+  finishPendingTransition();
+  if (route.area === active.route.area && route.id === active.route.id) return;
   saveScroll();
 
-  if (!destinationId && entry.fromCatalog) {
+  if (link.hasAttribute('data-workspace-back') && active.entry.fromCatalog === route.area) {
     history.back();
     return;
   }
-
-  history.pushState(null, '', destination.href);
-  const next = getEntry();
-  if (destinationId && !activeCourse) {
-    next.fromCatalog = true;
-    history.replaceState(next, '', destination.href);
-  }
-  renderNavigation(destinationId, next);
+  const fromCatalog = route.id && !active.item && route.area === active.route.area ? route.area : undefined;
+  const next = entryState(fromCatalog);
+  if (!route.id) rememberPosition(next.notaWorkspaceEntry, readPosition(route.area));
+  history.pushState(next, '', destination.href);
+  renderNavigation(route, next);
 });
 
 window.addEventListener('popstate', () => {
+  const route = parseRoute(location.pathname);
+  if (!route) return;
+  finishPendingTransition();
   saveScroll();
-  renderNavigation(courseId(location.pathname), getEntry());
+  renderNavigation(route, getEntry());
 });
-window.addEventListener('pagehide', saveScroll);
+window.addEventListener('pagehide', () => {
+  finishPendingTransition();
+  saveScroll();
+});
+
+function refreshWorkspace({ progress = false, locale = getKitPreferences().language } = {}) {
+  finishPendingTransition();
+  if (locale === active.locale && !(progress && active.route.area === 'courses')) return;
+  saveScroll();
+  render(active.route, active.entry, { locale });
+}
+
 window.addEventListener('pageshow', event => {
-  if (event.persisted) render(courseId(location.pathname), getEntry());
+  if (event.persisted) refreshWorkspace({ progress: true, locale: refreshKitPreferences().language });
 });
-window.addEventListener('nota-preferences', () => {
-  saveScroll();
-  render(courseId(location.pathname), getEntry());
-});
+window.addEventListener('nota-preferences', event => refreshWorkspace({ locale: event.detail.language }));
 window.addEventListener('storage', event => {
-  if (event.key !== null && event.key !== PILOT_PROGRESS_KEY && event.key !== LEGACY_PROGRESS_KEY) return;
-  saveScroll();
-  render(courseId(location.pathname), getEntry());
+  if (event.key === null || event.key === KIT_PREFERENCE_KEY) {
+    refreshWorkspace({ progress: event.key === null, locale: refreshKitPreferences().language });
+  } else if (event.key === PILOT_PROGRESS_KEY || event.key === LEGACY_PROGRESS_KEY) {
+    refreshWorkspace({ progress: true });
+  }
 });

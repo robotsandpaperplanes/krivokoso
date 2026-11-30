@@ -72,11 +72,13 @@ The user's “Pilot Course Implementation” request on 2026-11-28 authorizes a 
 
 The static `/pilot.html` page and self-contained `nota-pilot.html` bundle use the same registry, blocks, Exercise Engine, renderer and UI Kit. See the [implementation plan](IMPLEMENTATION_PLAN.md#pilot-course-implementation--2026-11-28) and [validation record](LESSON_FRAMEWORK_VALIDATION.md) for verification.
 
-## Course navigation
+## Student Workspace
 
-`/courses` and `/courses/:id` share `courses.html`. The route host coordinates browser history, focus, scroll restoration and native view transitions. The shared course tile/hero and lesson path are documented in the [component library](../ui/COMPONENT_LIBRARY.md#course-navigation-views). The static build includes the course entry and assets, and `vercel.json` maps extensionless routes to the built HTML.
+`/courses`, `/courses/:id`, `/student/playground` and `/student/playground/:id` share `courses.html`. The route host coordinates browser history, focus, per-entry scroll restoration, and native view transitions for tile expansion and collapse. `workspace-identities.css` assigns each tile and expanded surface the same material by item ID. The dev server and Vercel rewrites map the four routes to the shared HTML.
 
-The catalog composes the existing triad pilot and legacy Intervals lesson and reads each host’s progress adapter. It makes no writes to those stores. Pilot lessons link to `/pilot?lesson=<id>`, and Intervals links to `/?lesson=intervals`. Their existing lesson hosts still own learner state, restoration and practice. English and Russian are available in the navigation views through the shared UI Kit preference.
+The Courses catalog composes the triad pilot and the four legacy lessons. It reads learner progress through the existing adapters. Pilot lessons open at `/pilot?lesson=<id>` and legacy lessons at `/?lesson=<id>`. Each lesson host continues to own learner state, availability and practice. The homepage sets the shared UI Kit language preference used across the Student Workspace.
+
+The student Playground hosts the UI Kit Piano and Fretboard inside the Unified Instrument Viewport. Workspace controls use the canonical Kit components for note labels, root selection, and scale, triad and interval exploration. The instrument host maps selected notes to highlights and passes playback to Kit Audio. For Rhythm, the workspace reserves the same instrument area with a localized preview message. A future free-practice Rhythm implementation can use the existing beat and drum sounds. It needs cancellable scheduling with configurable meter, subdivisions and accents, and a pattern model for editing rhythms. The internal JSON editor continues to use `/playground`.
 
 ## Experimental curriculum
 

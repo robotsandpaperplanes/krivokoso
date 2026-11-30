@@ -14,7 +14,7 @@ const viewportImport = "@import url('./instrument-viewport.css');";
 const viewportCss = await readFile(resolve(root, 'src/instrument-viewport.css'), 'utf8');
 const css = (await readFile(resolve(root, 'src/styles.css'), 'utf8')).replace(viewportImport, viewportCss);
 const favicon = await readFile(resolve(root, 'favicon.svg'), 'utf8');
-const modules = await Promise.all(['music.js', 'audio.js', 'app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
+const modules = await Promise.all(['music.js', 'audio.js', 'kit-model.js', 'kit-i18n.js', 'app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
 const script = modules.map(code => code.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).join('\n').replace('href="/about"', 'href="nota-about.html"');
 validateBundle(script);
 const standalone = (await readFile(resolve(root, 'index.html'), 'utf8'))
