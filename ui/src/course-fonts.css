@@ -8,5 +8,5 @@
 }
 
 body.nota-courses {
-  --sans: 'Nota DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sans: var(--music), 'Nota DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }

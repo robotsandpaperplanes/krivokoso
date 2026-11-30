@@ -1,38 +1,42 @@
-# Course navigation design QA
+# Student Workspace design QA
 
 final result: passed
 
-## Visual evidence
+## Browser screenshots
 
-- Approved source: [Quiet editorial concept](https://chatgpt.com/library?file_id=libfile_8bdfbdea064881918a49826a6e98f5d4&account_id=personal). The 1536 × 1024 image supplies two 768 × 1024 reference panes.
-- [Full-view and focused comparison](https://chatgpt.com/library?file_id=libfile_7b72ee15855481919ae986f1455c9141&account_id=personal). Chromium rendered both matching panes at 768 × 1024 CSS px and 1× output density. The focused crops compare title, description, illustration and progress.
-- Desktop at 1440 × 1024: [Course Catalog](https://chatgpt.com/library?file_id=libfile_7c365cec474881918a15f6134cdc5326&account_id=personal) · [Course Details](https://chatgpt.com/library?file_id=libfile_f8999c2201a08191ad96ff57d760846c&account_id=personal).
-- Mobile at 390 × 844 with touch emulation: [Course Catalog](https://chatgpt.com/library?file_id=libfile_e293c2bfd25481918d963ff85f8ab91a&account_id=personal) · [Course Details](https://chatgpt.com/library?file_id=libfile_2cfa5fb696988191aa9eb2756c62cba6&account_id=personal).
-- The comparison used two completed pilot lessons and one started lesson in isolated browser storage so the first four markers match the reference. Fresh browser profiles showed zero completions. The actual screens read saved progress.
+Chromium captures use 1× device scale, so the image dimensions match the CSS viewport. The desktop viewport matches the four wireframes in the brief. Tablet and mobile captures use touch emulation. An isolated browser profile shows two completed Pilot lessons and one in progress. The desktop Piano Roll shows a selected chord.
 
-## Findings and fixes
+| State | Desktop 1996 × 1248, English | Tablet 768 × 1024, English | Mobile 390 × 844, Russian |
+| --- | --- | --- | --- |
+| Courses catalog | [Courses](ui/references/implemented/student-workspace/desktop-courses.webp) | [Courses](ui/references/implemented/student-workspace/tablet-courses.webp) | [Курсы](ui/references/implemented/student-workspace/mobile-courses.webp) |
+| Expanded course | [Triads course](ui/references/implemented/student-workspace/desktop-course-detail.webp) | [Triads course](ui/references/implemented/student-workspace/tablet-course-detail.webp) | [Курс о трезвучиях](ui/references/implemented/student-workspace/mobile-course-detail.webp) |
+| Playground catalog | [Playground](ui/references/implemented/student-workspace/desktop-playground.webp) | [Playground](ui/references/implemented/student-workspace/tablet-playground.webp) | [Практика](ui/references/implemented/student-workspace/mobile-playground.webp) |
+| Expanded instrument | [Piano Roll](ui/references/implemented/student-workspace/desktop-piano-roll.webp) | [Piano Roll](ui/references/implemented/student-workspace/tablet-piano-roll.webp) | [Пианоролл](ui/references/implemented/student-workspace/mobile-piano-roll.webp) |
 
-| Finding | Fix and final evidence |
+## Comparison and fixes
+
+The four wireframes in the brief are the layout and navigation reference. The Course Catalog and UI Kit on main at `992c986` are the styling reference. The review compared the wireframes' region bounds with the four Chromium captures at 1996 × 1248, then inspected the header, lesson states, and instrument controls at their rendered sizes. The browser matrix covered 1920, 1440, 1280, 1024, 768, and 390 CSS px.
+
+| Finding | Final evidence |
 | --- | --- |
-| P2: The initial capture used fallback fonts and wrapped the pilot title differently. | Bundled the UI Kit’s Fraunces and DM Sans for the course views. Both loaded in Playwright. The approved two-line English title wrap is restored at 768 px. |
-| P2: The description wrapped too late and crowded the illustration; the detail illustration sat high. | Tightened the desktop line measure and lowered the hero art. The focused crops show a clear gap and the same first-line break as the reference. Mobile gives the description its own full-width row. |
-| P1: Reopening a pilot lesson could record previous submits a second time. | Compared saved attempts by their fields rather than JSON property order. Independent Chromium QA submitted a wrong answer followed by a correct answer, left the lesson, switched language, then reopened it. Step 4, both attempts and the retry count of one were preserved exactly. |
+| P2. The right destination sat too close to the edge in both header sizes. | At the source viewport, the large label ends at x1816 and the compact label ends at x1883. The source ends at approximately x1815 and x1886. The left alignment and keyboard targets remain intact. |
+| P2. The first course row was taller than the second at the source viewport. | Refined illustration spacing and progress margins. The first row now starts at y263 and ends at y683, near the wireframe's y263 and y678. The three tiles share one row height and touch edge to edge. |
+| P2. White-key names omitted visible keyboard shortcuts. The two Russian back links also omitted the exact visible word. | The keys expose their shortcut and visible label. The back links include «Курсы» and «Практика» verbatim. Axe passed on English desktop and Russian touch, including instrument modes and hidden note labels. |
 
-## Fidelity and implementation decisions
-
-- **Layout and spacing**. At the reference viewport the catalog starts at y=200 px and measures 415 px per tile. The source starts at y=199 px and the first tile measures about 413 px. All tested panes use the entire width, one divider, square edges and vertical scrolling. Wide screens cap tile height so the next course remains discoverable. Narrow screens let copy determine height.
-- **Typography**. The serif heading and lesson titles, warm sans-serif body and left alignment preserve the editorial hierarchy. Russian uses the kit’s Cyrillic-capable fallback and wraps without horizontal overflow.
-- **Color and assets**. Slate and ash backgrounds, ivory and the single amber progress stroke follow the kit. Separate raster ink illustrations preserve the overlapping triad and spaced interval motifs across navigation. The shape placement and grain differ slightly from the source image.
-- **Content and affordances**. The pilot title, description and lesson names are from the repository. Intervals uses the legacy subtitle. The compact language selector is the required additional control. The full ordered path scrolls beyond the four reference rows.
+- **Spacing and hierarchy.** Both catalogs use a continuous 3/3/3/2/2/1 grid at the six checked widths. At the reference size the expanded surface begins 40 px from the edge at y120, within 2 px of the wireframe. The lesson list starts at x1192, close to the wireframe's x1180, and stacks below the introduction on narrow screens. The Playground fills most of the desktop view with three equal instrument tiles.
+- **Typography and colors.** Lora headings and Nota DM Sans body follow existing course typography, with the current Cyrillic body fallback. Slate, ash, wood, ivory and amber come from the UI Kit and existing course materials. Item IDs determine tile identity through expansion. Focus colors account for the light Notes and Piano Roll surfaces.
+- **Imagery and content.** The two existing course illustrations retain their aspect ratios, transparency and visual role. Solid and tonal materials distinguish the additional legacy courses and Playground tools. Course titles and lesson order come from their existing hosts. The catalog displays five real course entries.
+- **Controls and states.** The expanded instrument shows a short introduction, canonical controls and the Unified Instrument Viewport. Piano Roll and Fretboard match viewport dimensions and position in the same mode at every tested width. Rhythm reserves that viewport for its localized preview message. Native progress elements and lesson states expose localized text to assistive technology.
 
 ## Functional verification
 
-- Chromium exercised native forward and reverse transitions, including the completion of both animation promises. Browser Back and the page Back link restored a scrolled catalog. Deep links and reloads loaded the expected view.
-- Playwright verified full-width links, browser navigation, keyboard operation, mobile tap, reduced motion, the fallback with the View Transition API disabled, and English/Russian switching with saved data intact.
-- Pilot deep links restored the original lesson step. Legacy Intervals opened in its existing host, accepted all three exercise steps and showed the saved completion on Course Details. Existing Pilot, UI Kit, Library, lesson room, Student Preview and Playground routes were smoke-tested.
-- No uncaught page errors were observed in the course journeys. The existing optional Google Fonts request failed in the execution environment. Both bundled course fonts loaded locally.
-- `npm run check`, `npm test` (46 passing) and `npm run build` passed. Vercel’s routing utility compiled the rewrites. The route targets, fonts and illustrations were present in the production output.
+- Playwright exercised both tile types, destination changes, browser Back and Forward, scroll and keyboard focus restoration, direct URLs, refresh, reduced motion, and a browser without the View Transition API.
+- The homepage preference persisted across both destinations. English and Russian passed the browser matrix including keyboard, pointer, and emulated touch. The workspace had no observed uncaught JavaScript or application request errors.
+- Instrument verification covered individual and simultaneous notes, localized labels, root selection, major and natural minor scales, four triad qualities, intervals from unison through octave, highlights, listening, reset, and stopping audio on route changes. Piano letter shortcuts work when focus is inside the instrument.
+- A real Intervals lesson went through a retry to completion and refreshed its course indicator. A Pilot lesson resumed the saved step with attempts, hint use, and retry count intact. Cross-tab progress updates refreshed the catalog and course details.
+- The Lesson Room, Student Preview, JSON Playground, Component Library, UI Kit, Pilot, About, and experimental course routes rendered in smoke tests. The production static pages, route rewrites and standalone bundles passed smoke checks.
+- `npm run check`, `npm test` (60 passed), `npm run build`, and `git diff --check` passed.
 
-## Remaining verification
+## Product decisions still open
 
-Physical touch devices, non-Chromium browsers and audio quality were outside this pass. The existing lesson hosts retain English lesson content. The cloud relay did not expose the local server, so screenshots and functional checks used local Playwright Chromium. Hosted Vercel behavior requires a preview deployment.
+Rhythm metronome controls, meter, subdivisions, accents, percussion pads and pattern editing are deferred. Variable octave and fret ranges, alternate guitar tunings, voicing or fingering overlays, and piano sequencing remain open. The piano uses the existing playable keyboard and fixed register. The guitar uses standard tuning and frets 0–12. Physical-device audio quality and browsers other than Chromium were outside this verification.

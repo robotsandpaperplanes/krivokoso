@@ -2,6 +2,7 @@ import { KIT_NOTES, CHORD_NOTE_LABELS, INTERVAL_NAMES, identifyChord } from './k
 
 // English is the source language. Note naming is deliberately independent of locale.
 export const KIT_MESSAGES = [
+  ['{note} · highlighted','{note} · выделена','{note} · resaltada'],
   ['Nota — The interface workshop','Nota — Мастерская интерфейса','Nota — El taller de la interfaz'],
   ['Skip to controls','К контролам','Ir a los controles'],
   ['Back to Nota lessons','К урокам Nota','Volver a las lecciones de Nota'],
@@ -105,12 +106,19 @@ export const KIT_PREFERENCE_KEY='nota-kit-preferences-v1';
 export function normalizeKitPreferences(value={}) {
   return {language:['en','ru','es'].includes(value?.language)?value.language:'en', notation:['letters','solfege'].includes(value?.notation)?value.notation:'letters'};
 }
+function parseKitPreferences(value) {
+  try{return normalizeKitPreferences(JSON.parse(value));}catch{return normalizeKitPreferences();}
+}
 export function readKitPreferences(storage) {
-  try{return normalizeKitPreferences(JSON.parse(storage.getItem(KIT_PREFERENCE_KEY)));}catch{return normalizeKitPreferences();}
+  try{return parseKitPreferences(storage.getItem(KIT_PREFERENCE_KEY));}catch{return normalizeKitPreferences();}
 }
 let kitPreferences;
 try{kitPreferences=readKitPreferences(globalThis.localStorage);}catch{kitPreferences=normalizeKitPreferences();}
 export function getKitPreferences(){return {...kitPreferences};}
+export function refreshKitPreferences() {
+  try{kitPreferences=parseKitPreferences(globalThis.localStorage.getItem(KIT_PREFERENCE_KEY));}catch{ /* Keep the session preference if storage is unavailable. */ }
+  return getKitPreferences();
+}
 export function setKitPreferences(patch) {
   kitPreferences=normalizeKitPreferences({...kitPreferences,...patch});
   let saved=false;

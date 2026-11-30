@@ -209,6 +209,20 @@ nota-piano:not([labels]) .nk-note-label,nota-fretboard:not([labels]) .nk-note-la
 .nk-open-string { background: var(--grain),#20303b; border-right: 5px solid #dfd4bc; box-shadow: inset -1px 0 #3b2a1b; }
 .nk-open-string:before { right: -5px; background: #f5ead1; }
 .nk-open-string .nk-fret-note { background: #31434a; color: #e5d8bb; border-color: #65777b; }
+.nk-piano-key[data-nk-highlighted]::after,.nk-fret[data-nk-highlighted]::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 4px;
+  inline-size: 15px;
+  block-size: 5px;
+  border: 1px solid var(--nk-panel-bottom);
+  border-radius: 5px;
+  background: var(--nk-display-amber);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
 .nk-fret-inlays { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(13,1fr); pointer-events: none; }
 .nk-fret-inlays>span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--nk-hit)*1.8); }
 .nk-fret-inlays i { width: 11px; height: 11px; background: radial-gradient(circle at 30% 30%,#e6d1ad88,#b9a28088); border-radius: 50%; border: 1px solid #462a1877; }

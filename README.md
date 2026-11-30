@@ -12,7 +12,8 @@ npm run dev
 
 | Local page | What opens |
 | --- | --- |
-| [Course Catalog](http://127.0.0.1:5173/courses) | Learner-facing courses and links to existing lessons |
+| [Courses](http://127.0.0.1:5173/courses) | Student Workspace catalog, course progress and links to existing lessons |
+| [Student Playground](http://127.0.0.1:5173/student/playground) | Free exploration on the Piano Roll and Guitar Fretboard, with a preview of planned Rhythm tools |
 | [Pilot course](http://127.0.0.1:5173/pilot) | Ten-lesson learner course with saved progress, feedback and JSON export |
 | [Lesson Playground](http://127.0.0.1:5173/playground) | Editable JSON lessons, reusable templates and progress events |
 | [Experimental courses](http://127.0.0.1:5173/experimental-courses) | Seven short courses from intervals to mixed chord recognition |
@@ -24,7 +25,7 @@ npm run dev
 | [Original prototype](http://127.0.0.1:5173/) | Earlier four-lesson experience and practice studio |
 | [About Nota](http://127.0.0.1:5173/about) | A short note from the author, linked from the learner sidebar |
 
-Course Details are available at `/courses/major-minor-triads-pilot` and `/courses/intervals`. The catalog reads progress from the Pilot and legacy lesson stores. Its language selector shares the UI Kit preference. Lesson pages use their existing content and renderer.
+The Student Workspace opens in Courses. Course detail URLs use `/courses/:id`, and instrument URLs use `/student/playground/:id`. The workspace reads progress from the Pilot and legacy lesson stores and honors the language selected on the [homepage](http://127.0.0.1:5173/). See the [browser screenshots and verification](design-qa.md).
 
 The server binds to `127.0.0.1`. Use `PORT=5174 npm run dev` on macOS or Linux to select a different port. Sound uses browser synthesis and starts after a user interaction. Google Fonts are optional for local operation; the styles include system fallbacks. See [UI dependencies](ui/DEPENDENCIES.md) for browser and asset details.
 

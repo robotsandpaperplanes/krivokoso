@@ -16,7 +16,14 @@ function memoryStorage() {
 
 test('the catalog uses the existing courses and has no fictitious progress', () => {
   const storage = memoryStorage();
-  const [pilot, intervals] = readCourses('en', storage);
+  const courses = readCourses('en', storage);
+  const [pilot, intervals, ...otherLegacyCourses] = courses;
+  assert.deepEqual(courses.map(course => course.id), [pilotCatalog.id, 'intervals', 'notes', 'chords', 'rhythm']);
+  for (const course of otherLegacyCourses) {
+    assert.equal(course.total, 1);
+    assert.equal(course.completed, 0);
+    assert.equal(course.lessons[0].href, `/?lesson=${course.id}`);
+  }
   assert.equal(pilot.title, pilotCatalog.title);
   assert.equal(pilot.description, pilotCatalog.description);
   assert.deepEqual(pilot.lessons.map(lesson => lesson.title), pilotCatalog.lessons.map(lesson => lesson.title));
@@ -44,11 +51,13 @@ test('both existing progress stores survive catalog reads and language changes',
   const savedPilot = storage.getItem(PILOT_PROGRESS_KEY);
   const savedLegacy = storage.getItem(LEGACY_PROGRESS_KEY);
   const [english] = readCourses('en', storage);
-  const [russian, intervals] = readCourses('ru', storage);
+  const [russian, intervals, notes] = readCourses('ru', storage);
   assert.notEqual(russian.title, english.title);
   assert.equal(intervals.title, 'Интервалы');
   assert.equal(russian.completed, 1);
   assert.equal(intervals.completed, 1);
+  assert.equal(notes.title, 'Ноты');
+  assert.equal(notes.completed, 1);
   assert.deepEqual(
     russian.lessons.slice(0, 3).map(lesson => [lesson.id, lesson.state]),
     [[first.id, 'completed'], [second.id, 'in-progress'], [third.id, 'available']],

@@ -156,16 +156,28 @@ class NotaFader extends NotaRange {
 
 class NotaInstrument extends NotaControl {
   static observedAttributes=[...NotaControl.observedAttributes,'labels','disabled','hidden'];
-  constructor(){super();this.active=new Map();}
+  constructor(){super();this.active=new Map();this.highlightedPitches=new Set();}
   get labels(){return this.hasAttribute('labels');}
   set labels(v){this.toggleAttribute('labels',Boolean(v));}
   get timbre(){return this.localName==='nota-piano'?'piano':'guitar';}
+  setHighlightedPitches(notes,{matchPitchClass=false}={}){
+    this.highlightPitchClasses=matchPitchClass;
+    this.highlightedPitches=new Set(Array.from(notes,midi=>matchPitchClass?midi%12:midi));
+    this.sync();
+  }
   scrollRail(label){return `<div class="nk-scroll-control" hidden><span>←</span><input type="range" min="0" max="100" value="0" aria-label="${label} horizontal position"><span>→</span><small>SLIDE TO EXPLORE</small></div>`;}
   sync(){
     this.querySelectorAll('[data-midi]').forEach(b=>{
       b.disabled=this.disabled;const midi=Number(b.dataset.midi);
-      b.querySelector('.nk-note-label').textContent=kitNote(midi,{octave:false});
-      b.setAttribute('aria-label',this.timbre==='piano'?kitText('Play {note}',{note:kitNote(midi)}):kitText('Play {note}, string {string}, {fret}',{note:kitNote(midi),string:Number(b.dataset.string)+1,fret:Number(b.dataset.fret)===0?kitText('open'):kitText('fret {n}',{n:b.dataset.fret})}));
+      const noteName=kitNote(midi,{octave:false});
+      b.querySelector('.nk-note-label').textContent=noteName;
+      const shortcut=b.querySelector('.nk-key-shortcut')?.textContent;
+      if(shortcut)b.setAttribute('aria-keyshortcuts',shortcut);
+      const play=this.timbre==='piano'?kitText('Play {note}',{note:kitNote(midi)}):kitText('Play {note}, string {string}, {fret}',{note:kitNote(midi),string:Number(b.dataset.string)+1,fret:Number(b.dataset.fret)===0?kitText('open'):kitText('fret {n}',{n:b.dataset.fret})});
+      const label=shortcut?`${this.labels?`${noteName} `:''}${shortcut} · ${play}`:play;
+      const highlighted=this.highlightedPitches.has(this.highlightPitchClasses?midi%12:midi);
+      b.toggleAttribute('data-nk-highlighted',highlighted);
+      b.setAttribute('aria-label',highlighted?kitText('{note} · highlighted',{note:label}):label);
     });
     if(this.disabled||this.hidden)this.allNotesOff();
   }
@@ -208,6 +220,7 @@ class NotaInstrument extends NotaControl {
     this.on(document,'keyup',e=>{this.noteStop(`key-${e.code}`);this.noteStop(`shortcut-${e.key.toLowerCase()}`);});
     if(this.timbre==='piano')this.on(document,'keydown',e=>{
       if(this.disabled||this.hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[role=slider],[role=radio],nota-fretboard,nota-rhythm-pad,nota-chord-builder,nota-interval-meter,[contenteditable=true]'))return;
+      if(this.getAttribute('shortcut-scope')==='focused'&&!this.contains(document.activeElement))return;
       const midi=KIT_SHORTCUTS[e.key.toLowerCase()];if(midi===undefined)return;
       const button=this.querySelector(`[data-midi="${midi}"]`);if(button){e.preventDefault();this.noteStart(`shortcut-${e.key.toLowerCase()}`,button,'keyboard');}
     });
@@ -226,7 +239,7 @@ class NotaPiano extends NotaInstrument {
   render(){
     const {whites,blacks}=pianoLayout();
     const shortcut=midi=>Object.entries(KIT_SHORTCUTS).find(([,note])=>note===midi)?.[0]?.toUpperCase()||'';
-    this.innerHTML=`<div class="nk-instrument-scroll"><div class="nk-piano-shell"><div class="nk-wood nk-wood-left" aria-hidden="true"></div><div class="nk-piano-bed"><div class="nk-keyboard" style="--nk-white-count:${whites.length}"><div class="nk-white-keys">${whites.map(({midi},i)=>`<button type="button" class="nk-piano-key nk-white-key nk-hit" data-midi="${midi}" aria-label="Play ${kitNoteName(midi)}" tabindex="${i===0?0:-1}"><span class="nk-note-label">${KIT_NOTES[midi%12]}</span><span class="nk-key-shortcut">${shortcut(midi)}</span><i class="nk-note-lamp" aria-hidden="true"></i></button>`).join('')}</div>${blacks.map(({midi,boundary})=>`<button type="button" class="nk-piano-key nk-black-key nk-hit" data-midi="${midi}" aria-label="Play ${kitNoteName(midi)}" tabindex="-1" style="--nk-key-boundary:${boundary}"><span class="nk-note-label">${KIT_NOTES[midi%12]}</span></button>`).join('')}</div></div><div class="nk-wood nk-wood-right" aria-hidden="true"></div></div></div>${this.scrollRail('Piano keyboard')}`;
+    this.innerHTML=`<div class="nk-instrument-scroll"><div class="nk-piano-shell"><div class="nk-wood nk-wood-left" aria-hidden="true"></div><div class="nk-piano-bed"><div class="nk-keyboard" style="--nk-white-count:${whites.length}"><div class="nk-white-keys">${whites.map(({midi},i)=>`<button type="button" class="nk-piano-key nk-white-key nk-hit" data-midi="${midi}" aria-label="Play ${kitNoteName(midi)}" tabindex="${i===0?0:-1}"><span class="nk-note-label">${KIT_NOTES[midi%12]}</span> <span class="nk-key-shortcut" aria-hidden="true">${shortcut(midi)}</span><i class="nk-note-lamp" aria-hidden="true"></i></button>`).join('')}</div>${blacks.map(({midi,boundary})=>`<button type="button" class="nk-piano-key nk-black-key nk-hit" data-midi="${midi}" aria-label="Play ${kitNoteName(midi)}" tabindex="-1" style="--nk-key-boundary:${boundary}"><span class="nk-note-label">${KIT_NOTES[midi%12]}</span></button>`).join('')}</div></div><div class="nk-wood nk-wood-right" aria-hidden="true"></div></div></div>${this.scrollRail('Piano keyboard')}`;
   }
 }
 
