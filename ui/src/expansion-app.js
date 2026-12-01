@@ -187,4 +187,5 @@ window.addEventListener('nota-learner-storage', event => {
   }
 });
 window.addEventListener('nota-preferences', updateCourseResume);
-showCourseLocation(Boolean(location.hash));
+const recordInitialAccess = performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+showCourseLocation(Boolean(location.hash), recordInitialAccess);

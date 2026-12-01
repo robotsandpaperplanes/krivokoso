@@ -6,7 +6,7 @@ The hosted homepage offers email/password sign-in for manually provisioned learn
 
 | Responsibility | Implementation |
 | --- | --- |
-| Session and credentials | Supabase Auth and its official browser SDK. The SDK refreshes and restores sessions. Nota reloads lesson hosts on identity changes and returns to guest mode on expiry. |
+| Session and credentials | Supabase Auth and its official browser SDK. The SDK refreshes and restores sessions. Nota reloads lesson hosts on identity changes and returns to guest mode on expiry. Browsers with Web Locks serialize account actions across tabs. Sign-out and password change check that the stored session still belongs to the account that initiated the action. |
 | Preferences | `learner-storage.js` normalizes language, instrument, notation, note labels, mute, volume, tone, interface feedback, and the legacy metronome tempo. The homepage selects language. New accounts default to English. Existing Spanish selections are retained. |
 | Existing course data | Legacy completion, activity, note count, rhythm result, and lesson step retain the legacy lesson IDs. Experimental courses use their existing globally namespaced lesson IDs, practice seeds, content versions, and `LessonSession` exports. |
 | Browser storage | Guests use the existing origin-local keys. Each authenticated account has a separate cache and retry journal, scoped by Supabase project origin and account ID. Scope changes never mix these records with guest data. |
@@ -20,9 +20,10 @@ Course completion is calculated from lesson completion. The Pilot keeps its loca
 - The server checks the expected revision on each save. If another device has saved first, the client pulls the newer document, reapplies its pending changes, and retries. The local journal is cleared after the server acknowledges the result. Foreground polling and focus or online events retrieve other devices' changes.
 - Preferences are versioned per field. The latest explicit edit wins using a sortable timestamp and unique ID. Changes to different fields combine. A device advances its clock past observed changes before writing further edits.
 - Legacy completion and activity dates are unioned. The legacy notes-played statistic keeps the largest observed count, which avoids counting a replay twice. The lesson cursor advances from the last observed cursor, and the latest explicit rhythm result is retained.
-- Experimental lesson completion is sticky. A valid newer content revision, practice set, or explicit restart can establish the active resume snapshot. Same-run changes must match the saved cursor they started from. Once a concurrent cursor edit is accepted, a stale snapshot cannot replace it. A branch still contributes its attempts, completed blocks, and recorded assessment outcome.
+- Experimental lesson completion is sticky. A newer content revision or practice set can establish the active resume snapshot. Updates and restarts within the same set must start from the saved cursor. A concurrent branch still contributes its attempts, completed blocks, and recorded assessment outcome.
 - New submissions have stable IDs even when two devices submit the same attempt ordinal. Existing snapshots without IDs use deterministic fingerprints. Per-run history preserves first submissions and retries, and accepting a remote resume leaves the active exercise open until the learner next opens it.
-- Guest import combines supported progress and preserves established account resume positions and preferences. Separate import choices are stored for each account and browser. Clearing browser data can make the choice available again.
+- Guest import combines supported progress and preserves established account resume positions and preferences. Imported practice sets follow the same ordering as other sets. A pending copy is remembered in the local journal and marked as imported after cloud acknowledgement. If browser storage is full and the page closes before cloud acknowledgement, the original guest copy is still available for import. Import choices are scoped to each account and browser.
+- Opening a lesson from a direct link records the visit. Reloading a lesson with an existing saved position preserves the account's latest resume data.
 
 ### Security and browser behavior
 
@@ -62,8 +63,8 @@ For an isolated hosted test project, link the CLI to the intended project with `
 
 ## Verification
 
-- Root syntax checks, 71 automated tests, and the static and standalone builds passed. The dependency audit reported zero known vulnerabilities.
-- Chromium exercised no-config guest access, mobile and keyboard account controls, English and Russian copy, course and lesson navigation, and the Student Playground. The standalone bundles were served locally for verification.
-- With disposable Supabase Auth, PostgREST and PostgreSQL services, Chromium verified disabled registration, sign-in and invalid credentials, session restoration and expiry, password changes, sign-out, explicit guest import and skip, preferences and progress across two independent browser contexts, offline pending changes and retry, and account switching.
-- Database checks verified RLS read isolation, anonymous access denial, direct write denial, validation of invalid inputs, experimental attempt and resume writes, and one winner for competing writes against the same revision.
+- Root syntax checks, 74 automated tests, and the static and standalone builds passed. The dependency audit reported zero known vulnerabilities.
+- Chromium verified guest access without configuration, mobile and keyboard account controls, English and Russian copy, course and lesson navigation, and the Student Playground. Static and standalone pages loaded without JavaScript errors.
+- With disposable Supabase Auth, PostgREST and PostgreSQL services, Chromium verified sign-in and invalid credentials, session restoration and expiry, password changes, sign-out, explicit guest import and skip, preferences and resume across two independent browser contexts, concurrent offline edits and retry, and account switching. An overlapping sign-in and stale sign-out in two tabs preserved the newer session.
+- Provider and database checks verified signup denial, RLS read isolation, anonymous access denial, direct write denial, validation of invalid inputs, and one winner for competing writes against the same revision. The migration round-tripped 35 experimental lesson states and 256 attempts.
 - Deployment to the owner's hosted Supabase test project and verification on the configured Vercel Preview require the project settings listed above.

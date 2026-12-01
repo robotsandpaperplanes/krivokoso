@@ -587,6 +587,8 @@ render();
 const linkedLegacyLesson = lessons.find(lesson => lesson.id === new URLSearchParams(location.search).get('lesson'));
 if (linkedLegacyLesson) {
   const launchControl = document.querySelector(`[data-action="lesson"][data-lesson="${linkedLegacyLesson.id}"]`);
-  openLesson(linkedLegacyLesson.id, launchControl, true, false);
+  const recordAccess = performance.getEntriesByType('navigation')[0]?.type === 'navigate'
+    && state.resume?.lessonId !== linkedLegacyLesson.id;
+  openLesson(linkedLegacyLesson.id, launchControl, true, recordAccess);
 }
 if (hostedHomepage) mountAccountUI();
