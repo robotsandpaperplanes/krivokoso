@@ -312,54 +312,78 @@ export function retryAccountSync() {
   return inFlight;
 }
 
+function withAccountSessionLock(action) {
+  // All tabs use the same SDK session slot for a project.
+  return navigator.locks?.request
+    ? navigator.locks.request(providerStorageKey + ':account-action', action)
+    : action();
+}
+
 export async function signIn(email, password) {
   if (!client) throw accountError('not_configured');
-  const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password });
-  if (error) throw providerError(error);
-  if (!usableSession(data.session)) throw accountError('session_expired');
-  switchIdentity();
+  return withAccountSessionLock(async () => {
+    if (changingIdentity) return;
+    const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) throw providerError(error);
+    if (!usableSession(data.session)) throw accountError('session_expired');
+    switchIdentity();
+  });
 }
 
 export async function signOut() {
   if (!client || !session) throw accountError('session_expired');
-  intentionalSignOut = true;
-  let error;
-  try {
-    ({ error } = await client.auth.signOut({ scope: 'local' }));
-  } catch (failure) {
-    error = failure;
-  }
-  if (error) {
-    if (!isConnectionError(error)) {
-      intentionalSignOut = false;
-      scheduleSync(0);
-      throw providerError(error);
+  const { id } = session.user;
+  return withAccountSessionLock(async () => {
+    if (changingIdentity) return;
+    intentionalSignOut = true;
+    let error;
+    try {
+      const restored = await client.auth.getSession();
+      if (!restored.error && restored.data.session?.user.id !== id) {
+        switchIdentity();
+        return;
+      }
+      error = restored.error ?? (await client.auth.signOut({ scope: 'local' })).error;
+    } catch (failure) {
+      error = failure;
     }
-    // Supabase leaves its saved session intact when the logout request cannot reach the server.
-    // Clear this client's configured session key so it cannot be restored after local logout.
-    try { localStorage.removeItem(providerStorageKey); } catch { /* The SDK session may already be in memory only. */ }
-  }
-  switchIdentity();
+    if (error) {
+      if (!isConnectionError(error)) {
+        intentionalSignOut = false;
+        scheduleSync(0);
+        throw providerError(error);
+      }
+      // Supabase leaves its saved session intact when the logout request cannot reach the server.
+      try { localStorage.removeItem(providerStorageKey); } catch { /* The SDK session may already be in memory only. */ }
+    }
+    switchIdentity();
+  });
 }
 
 export async function changePassword(current, password) {
   if (!client || !session) throw accountError('session_expired');
   const { email, id } = session.user;
-  const verification = await client.auth.signInWithPassword({ email, password: current });
-  if (verification.error) throw providerError(verification.error);
-  const recent = usableSession(verification.data.session);
-  if (!recent || recent.user.id !== id || changingIdentity || intentionalSignOut) throw accountError('session_expired');
-  takeSession(recent);
-  // Keep the password update tied to this reauthenticated session, even during a cross-tab identity change.
-  const passwordClient = globalThis.supabase.createClient(project, publicKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: providerStorageKey + ':password' },
-    global: { fetch: accountFetch },
+  return withAccountSessionLock(async () => {
+    if (changingIdentity) throw accountError('session_expired');
+    const restored = await client.auth.getSession();
+    if (restored.error) throw providerError(restored.error);
+    if (restored.data.session?.user.id !== id) throw accountError('session_expired');
+    const verification = await client.auth.signInWithPassword({ email, password: current });
+    if (verification.error) throw providerError(verification.error);
+    const recent = usableSession(verification.data.session);
+    if (!recent || recent.user.id !== id || changingIdentity || intentionalSignOut) throw accountError('session_expired');
+    takeSession(recent);
+    // Keep the password update tied to the reauthenticated session.
+    const passwordClient = globalThis.supabase.createClient(project, publicKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: providerStorageKey + ':password' },
+      global: { fetch: accountFetch },
+    });
+    const result = await passwordClient.auth.setSession({ access_token: recent.access_token, refresh_token: recent.refresh_token });
+    if (result.error) throw providerError(result.error);
+    if (changingIdentity || intentionalSignOut || result.data.session?.user.id !== id) throw accountError('session_expired');
+    const { error } = await passwordClient.auth.updateUser({ password, current_password: current });
+    if (error) throw providerError(error);
   });
-  const result = await passwordClient.auth.setSession({ access_token: recent.access_token, refresh_token: recent.refresh_token });
-  if (result.error) throw providerError(result.error);
-  if (changingIdentity || intentionalSignOut || result.data.session?.user.id !== id) throw accountError('session_expired');
-  const { error } = await passwordClient.auth.updateUser({ password, current_password: current });
-  if (error) throw providerError(error);
 }
 
 export async function resolveGuestImport(shouldImport) {

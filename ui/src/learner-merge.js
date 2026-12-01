@@ -141,11 +141,9 @@ function learnerVersionOrder(left, right) {
   return learnerCompare(left, right);
 }
 
-function learnerExpansionRunOrder(left, right) {
+function learnerExpansionSetOrder(left, right) {
   return learnerVersionOrder(left.state.contentVersion, right.state.contentVersion) ||
-    learnerCompare(left.seed, right.seed) ||
-    learnerCompare(left.runStartedAt ?? 0, right.runStartedAt ?? 0) ||
-    learnerCompare(left.runId ?? '', right.runId ?? '');
+    learnerCompare(left.seed, right.seed);
 }
 
 function learnerResumeMatches(left, right) {
@@ -157,10 +155,11 @@ function takeLearnerExpansionResume(current, incoming, operation) {
   if (!incoming.state || operation.preserveResume) return false;
   if (!current.value.state) return true;
   if (operation.importGuest) return false;
-  const order = learnerExpansionRunOrder(incoming, current.value);
-  if (current.imported && order !== 0) return true;
-  if (order !== 0) return order > 0;
-  return operation.stamp > current.stamp && learnerResumeMatches(operation.previous, current.value) &&
+  const setOrder = learnerExpansionSetOrder(incoming, current.value);
+  if (setOrder !== 0) return setOrder > 0;
+  const runOrder = learnerCompare(incoming.runStartedAt ?? 0, current.value.runStartedAt ?? 0) ||
+    learnerCompare(incoming.runId ?? '', current.value.runId ?? '');
+  return runOrder >= 0 && operation.stamp > current.stamp && learnerResumeMatches(operation.previous, current.value) &&
     !learnerResumeMatches(incoming, current.value);
 }
 

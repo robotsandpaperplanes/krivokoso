@@ -125,6 +125,43 @@ test('stale practice sets preserve completion and distinct attempts without repl
   assert.deepEqual(lesson.history[uuid(11)].attempt, wrong);
 });
 
+test('a stale device contributes attempts without replacing an imported newer practice set', () => {
+  const imported = expansionState({ seed: 2, index: 4, attempts: [], attemptIds: [], runId: uuid(101) });
+  const stale = expansionState({
+    seed: 1, index: 1, attempts: [attempt(1, 'perfect-fifth', false)], attemptIds: [uuid(11)], runId: uuid(102),
+  });
+  const cloud = receive(emptyLearnerDocument(), [
+    change(lessonKey, imported, 3, { importGuest: true }),
+    change(lessonKey, stale, 2),
+  ]);
+  assert.equal(cloud.records[lessonKey].value.seed, 2);
+  assert.equal(cloud.records[lessonKey].value.state.index, 4);
+  assert.deepEqual(cloud.records[lessonKey].history[uuid(11)].attempt, stale.state.attempts[0]);
+
+  const newSet = expansionState({ seed: 3, index: 0, attempts: [], attemptIds: [], runId: uuid(103) });
+  const updated = receive(cloud, [change(lessonKey, newSet, 4, { previous: imported })]);
+  assert.equal(updated.records[lessonKey].value.seed, 3);
+});
+
+test('a same-set restart must start from the saved cursor to replace it', () => {
+  const saved = expansionState({ seed: 0, index: 4, attempts: [], attemptIds: [], runId: uuid(101), complete: true });
+  const unseen = expansionState({
+    seed: 0, index: 1, attempts: [attempt(1, 'perfect-fifth', false)], attemptIds: [uuid(11)], runId: uuid(102),
+  });
+  const cloud = receive(emptyLearnerDocument(), [
+    change(lessonKey, saved, 1),
+    change(lessonKey, unseen, 2, { previous: null }),
+  ]);
+  assert.equal(cloud.records[lessonKey].value.state.index, 4);
+  assert.equal(cloud.records[lessonKey].value.complete, true);
+  assert.deepEqual(cloud.records[lessonKey].history[uuid(11)].attempt, unseen.state.attempts[0]);
+
+  const restart = expansionState({ seed: 0, index: 0, attempts: [], attemptIds: [], runId: uuid(103) });
+  const updated = receive(cloud, [change(lessonKey, restart, 3, { previous: saved })]);
+  assert.equal(updated.records[lessonKey].value.state.index, 0);
+  assert.equal(updated.records[lessonKey].value.complete, true);
+});
+
 test('cloud writes exclude research, authoring, credentials, and unrecognized preference fields', () => {
   const changes = [
     change('pilot', { feedback: { private: true } }, 1),
@@ -193,6 +230,44 @@ test('guest state and per-project account journals stay isolated across reload, 
   reopened.activate(null, null);
   assert.deepEqual(JSON.parse(reopened.getItem(LEARNER_LEGACY_KEY)), { completed: ['notes'] });
   assert.deepEqual(JSON.parse(reopened.getItem(LEARNER_PREFERENCE_KEY)), { language: 'ru' });
+});
+
+test('guest import stays available after an outbox quota failure and survives once queued or acknowledged', () => {
+  const backing = browserStorage();
+  const setItem = backing.setItem;
+  backing.setItem = (key, value) => {
+    if (key.includes(':pending:')) throw new DOMException('Storage quota reached', 'QuotaExceededError');
+    setItem(key, value);
+  };
+  backing.setItem(LEARNER_LEGACY_KEY, JSON.stringify({ completed: ['notes'] }));
+  const openAccount = () => {
+    const storage = new LearnerStorage(backing);
+    storage.activate('nota-test', uuid(1));
+    return storage;
+  };
+
+  const initial = openAccount();
+  assert.equal(initial.recordGuestImport(true), false);
+  assert.equal(initial.guestImportAvailable, false);
+  assert.equal(initial.pending.length, 1);
+  const reopened = openAccount();
+  assert.equal(reopened.pending.length, 0);
+  assert.equal(reopened.guestImportAvailable, true);
+
+  const entries = initial.pending;
+  const document = applyLearnerChanges(emptyLearnerDocument(), entries.flatMap(entry => entry.operations));
+  assert.equal(initial.acknowledge({ revision: 1, document }, entries), true);
+  assert.equal(openAccount().guestImportAvailable, false);
+  assert.deepEqual(JSON.parse(openAccount().getItem(LEARNER_LEGACY_KEY)).completed, ['notes']);
+
+  backing.setItem = setItem;
+  const anotherAccount = new LearnerStorage(backing);
+  anotherAccount.activate('nota-test', uuid(2));
+  assert.equal(anotherAccount.recordGuestImport(true), true);
+  anotherAccount.activate(null, null);
+  anotherAccount.activate('nota-test', uuid(2));
+  assert.equal(anotherAccount.guestImportAvailable, false);
+  assert.equal(anotherAccount.pending.length, 1);
 });
 
 test('acknowledging one revision keeps a later offline edit queued and refuses an older snapshot', () => {

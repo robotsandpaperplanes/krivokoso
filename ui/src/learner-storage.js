@@ -186,6 +186,9 @@ export class LearnerStorage {
     if (snapshot.revision >= this.snapshot.revision) {
       durable = this.write(this.scope + 'snapshot', JSON.stringify(snapshot));
     }
+    if (entries.some(entry => entry.operations.some(operation => operation.importGuest))) {
+      durable = this.write(this.scope + 'import-choice', 'import') && durable;
+    }
     for (const { key } of entries) this.remove(key);
     this.projection = null;
     this.notifyProjection(before);
@@ -218,19 +221,19 @@ export class LearnerStorage {
   }
 
   get guestImportAvailable() {
-    return Boolean(this.scope && !this.read(this.scope + 'import-choice') && this.guestProgress().length);
+    return Boolean(this.scope && !this.read(this.scope + 'import-choice') && this.guestProgress().length
+      && !this.pending.some(entry => entry.operations.some(operation => operation.importGuest)));
   }
 
   recordGuestImport(shouldImport) {
     if (!this.scope || !this.guestImportAvailable) return true;
+    if (!shouldImport) return this.write(this.scope + 'import-choice', 'skip');
     const before = this.projected().records;
-    const operations = shouldImport
-      ? this.guestProgress().map(record => ({ ...record, stamp: this.nextStamp(), importGuest: true }))
-      : [];
-    const durable = !operations.length || this.enqueue(operations);
-    const choiceSaved = this.write(this.scope + 'import-choice', shouldImport ? 'import' : 'skip');
-    if (operations.length) this.notifyProjection(before);
-    return durable && choiceSaved;
+    const operations = this.guestProgress().map(record => ({ ...record, stamp: this.nextStamp(), importGuest: true }));
+    if (!operations.length) return true;
+    const durable = this.enqueue(operations);
+    this.notifyProjection(before);
+    return durable;
   }
 }
 
