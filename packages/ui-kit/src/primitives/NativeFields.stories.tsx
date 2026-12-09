@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import { Checkbox, Dialog, ProgressIndicator, TextField } from './Fields';
 import { Button } from './TactileControls';
 
@@ -49,8 +49,8 @@ export const Modal: Story = {
     const opener = canvas.getByRole('button', { name: 'Open settings' });
     await userEvent.click(opener);
     await expect(canvas.getByRole('dialog')).toBeVisible();
-    await userEvent.keyboard('{Escape}');
-    await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(canvas.queryByRole('dialog')).not.toBeInTheDocument());
     await expect(opener).toHaveFocus();
   },
 };

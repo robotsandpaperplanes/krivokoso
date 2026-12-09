@@ -381,13 +381,26 @@ try {
       await trigger.getByText('5 · Very hard', { exact: true }).waitFor();
     });
 
+    await check('native modal closes on Escape and returns focus', async page => {
+      await open(page, '02-primitives-native-fields-and-dialog--modal', { mode: 'story' });
+      const opener = page.getByRole('button', { name: 'Open settings' });
+      await opener.waitFor();
+      await page.waitForFunction(() => document.activeElement?.textContent?.trim() === 'Open settings');
+      await opener.click();
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert(await opener.evaluate(element => document.activeElement === element));
+    });
+
     await check('Segments and rotary knob respond to keyboard with visible focus', async page => {
       await open(page, stories.segments);
       const first = page.getByRole('radio').first();
       await first.focus();
       await page.keyboard.press('ArrowRight');
       const second = page.getByRole('radio').nth(1);
-      assert.equal(await second.getAttribute('aria-checked'), 'true');
+      await second.and(page.locator('[aria-checked="true"]')).waitFor();
       assert(await second.evaluate(element => document.activeElement === element));
 
       await open(page, stories.knob);
@@ -620,6 +633,10 @@ try {
       await page.getByRole('switch', { name: 'Interface feedback', exact: true }).click();
       await action(canonical).click();
       await waitForCue(7, 1300);
+      await action(canonical).evaluate(button => {
+        for (let press = 0; press < 5; press++) button.click();
+      });
+      await waitForCue(8, 1300);
       await page.mouse.move(2, 2);
       await screenshot(page, 'interaction-sound-comparison');
     });

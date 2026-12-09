@@ -9,7 +9,7 @@ class NotaRhythmPad extends NotaControl {
   get tempo(){return clamp(Number(this.getAttribute('tempo'))||90,40,200);}
   render(){this.innerHTML=`<div class="nk-rhythm-top"><span class="nk-engraved">PULSE / <b class="nk-tempo"></b> BPM</span><span class="nk-session-label">FREE PLAY</span></div>
     <div class="nk-count-lamps" aria-label="Four count-in beats">${[1,2,3,4].map(n=>`<span>${n}</span>`).join('')}</div>
-    <button class="nk-rhythm-pad nk-hit" type="button" aria-labelledby="${this.uid}-tap"><span class="nk-pad-light" aria-hidden="true"></span><span class="nk-pad-mark" aria-hidden="true">◎</span><strong id="${this.uid}-tap">TAP</strong><small aria-hidden="true">CLICK · TOUCH · SPACE</small></button>
+    <button class="nk-rhythm-pad nk-hit" type="button"><span class="nk-pad-light" aria-hidden="true"></span><span class="nk-pad-mark" aria-hidden="true">◎</span><strong>TAP</strong><small aria-hidden="true">CLICK · TOUCH · SPACE</small></button>
     <div class="nk-timing-meter" aria-hidden="true"><span>EARLY</span><div class="nk-timing-track"><i class="nk-timing-center"></i><i class="nk-timing-needle"></i></div><span>LATE</span></div>
     <div class="nk-rhythm-result" role="status">Your beat, your pace. Try a tap.</div>
     <div class="nk-beat-results" aria-label="Eight practice beats">${Array.from({length:8},(_,i)=>`<span aria-label="Beat ${i+1}, waiting">${i+1}</span>`).join('')}</div>

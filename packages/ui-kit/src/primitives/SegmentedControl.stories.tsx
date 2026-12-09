@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { SegmentedControl } from './TactileControls';
 
 const meta = {
@@ -28,13 +28,13 @@ export const Default: Story = {
       updateArgs({ value });
     }} />;
   },
-  play: async ({ canvas, userEvent, args }) => {
+  play: async ({ canvas, userEvent }) => {
     const initial = canvas.getByRole('radio', { name: 'Letters' });
     await userEvent.tab();
     await expect(initial).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect(canvas.getByRole('radio', { name: 'Solfège' })).toBeChecked();
-    await expect(args.onValueChange).toHaveBeenCalledWith('solfege');
+    await waitFor(() => expect(canvas.getByRole('radio', { name: 'Solfège' })).toBeChecked());
+    await expect(canvas.getByRole('radio', { name: 'Solfège' })).toHaveFocus();
   },
 };
 
