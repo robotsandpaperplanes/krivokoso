@@ -1,0 +1,24 @@
+{
+  "name": "@nota/ui-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./primitives": "./src/primitives/index.ts",
+    "./instruments": "./src/instruments/index.ts",
+    "./learning": "./src/learning/index.ts",
+    "./theory": "./src/theory/index.ts",
+    "./sound": "./src/sound/index.ts",
+    "./patterns": "./src/patterns/index.ts",
+    "./theme.css": "./src/theme/index.css",
+    "./legacy.css": "./src/theme/legacy.css",
+    "./vite/legacy-css": "./src/theme/legacy-css.ts"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

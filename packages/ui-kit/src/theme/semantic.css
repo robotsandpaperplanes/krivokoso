@@ -1,0 +1,78 @@
+.nota-theme {
+  color-scheme: dark;
+  --nota-background: var(--nota-ash-850);
+  --nota-surface: var(--nota-ash-800);
+  --nota-surface-raised: var(--nota-ash-750);
+  --nota-surface-inset: var(--nota-ash-900);
+  --nota-text: var(--nota-ivory-150);
+  --nota-text-muted: var(--nota-ash-300);
+  --nota-text-subtle: var(--nota-ash-350);
+  --nota-border: var(--nota-ash-450);
+  --nota-divider: var(--nota-ash-550);
+  --nota-hover: var(--nota-ash-700);
+  --nota-active: var(--nota-ash-900);
+  --nota-accent: var(--nota-amber-200);
+  --nota-accent-text: var(--nota-amber-100);
+  --nota-accent-contrast: var(--nota-ash-950);
+  --nota-focus: var(--nota-amber-100);
+  --nota-selection: var(--nota-amber-100);
+  --nota-selection-text: var(--nota-ash-950);
+  --nota-success: var(--nota-mint-100);
+  --nota-warning: var(--nota-amber-100);
+  --nota-error: var(--nota-coral-100);
+  --nota-disabled: var(--nota-ash-350);
+  --nota-shadow-raised: 0 2px 6px #10182040;
+  --nota-shadow-popup: 0 12px 30px #10182066;
+}
+
+.nota-theme[data-nota-theme='light'] {
+  color-scheme: light;
+  --nota-background: var(--nota-ivory-200);
+  --nota-surface: var(--nota-ivory-100);
+  --nota-surface-raised: var(--nota-ivory-50);
+  --nota-surface-inset: var(--nota-ivory-300);
+  --nota-text: var(--nota-ash-800);
+  --nota-text-muted: var(--nota-ash-650);
+  --nota-text-subtle: var(--nota-ash-600);
+  --nota-border: var(--nota-ash-500);
+  --nota-divider: var(--nota-ivory-600);
+  --nota-hover: var(--nota-ivory-300);
+  --nota-active: var(--nota-ivory-400);
+  --nota-accent-text: var(--nota-amber-600);
+  --nota-focus: var(--nota-amber-700);
+  --nota-selection: var(--nota-ivory-400);
+  --nota-selection-text: var(--nota-ash-950);
+  --nota-success: var(--nota-mint-700);
+  --nota-warning: var(--nota-amber-600);
+  --nota-error: var(--nota-coral-700);
+  --nota-disabled: var(--nota-ash-600);
+}
+
+.nota-theme {
+  --nota-font-music: 'Noto Music';
+  --nota-font-heading: var(--nota-font-music), Lora, Georgia, serif;
+  --nota-font-body: var(--nota-font-music), 'Nota DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nota-font-mono: var(--nota-font-music), 'DM Mono', ui-monospace, monospace;
+  --nota-type-display: 500 clamp(2rem, 3.8vw, 3rem)/1.2 var(--nota-font-heading);
+  --nota-type-heading: 500 clamp(1.375rem, 2.5vw, 1.75rem)/1.25 var(--nota-font-heading);
+  --nota-type-body: 450 1rem/1.65 var(--nota-font-body);
+  --nota-type-label: 600 0.875rem/1.35 var(--nota-font-body);
+  --nota-type-caption: 450 0.8125rem/1.45 var(--nota-font-body);
+  --nota-type-value: 500 1.25rem/1.3 var(--nota-font-mono);
+  --nota-tracking-display: -0.035em;
+  --nota-tracking-heading: -0.025em;
+  --nota-tracking-label: 0.025em;
+  --nota-target: var(--nota-target-fine);
+}
+
+@media (pointer: coarse) {
+  .nota-theme { --nota-target: var(--nota-target-coarse); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nota-theme {
+    --nota-duration-fast: 0ms;
+    --nota-duration-normal: 0ms;
+    --nota-duration-slow: 0ms;
+  }
+}

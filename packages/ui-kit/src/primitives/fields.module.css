@@ -1,0 +1,153 @@
+.field {
+  display: grid;
+  gap: var(--nota-space-2);
+  min-inline-size: 0;
+  inline-size: min(100%, 28rem);
+  color: var(--nota-text);
+  font: var(--nota-type-body);
+}
+
+.label {
+  font-weight: 650;
+}
+
+.input,
+.selectTrigger {
+  box-sizing: border-box;
+  min-block-size: var(--nota-target);
+  min-inline-size: 0;
+  inline-size: 100%;
+  border: var(--nota-border-width) solid var(--nota-border);
+  border-radius: var(--nota-radius-md);
+  background: var(--nota-surface-inset);
+  color: var(--nota-text);
+  padding: var(--nota-space-2) var(--nota-space-3);
+  font: inherit;
+}
+
+textarea.input {
+  resize: vertical;
+  min-block-size: calc(2 * var(--nota-target));
+}
+
+.selectTrigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--nota-space-2);
+  text-align: start;
+  background: var(--nota-surface-raised);
+}
+
+.input:focus-visible,
+.selectTrigger:focus-visible,
+.choice input:focus-visible {
+  outline: var(--nota-focus-width) solid var(--nota-focus);
+  outline-offset: var(--nota-focus-offset);
+}
+
+.input:disabled,
+.selectTrigger:disabled,
+.option[data-disabled] {
+  color: var(--nota-disabled);
+}
+
+.input[aria-invalid='true'],
+.selectTrigger[aria-invalid='true'] {
+  border-color: var(--nota-error);
+}
+
+.positioner {
+  z-index: 20;
+  min-inline-size: var(--anchor-width);
+}
+
+.popup {
+  max-block-size: var(--available-height);
+  min-inline-size: var(--anchor-width);
+  max-inline-size: var(--available-width);
+  overflow: auto;
+  box-sizing: border-box;
+  color: var(--nota-text);
+  font: var(--nota-type-body);
+  background: var(--nota-surface-raised);
+  border: var(--nota-border-width) solid var(--nota-border);
+  border-radius: var(--nota-radius-md);
+  box-shadow: var(--nota-shadow-popup);
+  padding: var(--nota-space-1);
+}
+
+.option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--nota-space-2);
+  box-sizing: border-box;
+  min-block-size: var(--nota-target);
+  padding: var(--nota-space-2) var(--nota-space-3);
+  border-radius: var(--nota-radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.option[data-selected] {
+  background: var(--nota-selection);
+  color: var(--nota-selection-text);
+}
+
+.option[data-highlighted] {
+  outline: var(--nota-focus-width) solid var(--nota-focus);
+  outline-offset: calc(-1 * var(--nota-focus-width));
+}
+
+.hint,
+.error {
+  font: var(--nota-type-label);
+  overflow-wrap: anywhere;
+}
+
+.hint { color: var(--nota-text-muted); }
+.error { color: var(--nota-error); }
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--nota-space-2);
+  inline-size: fit-content;
+  min-block-size: var(--nota-target);
+  color: var(--nota-text);
+  font: var(--nota-type-body);
+  cursor: pointer;
+}
+
+.choice input {
+  accent-color: var(--nota-accent);
+}
+
+.progress {
+  display: block;
+  inline-size: min(100%, 28rem);
+  accent-color: var(--nota-accent);
+}
+
+.dialog {
+  inline-size: min(32rem, calc(100% - 2 * var(--nota-space-4)));
+  box-sizing: border-box;
+  max-block-size: calc(100% - 2 * var(--nota-space-4));
+  overflow: auto;
+  padding: var(--nota-space-5);
+  color: var(--nota-text);
+  font: var(--nota-type-body);
+  background: var(--nota-surface-raised);
+  border: var(--nota-border-width) solid var(--nota-border);
+  border-radius: var(--nota-radius-lg);
+  box-shadow: var(--nota-shadow-popup);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--nota-background) 72%, transparent);
+}
+
+.dialogTitle {
+  margin-block: 0 var(--nota-space-4);
+  font: var(--nota-type-heading);
+}

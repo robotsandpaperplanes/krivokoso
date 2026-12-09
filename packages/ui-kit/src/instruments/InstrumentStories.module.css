@@ -1,0 +1,16 @@
+.examples {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--nota-space-4);
+}
+
+.examples > p {
+  margin: 0;
+  color: var(--nota-text-muted);
+  font: var(--nota-type-body);
+}
+
+.pad {
+  min-inline-size: 0;
+  inline-size: min(100%, 32rem);
+}

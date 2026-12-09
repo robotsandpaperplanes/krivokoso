@@ -1,0 +1,86 @@
+.host {
+  container-type: inline-size;
+  color: var(--nota-text);
+  font: var(--nota-type-body);
+  min-inline-size: 0;
+}
+
+.host > :global(.learning-block) {
+  --block-padding: var(--nota-space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nota-space-3);
+  min-inline-size: 0;
+  padding: var(--block-padding);
+  background: var(--nota-surface-raised);
+  border: var(--nota-border-width) solid var(--nota-border);
+  border-radius: var(--nota-radius-md);
+  overflow-wrap: anywhere;
+}
+
+.host > :global(.learning-block) > :is(h2, h3) {
+  margin: 0;
+  font: var(--nota-type-heading);
+  letter-spacing: var(--nota-tracking-heading);
+}
+
+.host > :global(.learning-block) > :global(.kit-eyebrow) {
+  color: var(--nota-text-muted);
+  font-family: var(--nota-font-mono);
+}
+
+.host > :global(.learning-block) > p:empty {
+  display: none;
+}
+
+.host :global(.block-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nota-space-3);
+  min-inline-size: 0;
+}
+
+.host :global(.block-comparison) {
+  display: grid;
+  gap: var(--nota-space-2);
+  padding-block-start: var(--nota-space-3);
+  border-block-start: var(--nota-border-width) solid var(--nota-border);
+}
+
+.host :global(.block-comparison) > nota-button {
+  justify-self: start;
+}
+
+.host :global(.block-answer) {
+  font-family: var(--nota-font-mono);
+}
+
+.host :global(.block-objective),
+.host :global(.learning-block[data-tone='retry']) > p:not(:global(.kit-eyebrow)),
+.host :global(.block-result[data-tone='retry']) {
+  color: var(--nota-warning);
+}
+
+.host :global(.learning-block[data-tone='success']) > p:not(:global(.kit-eyebrow)),
+.host :global(.block-result[data-tone='success']) {
+  color: var(--nota-success);
+}
+
+.host > :global(.learning-block) > details > summary {
+  min-block-size: var(--nota-target);
+  inline-size: fit-content;
+  padding-block: var(--nota-space-2);
+  cursor: pointer;
+}
+
+.host > :global(.learning-block) > details > summary:focus-visible {
+  outline: var(--nota-focus-width) solid var(--nota-focus);
+  outline-offset: var(--nota-focus-offset);
+}
+
+/* Matches --nota-breakpoint-compact in the shared layout tokens. */
+@container (max-width: 37.5rem) {
+  .host > :global(.learning-block) {
+    --block-padding: var(--nota-space-4);
+  }
+}

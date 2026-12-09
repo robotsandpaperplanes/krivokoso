@@ -1,0 +1,104 @@
+/* Physical instrument markings and readout glass have fixed material contrast. */
+.nota-theme {
+  --nota-music-white-key: #f5efdf;
+  --nota-music-black-key: #111e29;
+  --nota-music-fretboard: #824e33;
+  --nota-music-display-ink: #c2dde1;
+  --nota-music-display-muted: #88abb8;
+  --nota-music-display-accent: #edc58e;
+  --nota-music-highlight: #edc58a;
+  --nota-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23ffffff' opacity='.055' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+}
+
+/* Map prototype custom properties once. Imported styles keep their source materials. */
+.nota-legacy {
+  --ink: var(--nota-text);
+  --muted: var(--nota-text-muted);
+  --faint: var(--nota-text-subtle);
+  --ash: var(--nota-ash-800);
+  --amber: var(--nota-accent);
+  --ivory: var(--nota-ivory-200);
+  --nk-panel-top: var(--nota-surface-raised);
+  --nk-panel-bottom: var(--nota-surface);
+  --nk-panel-border: var(--nota-border);
+  --nk-focus: var(--nota-focus);
+  --nk-display-ink: var(--nota-music-display-ink);
+  --nk-display-muted: var(--nota-music-display-muted);
+  --nk-display-amber: var(--nota-music-display-accent);
+  --nk-glow: var(--nota-music-highlight);
+  --nk-success: var(--nota-success);
+  --nk-retry: var(--nota-warning);
+  --nk-gap-controls: 10px;
+  --nk-gap-specimens: 14px;
+  --nk-gap-learning: var(--nota-space-4);
+  --nk-panel-padding: 23px 22px 18px;
+  --nk-panel-radius: var(--nota-radius-md);
+  --nk-scale: 1;
+  --nk-hit: var(--nota-target);
+  --music: var(--nota-font-music);
+  --sans: var(--nota-font-body);
+  --mono: var(--nota-font-mono);
+  --serif: var(--nota-font-heading);
+  --grain: var(--nota-grain);
+}
+
+/* The shared viewport stylesheet is the source of the dimension formula. */
+:where(.nota-legacy) .nk-instrument-viewport {
+  --nota-instrument-surface: var(--nk-viewport-surface);
+  --nota-instrument-scroll-row: var(--nk-viewport-scroll-row);
+  --nota-instrument-rail-row: var(--nk-viewport-rail-row);
+}
+
+/* Branded course materials retain their own dark/light identity in either frame theme. */
+:where(.nota-legacy) :is(.course-surface, .workspace-tool) {
+  --ink: var(--nota-ivory-150);
+  --muted: var(--nota-ash-300);
+  --nk-focus: var(--nota-amber-100);
+}
+
+/* These controls use dark housings in both themes. */
+:where(.nota-legacy) :is(nota-piano, nota-fretboard, nota-explainer, nota-lesson-display, nota-knob, nota-fader) {
+  --nk-focus: var(--nota-amber-100);
+}
+
+:where(.nota-legacy) :is(.nk-hit, .nk-scroll-control input) {
+  font-family: var(--sans);
+}
+
+:where(.nota-legacy) :is(.nk-hit, .nk-scroll-control input):focus-visible {
+  outline: var(--nota-focus-width) solid var(--nk-focus);
+  outline-offset: var(--nota-focus-offset);
+}
+
+/* Match the original translated overflow behavior with scoped host placement. */
+:where(.nota-legacy) nota-button {
+  max-inline-size: 100%;
+}
+
+:where(.nota-legacy) .nk-button-label {
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.nota-legacy) :is(nota-button, nota-toggle, nota-segments, nota-knob, nota-fader, nota-piano, nota-fretboard, nota-explainer, nota-lesson-display, nota-interval-meter, nota-chord-builder, nota-rhythm-pad) :where(*) {
+    animation-duration: 0ms;
+    transition-duration: 0ms;
+    scroll-behavior: auto;
+  }
+}
+
+/* These markings sit on the current surface, outside the fixed materials. */
+:where(.nota-legacy) nota-toggle:not([checked]) .nk-switch-copy small,
+:where(.nota-legacy) .nk-knob-output small,
+:where(.nota-legacy) .nk-fader-scale i,
+:where(.nota-legacy) .nk-scroll-control small {
+  color: var(--nota-text-muted);
+}
+
+:where(.nota-legacy[data-nota-theme='light']) .nk-switch-copy strong {
+  color: var(--nota-text);
+}
+
+:where(.nota-legacy[data-nota-theme='light']) nota-toggle[checked] .nk-switch-copy small {
+  color: var(--nota-accent-text);
+}

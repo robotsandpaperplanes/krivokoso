@@ -9,9 +9,32 @@
     "start": "npm run dev",
     "check": "npm --prefix ui run check",
     "test": "npm --prefix ui test",
-    "build": "npm --prefix ui run build"
+    "build": "npm --prefix ui run build",
+    "storybook": "storybook dev -p 6006",
+    "build:storybook": "storybook build -o storybook-static",
+    "check:storybook": "tsc --noEmit -p tsconfig.storybook.json",
+    "test:storybook": "node scripts/test-storybook.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.108.0"
+  },
+  "workspaces": [
+    "packages/ui-kit"
+  ],
+  "devDependencies": {
+    "@storybook/addon-a11y": "10.6.10",
+    "@storybook/addon-docs": "10.6.10",
+    "@storybook/react-vite": "10.6.10",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
+    "playwright": "1.65.2",
+    "postcss": "8.5.34",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "10.6.10",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
   }
 }

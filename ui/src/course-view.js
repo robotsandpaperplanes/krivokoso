@@ -75,12 +75,8 @@ export function renderCourseTile({ course, locale = 'en', href }) {
   return tile;
 }
 
-export function renderCourseDetails({ course, locale = 'en', lessonHref }) {
+export function renderLessonPath({ course, locale = 'en', lessonHref }) {
   const copy = courseCopy[locale] ?? courseCopy.en;
-  const main = element('main', 'course-main course-surface course-details');
-  main.dataset.workspaceItem = course.id;
-  const hero = element('section', 'course-hero');
-  hero.append(...coursePresentation(course, locale, main, false));
   const path = element('ol', 'course-path');
   path.setAttribute('role', 'list');
   path.setAttribute('aria-label', copy.path);
@@ -102,6 +98,54 @@ export function renderCourseDetails({ course, locale = 'en', lessonHref }) {
     path.append(row);
   }
 
-  main.append(hero, path);
+  return path;
+}
+
+export function renderCourseDetails({ course, locale = 'en', lessonHref }) {
+  const main = element('main', 'course-main course-surface course-details');
+  main.dataset.workspaceItem = course.id;
+  const hero = element('section', 'course-hero');
+  hero.append(...coursePresentation(course, locale, main, false));
+  main.append(hero, renderLessonPath({ course, locale, lessonHref }));
   return main;
+}
+
+export function renderWorkspaceHeader({ links, currentId, label, backLabel }) {
+  const header = element('header', `workspace-header${backLabel ? ' workspace-header--compact' : ''}`);
+  const nav = element('nav', 'workspace-navigation');
+  nav.setAttribute('aria-label', label);
+  for (const destination of links) {
+    const link = element('a', 'workspace-destination');
+    link.href = destination.href;
+    link.dataset.workspaceDestination = destination.id;
+    if (destination.id === currentId) {
+      link.setAttribute('aria-current', 'page');
+      if (backLabel) {
+        link.dataset.workspaceBack = '';
+        link.setAttribute('aria-label', backLabel);
+        const arrow = element('span', 'workspace-back-arrow', '←');
+        arrow.setAttribute('aria-hidden', 'true');
+        link.append(arrow);
+      }
+    }
+    link.append(element('span', 'workspace-nav-label', destination.label));
+    nav.append(link);
+  }
+  header.append(nav);
+  return header;
+}
+
+export function renderWorkspaceTool({ tool, locale = 'en', href }) {
+  const surface = element(href ? 'a' : 'section', `workspace-tool workspace-tool--${href ? 'tile' : 'expanded'}`);
+  surface.dataset.workspaceItem = tool.id;
+  const intro = element('div', href ? 'course-surface-content' : 'workspace-tool-intro');
+  const title = element(href ? 'h2' : 'h1', 'course-title', localized(tool.title, locale));
+  const description = element('p', 'course-description', localized(tool.description, locale));
+  title.dataset.workspaceShared = 'title';
+  description.dataset.workspaceShared = 'description';
+  intro.append(title, description);
+  surface.append(intro);
+  if (href) surface.setAttribute('href', href);
+  else surface.append(element('div', 'workspace-instrument-host'));
+  return surface;
 }
