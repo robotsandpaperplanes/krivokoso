@@ -12,6 +12,14 @@
 - Avoid broad descendant selectors targeting native HTML elements. Use explicit classes or narrowly scoped selectors for page-specific controls.
 - Fix CSS collisions in the host styles that cause them; do not use `!important` or increase component selector specificity to compensate.
 
+## Nota V2 UI and Storybook
+
+- Use [Storybook](docs/design-system/CONTRIBUTING.md) and @nota/ui-kit as the canonical development and review surface for V2 UI. Treat the shipped prototype as the functional, tactile, audio and visual reference during migration.
+- Check the [inventory](docs/design-system/COMPONENT_AUDIT.md) before introducing a component. Extend or consolidate an established component where it fits. Document a technical reason and parity evidence for changing its implementation.
+- Give reusable components typed contracts, semantic tokens, scoped styles, and interactive Storybook examples before application integration. Keep external headless primitives behind the Nota component boundary.
+- Keep synthesis outside rendering. Apply [interaction and sound](docs/design-system/INTERACTION_SOUND.md) decisions through the canonical sound port. Musical rules, progression, authentication, and persistence stay with their existing owners.
+- Run the Storybook type check, static build and browser verification for V2 UI changes. For changes shared with the prototype, also run the root app checks and smoke-test its normal routes.
+
 ## Coordinator and delegation
 
 The primary Codex agent is the project coordinator and integration owner. It scopes work, resolves dependencies using the implementation plan, assigns file ownership, reviews specialist results and owns final integration and verification. Delegate only when specialization or independent parallel work provides a clear benefit; handle small tasks directly. Specialists report to the primary agent and do not delegate further.

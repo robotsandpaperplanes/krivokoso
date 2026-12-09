@@ -1,0 +1,70 @@
+.fixture {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--nota-space-5);
+}
+
+.fixture > p {
+  margin: 0;
+  color: var(--nota-text-muted);
+  font: var(--nota-type-body);
+}
+
+.settings,
+.columns,
+.ranges {
+  display: grid;
+  gap: var(--nota-space-4);
+  align-items: start;
+}
+
+.settings {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  align-items: center;
+}
+
+.columns,
+.ranges {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: stretch;
+}
+
+.panel,
+.controls {
+  display: grid;
+  gap: var(--nota-space-4);
+  min-inline-size: 0;
+}
+
+.panel {
+  background: var(--nota-surface);
+  border: 1px solid var(--nota-border);
+  border-radius: var(--nota-radius-md);
+  padding: var(--nota-space-4);
+}
+
+.panel > h2 {
+  margin: 0;
+  font: var(--nota-type-heading);
+}
+
+.volume {
+  display: grid;
+  gap: var(--nota-space-1);
+  font: var(--nota-type-label);
+}
+
+.volume > input {
+  inline-size: 100%;
+  margin: 0;
+  accent-color: var(--nota-accent);
+}
+
+.volume > input:focus-visible {
+  outline: 2px solid var(--nota-focus);
+  outline-offset: 3px;
+}

@@ -3,7 +3,9 @@ import { getKitPreferences, refreshKitPreferences } from './kit-i18n.js';
 import { LEGACY_PROGRESS_KEY } from './music.js';
 import { PILOT_PROGRESS_KEY } from './pilot-progress.js';
 import { readCourses } from './course-data.js';
-import { renderCourseDetails, renderCourseTile } from './course-view.js';
+import {
+  renderCourseDetails, renderCourseTile, renderWorkspaceHeader, renderWorkspaceTool,
+} from './course-view.js';
 import { mountWorkspaceInstrument, workspaceInstruments } from './workspace-instruments.js';
 
 const destinations = {
@@ -83,44 +85,12 @@ function saveScroll() {
 }
 
 function renderHeader(area, expanded, locale, copy) {
-  const header = element('header', `workspace-header${expanded ? ' workspace-header--compact' : ''}`);
-  const nav = element('nav', 'workspace-navigation');
-  nav.setAttribute('aria-label', copy.navigation);
-  for (const [key, destination] of Object.entries(destinations)) {
-    const label = destination[locale] ?? destination.en;
-    const link = element('a', 'workspace-destination');
-    link.href = destination.href;
-    link.dataset.workspaceDestination = key;
-    if (key === area) {
-      link.setAttribute('aria-current', 'page');
-      if (expanded) {
-        link.dataset.workspaceBack = '';
-        link.setAttribute('aria-label', copy.back[area]);
-        const arrow = element('span', 'workspace-back-arrow', '←');
-        arrow.setAttribute('aria-hidden', 'true');
-        link.append(arrow);
-      }
-    }
-    link.append(element('span', 'workspace-nav-label', label));
-    nav.append(link);
-  }
-  header.append(nav);
-  return header;
-}
-
-function renderTool(tool, locale, href) {
-  const surface = element(href ? 'a' : 'section', `workspace-tool workspace-tool--${href ? 'tile' : 'expanded'}`);
-  surface.dataset.workspaceItem = tool.id;
-  const intro = element('div', href ? 'course-surface-content' : 'workspace-tool-intro');
-  const title = element(href ? 'h2' : 'h1', 'course-title', tool.title[locale] ?? tool.title.en);
-  const description = element('p', 'course-description', tool.description[locale] ?? tool.description.en);
-  title.dataset.workspaceShared = 'title';
-  description.dataset.workspaceShared = 'description';
-  intro.append(title, description);
-  surface.append(intro);
-  if (href) surface.href = href;
-  else surface.append(element('div', 'workspace-instrument-host'));
-  return surface;
+  const links = Object.entries(destinations).map(([id, destination]) => ({
+    id, href: destination.href, label: destination[locale] ?? destination.en,
+  }));
+  return renderWorkspaceHeader({
+    links, currentId: area, label: copy.navigation, backLabel: expanded ? copy.back[area] : undefined,
+  });
 }
 
 function renderCatalog(route, items, locale, copy) {
@@ -138,7 +108,7 @@ function renderCatalog(route, items, locale, copy) {
     const href = `${destination.href}/${item.id}`;
     grid.append(area === 'courses'
       ? renderCourseTile({ course: item, locale, href })
-      : renderTool(item, locale, href));
+      : renderWorkspaceTool({ tool: item, locale, href }));
   }
   catalog.append(grid);
   return catalog;
@@ -158,7 +128,7 @@ function render(route, entry, { moveFocus = false, returnTo, locale = getKitPref
     content.classList.add('workspace-main');
   } else {
     content = element('main', 'workspace-main');
-    content.append(renderTool(item, locale));
+    content.append(renderWorkspaceTool({ tool: item, locale }));
   }
 
   disposeInstrument?.();

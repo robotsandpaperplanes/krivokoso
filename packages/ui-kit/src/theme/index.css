@@ -1,0 +1,68 @@
+@import './primitives.css';
+@import './semantic.css';
+@import './components.css';
+
+@font-face {
+  font-family: Lora;
+  src: url('../../../../ui/src/fonts/lora-variable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nota DM Sans';
+  src: url('../../../../ui/src/course-dm-sans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Music';
+  src: url('../../../../ui/src/fonts/noto-music-regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+2669-266B, U+266D, U+266F;
+}
+
+.nota-theme {
+  min-inline-size: 0;
+  color: var(--nota-text);
+  background: var(--nota-background);
+  font: var(--nota-type-body);
+}
+
+:where(.nota-theme) *,
+:where(.nota-theme) *::before,
+:where(.nota-theme) *::after {
+  box-sizing: border-box;
+}
+
+:where(.nota-theme) :is(button, input, select, textarea) {
+  font: inherit;
+}
+
+:where(.nota-theme) :focus-visible {
+  outline: var(--nota-focus-width) solid var(--nota-focus);
+  outline-offset: var(--nota-focus-offset);
+}
+
+:where(.nota-theme) ::selection {
+  color: var(--nota-selection-text);
+  background: var(--nota-selection);
+}
+
+/* Retain native hidden behavior where an imported element declares display itself. */
+:where(.nota-theme) [hidden]:not([hidden='until-found']) {
+  display: none !important;
+}
+
+.nota-theme[data-nota-preview] {
+  padding: clamp(var(--nota-space-4), 4vw, var(--nota-space-7));
+}
+
+.nota-theme[data-nota-preview='story'] {
+  min-block-size: 100vh;
+}

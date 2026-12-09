@@ -50,6 +50,19 @@ The hosted homepage has an Account entry. Guests can use the app immediately. To
 - [Component inventory and API](ui/COMPONENT_LIBRARY.md) and [consolidation audit](ui/COMPONENT_AUDIT.md) document implementation boundaries and open inconsistencies.
 - [UI Kit guide](ui/README.md) describes the exported baseline, supported interactions and build artifacts.
 
+## Nota V2 UI Kit
+
+Storybook is the component development and review environment for V2. It opens in Nota dark and includes a secondary light preview and an English/Russian toolbar. Use Node.js 22.12+ for the Storybook toolchain.
+
+~~~sh
+npm ci
+npm run storybook
+npm run check:storybook
+npm run build:storybook
+~~~
+
+Browse [Storybook on port 6006](http://localhost:6006), or serve the static **storybook-static/** directory after building. Open the sound examples to activate audio and compare the workshop’s original controls with the V2 adapters. See the [contribution workflow](docs/design-system/CONTRIBUTING.md), [inventory](docs/design-system/COMPONENT_AUDIT.md), and [verification](docs/design-system/VERIFICATION.md).
+
 ## UI library structure
 
 `ui/src/kit.js` registers the reusable custom elements. `kit-tokens.css` owns shared values; `kit.css` and `kit-explainer.css` retain component materials. `kit-primitives.js` supplies shared native action markup. `library-catalog.js` holds documentation metadata, while `library-app.js` and `library.css` compose the documentation interface. `/kit`, `/lesson` and `/` retain their existing behavior. Start with `/library#button`, or select any component from the searchable sidebar.
