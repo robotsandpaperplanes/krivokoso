@@ -48,3 +48,5 @@ Motion uses 120/180/300ms and an ease-out timing role for new canvas transitions
 New primitives should prefer built-in semantics when they meet the interaction contract. Wrap any headless Base UI primitive in the Nota package, with application-independent values, labels and callbacks. Keep musical and educational behavior in existing framework-independent modules. Document disabled, focus, error and empty behavior where meaningful; use visible copy and accessible names as well as color for decisions.
 
 The [component audit](COMPONENT_AUDIT.md) lists the earlier ownership collisions and pending migrations. Keep reference routes available for behavior comparison, and register V2 components and their tested states in Storybook before integrating them into a product host.
+
+The final browser audit raised muted engraving colors for switch state, range readouts and the instrument scroll hint in the V2 scope. This uses the existing theme text token and preserves hardware geometry and material colors.

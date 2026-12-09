@@ -86,3 +86,19 @@
     scroll-behavior: auto;
   }
 }
+
+/* These markings sit on the current surface, outside the fixed materials. */
+:where(.nota-legacy) nota-toggle:not([checked]) .nk-switch-copy small,
+:where(.nota-legacy) .nk-knob-output small,
+:where(.nota-legacy) .nk-fader-scale i,
+:where(.nota-legacy) .nk-scroll-control small {
+  color: var(--nota-text-muted);
+}
+
+:where(.nota-legacy[data-nota-theme='light']) .nk-switch-copy strong {
+  color: var(--nota-text);
+}
+
+:where(.nota-legacy[data-nota-theme='light']) nota-toggle[checked] .nk-switch-copy small {
+  color: var(--nota-accent-text);
+}

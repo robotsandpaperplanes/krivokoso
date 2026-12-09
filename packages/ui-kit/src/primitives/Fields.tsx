@@ -79,7 +79,7 @@ export function Select({
       items={options}
       value={value}
       defaultValue={defaultValue}
-      onValueChange={onValueChange}
+      onValueChange={(selected) => onValueChange?.(selected)}
       disabled={disabled}
       required={required}
     >

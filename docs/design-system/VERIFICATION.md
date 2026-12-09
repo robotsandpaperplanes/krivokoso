@@ -16,6 +16,7 @@ The Playwright runner serves `storybook-static` on a random loopback port by def
 
 ```sh
 npm run test:storybook -- --screenshots
+npm run test:storybook -- --all
 ```
 
 ## Prototype baseline

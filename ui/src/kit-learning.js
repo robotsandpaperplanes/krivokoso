@@ -9,14 +9,14 @@ class NotaRhythmPad extends NotaControl {
   get tempo(){return clamp(Number(this.getAttribute('tempo'))||90,40,200);}
   render(){this.innerHTML=`<div class="nk-rhythm-top"><span class="nk-engraved">PULSE / <b class="nk-tempo"></b> BPM</span><span class="nk-session-label">FREE PLAY</span></div>
     <div class="nk-count-lamps" aria-label="Four count-in beats">${[1,2,3,4].map(n=>`<span>${n}</span>`).join('')}</div>
-    <button class="nk-rhythm-pad nk-hit" type="button" aria-label="Rhythm pad"><span class="nk-pad-light" aria-hidden="true"></span><span class="nk-pad-mark" aria-hidden="true">◎</span><strong>TAP</strong><small>CLICK · TOUCH · SPACE</small></button>
+    <button class="nk-rhythm-pad nk-hit" type="button" aria-labelledby="${this.uid}-tap"><span class="nk-pad-light" aria-hidden="true"></span><span class="nk-pad-mark" aria-hidden="true">◎</span><strong id="${this.uid}-tap">TAP</strong><small aria-hidden="true">CLICK · TOUCH · SPACE</small></button>
     <div class="nk-timing-meter" aria-hidden="true"><span>EARLY</span><div class="nk-timing-track"><i class="nk-timing-center"></i><i class="nk-timing-needle"></i></div><span>LATE</span></div>
     <div class="nk-rhythm-result" role="status">Your beat, your pace. Try a tap.</div>
     <div class="nk-beat-results" aria-label="Eight practice beats">${Array.from({length:8},(_,i)=>`<span aria-label="Beat ${i+1}, waiting">${i+1}</span>`).join('')}</div>
     <div class="nk-widget-actions">${actionButton({label:'▶ Start 8 beats',action:'start'})}${actionButton({label:'■ Stop',action:'stop',secondary:true,disabled:true})}</div>
     <p class="nk-widget-hint">Four clicks to count in. Then tap on each click.<br>Use the tempo selector above to change the pace.</p>`;}
   sync(){if(!this.controller)return;this.querySelector('.nk-tempo').textContent=this.tempo;this.querySelectorAll('button').forEach(b=>b.disabled=this.disabled);this.querySelector('[data-action=stop]').disabled=this.disabled||!this.running;if(this.disabled&&this.running)this.stop();}
-  localize(){this.sync();this.refreshCopy();this.querySelectorAll('.nk-beat-results span').forEach((el,i)=>el.setAttribute('aria-label',kitText('Beat {n}, {timing}',{n:i+1,timing:kitText({'on-time':'On time',early:'Early',late:'Late',missed:'missed'}[el.dataset.result]||'waiting')})));}
+  localize(){this.sync();this.refreshCopy();this.querySelector('.nk-rhythm-pad').setAttribute('aria-description',kitText('CLICK · TOUCH · SPACE'));this.querySelectorAll('.nk-beat-results span').forEach((el,i)=>el.setAttribute('aria-label',kitText('Beat {n}, {timing}',{n:i+1,timing:kitText({'on-time':'On time',early:'Early',late:'Late',missed:'missed'}[el.dataset.result]||'waiting')})));}
   later(fn,delay){const timer=setTimeout(()=>{this.timers.delete(timer);fn();},Math.max(0,delay));this.timers.add(timer);}
   bind(){
     const pad=this.querySelector('.nk-rhythm-pad');
