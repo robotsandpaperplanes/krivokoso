@@ -22,6 +22,8 @@ npm run test:storybook
 
 The static output is **storybook-static/**. The Playwright check serves that directory locally by default. Run **npm run test:storybook -- --url http://localhost:6006** to target the dev server. See the [verification record](VERIFICATION.md) for reproducing screenshots and device limits. Keep running the root application check, test, and build for changes that touch the prototype or sources it shares.
 
+For the separate cloud deployment, follow the [Vercel Storybook setup](VERCEL_STORYBOOK.md).
+
 ## Package boundaries
 
 | Public entry | Responsibility | Allowed dependencies |
