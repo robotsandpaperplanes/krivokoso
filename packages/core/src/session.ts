@@ -24,11 +24,11 @@ function identifyAttempt(runId: LessonRunId, attempt: Attempt): LessonAttempt {
   return { ...attempt, runId, attemptId: JSON.stringify([runId, attempt.blockId, attempt.attempt]) };
 }
 
-/** Validate that the session and individual exercise records describe the same run. */
+/** Check restored progress against the same navigation and interaction rules as act(). */
 function validateHistory(lesson: LessonDefinition, state: LegacyState, stored: unknown[], runId: LessonRunId) {
-  const blocks = new Map(lesson.blocks.map(block => [block.id, block]));
   const latest = new Map<string, Attempt>();
   const completed = new Set(state.completedBlockIds);
+  const required = new Set(lesson.completion.requiredBlockIds);
   const interaction = new Map(state.states);
 
   for (const [index, attempt] of state.attempts.entries()) {
@@ -44,13 +44,21 @@ function validateHistory(lesson: LessonDefinition, state: LegacyState, stored: u
     latest.set(attempt.blockId, attempt);
   }
 
-  for (const [id, block] of blocks) {
+  for (const [index, block] of lesson.blocks.entries()) {
+    const { id } = block;
+    if (index < state.index && required.has(id) && !completed.has(id)) {
+      throw new Error('Saved lesson cursor skips a required block');
+    }
+    if (block.type === 'comparison' && completed.has(id) !== (interaction.get(id)?.seen?.length === block.config.examples.length)) {
+      throw new Error('Saved comparison completion does not match the played examples');
+    }
     if (!('exerciseId' in block.config)) continue;
     const last = latest.get(id);
     const current = interaction.get(id)?.exercise;
     const correct = last?.correct ?? false;
     if ((current?.attempts ?? 0) !== (last?.attempt ?? 0) || (current?.correct ?? false) !== correct ||
       completed.has(id) !== correct || (current && current.hintsUsed < (last?.hintsUsed ?? 0)) ||
+      (block.type === 'independent-practice' && current?.hintsUsed) ||
       (correct && !current?.checked) ||
       (current?.checked && (!last || JSON.stringify(current.answer) !== JSON.stringify(last.answer)))) {
       throw new Error('Saved exercise state does not match the recorded attempts');

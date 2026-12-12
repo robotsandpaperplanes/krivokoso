@@ -32,18 +32,28 @@ export function LessonPage(props: LessonPageProps) {
       return null;
     }
   });
+  function restart() {
+    props.audio.stop();
+    const engine = new LessonEngine(props.lesson, { runId: crypto.randomUUID() });
+    const state = engine.serialize();
+    // Persist the new cursor immediately, even when the learner exits before the first action.
+    void props.writer.save(state, props.document.revisions[key] ?? 0)
+      .then(revision => props.onSaved(state, revision), () => { /* LessonJourney observes this pending write. */ });
+    setRestored(engine);
+  }
+
   if (!restored) return <>
     <h1 tabIndex={-1}>{props.lesson.title}</h1>
     <p role="alert">{props.text('sessionRestoreError')}</p>
-    <Button label={props.text('restartSession')} onActivate={() => setRestored(new LessonEngine(props.lesson, { runId: crypto.randomUUID() }))} />
+    <Button label={props.text('restartSession')} onActivate={restart} />
   </>;
 
-  return <LessonJourney {...props} engine={restored} initialRevision={props.document.revisions[key] ?? 0}
+  return <LessonJourney key={restored.runId} {...props} restart={restart} engine={restored} initialRevision={props.document.revisions[key] ?? 0}
     completedAt={props.document.completions[key]?.completedAt} resumeCompletion={channel?.completedAt} pendingWrite={channel?.pending} initialFailure={channel?.failure} />;
 }
 
-function LessonJourney({ engine, initialRevision, completedAt, resumeCompletion, pendingWrite, initialFailure, writer, instrument, audio, language, text, onSaved }: LessonPageProps & {
-  engine: LessonEngine; initialRevision: number; completedAt?: string; resumeCompletion?: string; pendingWrite?: Promise<number>; initialFailure?: unknown;
+function LessonJourney({ engine, restart, initialRevision, completedAt, resumeCompletion, pendingWrite, initialFailure, writer, instrument, audio, language, text, onSaved }: LessonPageProps & {
+  engine: LessonEngine; restart: () => void; initialRevision: number; completedAt?: string; resumeCompletion?: string; pendingWrite?: Promise<number>; initialFailure?: unknown;
 }) {
   const [, redraw] = useState(0);
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error' | 'conflict'>(() => initialFailure instanceof LessonWriteConflict ? 'conflict' : initialFailure ? 'error' : pendingWrite ? 'saving' : 'idle');
@@ -128,7 +138,10 @@ function LessonJourney({ engine, initialRevision, completedAt, resumeCompletion,
     {finished ? <section className="completion" ref={heading} tabIndex={-1} aria-labelledby="completed-heading">
       <h2 id="completed-heading">{text('lessonComplete')}</h2>
       <p lang="en">{lesson.description}</p>
-      <a className="back-link" href={courseUrl}>{text('returnToCourse')} →</a>
+      <div className="lesson-actions">
+        <a className="back-link" href={courseUrl}>{text('returnToCourse')} →</a>
+        <Button label={text('repeatLesson')} tone="dark" onActivate={restart} />
+      </div>
     </section> : <>
       <div className="lesson-progress">
         <p>{text('lessonStep', { current: currentBlockIndex + 1, total: lesson.blocks.length })}</p>

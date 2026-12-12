@@ -14,7 +14,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Details: Story = {
-  render: (_, { globals }) => <CourseDetails course={triads} locale={globals.language === 'ru' ? 'ru' : 'en'} />,
+  render: (_, { globals }) => <CourseDetails embedded contentLanguage="en" course={triads} locale={globals.language === 'ru' ? 'ru' : 'en'} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('link')).toHaveLength(triads.total);
+    const progress = canvas.getByRole('progressbar');
+    await expect(progress).toHaveAttribute('max', String(triads.total));
+    await expect(canvas.getByText(progress.getAttribute('aria-valuetext')!)).toBeVisible();
+  },
 };
 
 export const LessonStates: Story = {
@@ -26,7 +32,7 @@ export const LessonStates: Story = {
       state: 'locked' as const,
     };
     return <div className="course-surface course-details">
-      <LessonList locale={russian ? 'ru' : 'en'} lessons={[...triads.lessons, lesson]} />
+      <LessonList locale={russian ? 'ru' : 'en'} lessons={[...triads.lessons.slice(0, 4), lesson]} />
     </div>;
   },
   play: async ({ canvas }) => {

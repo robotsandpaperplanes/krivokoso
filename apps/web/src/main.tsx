@@ -10,7 +10,7 @@ import {
 import { Button, Dialog, Select, SteppedFader, Switch } from '@nota/ui-kit/primitives';
 import { CourseDetails, CourseTile } from '@nota/ui-kit/patterns';
 import { InteractionSoundScope } from '@nota/ui-kit/sound';
-import { alternateInstruments, course } from './catalog';
+import { alternateInstruments, course, locales } from './catalog';
 import { initializeLocale, translator } from './i18n';
 import { createLessonWriter } from './lesson-writer';
 import { LessonPage, type LessonPageProps } from './lesson-page';
@@ -86,11 +86,13 @@ function Workspace({ services }: { services: Services }) {
   const text = translator(preferences.language);
   const lesson = route.page === 'lesson' ? route.lesson : undefined;
   const lessonId = lesson?.id;
+  const courseTitle = preferences.language === 'ru' ? locales.ru.title : course.title;
   const { audio, repository } = services;
 
   useLayoutEffect(() => {
-    document.title = `${lesson?.title ?? (route.page === 'course' ? course.title : translator(preferences.language)('courses'))} · Nota`;
-  }, [route.page, lesson, preferences.language]);
+    const title = lesson?.title ?? (route.page === 'course' ? courseTitle : translator(preferences.language)('courses'));
+    document.title = `${title} · Nota`;
+  }, [route.page, lesson, preferences.language, courseTitle]);
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -143,11 +145,20 @@ function Workspace({ services }: { services: Services }) {
 
   const lessons = course.lessons.map(item => ({
     id: item.id,
-    title: item.title,
+    title: { en: item.title, ru: locales.ru.lessons[item.id] },
     state: pilotLearningPolicy.lessonStatus(item, learner),
     href: lessonUrl(item.id),
   }));
-  const courseModel = { ...course, lessons, completed: lessons.filter(item => item.state === 'completed').length, total: lessons.length };
+  const resume = lessons.find(item => item.state === 'in-progress');
+  const courseModel = {
+    ...course,
+    title: { en: course.title, ru: locales.ru.title },
+    description: { en: course.description, ru: locales.ru.description },
+    introduction: locales.introduction,
+    lessons,
+    completed: lessons.filter(item => item.state === 'completed').length,
+    total: lessons.length,
+  };
 
   return <InteractionSoundScope sound={{ play: audio.cue, noteOn: audio.noteOn, noteOff: ({ voiceId }) => audio.noteOff(voiceId) }}>
     <div className="nota-theme nota-legacy application" data-nota-theme={preferences.theme} lang={preferences.language} onClick={navigate}>
@@ -164,8 +175,13 @@ function Workspace({ services }: { services: Services }) {
             <div className="course-grid"><CourseTile contentLanguage="en" course={courseModel} locale={preferences.language} href={courseUrl} /></div>
           </>}
           {route.page === 'course' && <>
-            <a className="back-link" href={coursesUrl}>← {text('backToCourses')}</a>
-            <p className="preview-note">{text('lessonsInThisPreview')}</p>
+            <div className="lesson-actions">
+              <a className="back-link" href={coursesUrl}>← {text('backToCourses')}</a>
+              {resume && <a className="back-link" href={resume.href}>
+                <span>{text('resumeLesson')} · {preferences.language === 'ru' && resume.title.ru
+                  ? resume.title.ru : <span lang="en">{resume.title.en}</span>} →</span>
+              </a>}
+            </div>
             <CourseDetails embedded contentLanguage="en" course={courseModel} locale={preferences.language} />
           </>}
           {lesson && <LessonPage key={lesson.id} lesson={lesson} document={learner} writer={writer} instrument={alternateInstruments.has(lesson.id) ? preferences.instrument : undefined} audio={audio} language={preferences.language} text={text} onSaved={onSaved} />}

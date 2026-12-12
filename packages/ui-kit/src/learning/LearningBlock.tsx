@@ -146,8 +146,10 @@ function BlockContent({
       const value = state.value ?? (demo.component === 'interval' ? demo.value ?? 0 : 0);
       return <><Copy config={demo} text={text} lang={contentLanguage} />
         {demo.component === 'interval' ? <>
-          <RotaryKnob min={0} max={12} positions={13} label={block.title} value={value} unit={` ${text('semitones')}`}
-            onValueInput={({ value }) => dispatch({ type: 'interact', value })} />
+          <div className={styles.intervalDial}>
+            <RotaryKnob min={0} max={12} positions={13} label={block.title} value={value} unit={` ${text('semitones')}`}
+              onValueInput={({ value }) => dispatch({ type: 'interact', value })} />
+          </div>
           <p>{text('{count} semitones', { count: value })}</p>
           <div className="block-actions"><Listen text={text('Listen')} request={{ notes: [demo.rootMidi, demo.rootMidi + value], pattern: 'sequence', durationMs: 500 }}
             onPlay={onPlay} onInteraction={() => dispatch({ type: 'interact' })} /></div>

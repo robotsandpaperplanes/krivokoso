@@ -21,7 +21,7 @@ export function createLessonWriter(repository: LearnerRepository) {
       const channel = channels.get(key) ?? { revision: initialRevision, queue: Promise.resolve() };
       channels.set(key, channel);
       channel.session = session;
-      if (completedAt) channel.completedAt = completedAt;
+      channel.completedAt = completedAt;
       const commit = channel.queue.then(async () => {
         if (retry && !(channel.failure instanceof LessonWriteConflict)) channel.failure = undefined;
         if (channel.failure) throw channel.failure;

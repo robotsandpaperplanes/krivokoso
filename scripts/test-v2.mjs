@@ -1,5 +1,7 @@
+import { pilotRussian } from '../ui/src/pilot-content.js';
+import { checkPilot } from './test-pilot.mjs';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { buildTestCatalog } from './build-test-catalog.mjs';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
@@ -418,7 +420,7 @@ async function checkPreferences(page) {
     window.notaQa.notes.at(-1)?.includes(67));
   await page.getByRole('link', { name: /К курсу/ }).click();
   await page.keyboard.up('Space');
-  await step(page, courseTitle);
+  await step(page, pilotRussian.title);
   await page.waitForFunction(() => window.notaQa.notes.at(-1)?.length === 0);
 }
 
@@ -498,9 +500,48 @@ async function smokeLegacyRoutes(page) {
   for (const [path, title] of Object.entries(routes)) {
     await open(page, path);
     await page.locator('body').waitFor();
+    if (path === '/pilot' || path === '/nota-pilot.html') {
+      await page.locator('.pilot-lesson-card').nth(9).waitFor();
+      assert.equal(await page.locator('.pilot-lesson-card').count(), 10);
+    }
     assert.match(await page.title(), title, path);
   }
   assert.deepEqual(failed, [], 'Legacy script requests must resolve');
+}
+
+async function checkLegacyResearch(page) {
+  await open(page, lessonPath);
+  await next(page, 'The C-major pattern');
+  await waitSaved(page);
+  const guest = await readLearner(page);
+  await open(page, '/pilot');
+  // Seed the questionnaire prerequisite in this disposable browser profile only.
+  await page.evaluate(async () => {
+    const { pilotCatalog } = await import('/src/pilot-content.js');
+    const { LessonSession } = await import('/src/lesson-session.js');
+    const { PilotProgress } = await import('/src/pilot-progress.js');
+    const store = new PilotProgress(pilotCatalog);
+    for (const lesson of pilotCatalog.lessons) {
+      const session = new LessonSession(lesson);
+      for (const id of lesson.completion.requiredBlockIds) session.completeBlock(id);
+      store.saveLesson(lesson.id, session.exportState(), session.snapshot());
+    }
+  });
+  await page.reload();
+  await page.locator('[name="explain"]').fill('Test response');
+  await control(page, 'Save questionnaire').click();
+  await page.locator('[name="confusing"]').fill('Test feedback');
+  await control(page, 'Save feedback').click();
+  const file = page.waitForEvent('download');
+  await page.locator('#pilot-export').click();
+  const data = JSON.parse(await readFile(await (await file).path(), 'utf8'));
+  assert.equal(data.questionnaire.explain, 'Test response');
+  assert.equal(data.feedback[data.lastLessonId].confusing, 'Test feedback');
+  assert.equal(Object.keys(data.lessons).length, 10);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#pilot-reset').click();
+  assert.equal(await page.evaluate(() => localStorage.getItem('nota-pilot-course-v1')), null);
+  assert.deepEqual(await readLearner(page), guest);
 }
 
 async function run(name, callback, options) {
@@ -568,13 +609,11 @@ try {
 
   if (!values.url) {
     await run('Legacy production routes and standalone entry points still render', smokeLegacyRoutes);
+    await run('Legacy questionnaire, feedback, export and confirmed reset leave V2 data alone', checkLegacyResearch);
     const fixtureDirectory = await mkdtemp(resolve(tmpdir(), 'nota-v2-'));
     let fixtureServer;
     try {
-      execFileSync(process.execPath, [resolve(root, 'node_modules/vite/bin/vite.js'), 'build', '--mode', 'test', '--logLevel', 'error', '--outDir', fixtureDirectory], {
-        cwd: resolve(root, 'apps/web'), stdio: 'inherit',
-      });
-      fixtureServer = await serveBuild(fixtureDirectory);
+      fixtureServer = await serveBuild(await buildTestCatalog(fixtureDirectory));
       const fixtureOrigin = `http://127.0.0.1:${fixtureServer.address().port}`;
       await run('A second authored lesson renders and evaluates exact MIDI order and octave', page => checkSecondLesson(page, fixtureOrigin));
     } finally {
@@ -582,6 +621,7 @@ try {
       await rm(fixtureDirectory, { recursive: true, force: true });
     }
   }
+  await checkPilot({ run, open, readLearner, shot });
 } finally {
   await browser.close();
   server?.close();
