@@ -15,6 +15,8 @@ The implemented format is a JSON-compatible `LessonDefinition` in [learning-cont
 | `completion.requiredBlockIds` | Nonempty unique existing block IDs; every nonoptional block must be included |
 | `assessment` | Optional `{blockIds: string[], passPercent: number}`; IDs must reference exercise blocks; explicit threshold 0–100 |
 
+Lesson, block, exercise and choice IDs must be trimmed and free of control characters. Only exercise blocks may set `config.exerciseId`. The [publication contract](architecture/CONTENT_SCHEMA.md) adds course-level constraints.
+
 Each block has `id`, `type`, `title`, optional `optional`, `completion` and typed `config`. A type has one supported completion mode in v1: `acknowledge`, `interaction` or `correct`. Optional blocks can be omitted from required IDs. A required block can occur after practice or between exercise blocks. Repeated exercise references share configuration but keep independent answers by block ID.
 
 An `interactive-demonstration` with `component: "explainer"` uses `config.intervalStructure` to show adjacent pitches at proportional semitone distances. Supply `intervals` as positive integer semitone gaps, optionally `root` as a MIDI pitch (default 60), and optionally `labels` with one spelling of up to eight characters per pitch. All pitches must fall in MIDI 0–127. The existing Explainer plays the diagram and completes the block when the learner requests playback.

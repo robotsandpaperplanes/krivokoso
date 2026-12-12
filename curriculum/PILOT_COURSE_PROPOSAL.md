@@ -1,6 +1,6 @@
 # Pilot course proposal: Hear and build major and minor triads
 
-**Later status update (2026-11-28):** The user subsequently authorized implementation of this ten-lesson sequence for an external pilot. See the [pilot implementation decision](DECISIONS.md#pilot-course-implementation--2026-11-28) and the [authored runtime catalog](../ui/src/pilot-content.js). The original proposal and its pending-review wording below are preserved as the historical design record; general production curriculum approval remains open.
+**Later status update (2026-11-28):** The user subsequently authorized implementation of this ten-lesson sequence for an external pilot. See the [pilot implementation decision](DECISIONS.md#pilot-course-implementation--2026-11-28) and the [authored runtime catalog](content/pilot.json). The original proposal and its pending-review wording below are preserved as the historical design record; general production curriculum approval remains open.
 
 **Status:** Proposed for product owner review, 2026-11-28. This is a course design and pilot plan, not an approved catalog or a runtime lesson definition. The ten `pilot-*` IDs, order, durations, examples, schedule, objectives and assessment items below are proposals. They do not approve a production track taxonomy, hard prerequisites, mastery threshold, cooldown, or storage policy. The source lessons remain prototypes; none is an approved course lesson.
 

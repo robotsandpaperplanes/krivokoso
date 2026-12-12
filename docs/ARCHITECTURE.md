@@ -2,7 +2,7 @@
 
 ## Nota V2 application foundation
 
-The React and Vite application at `/v2/` publishes the approved Pilot lesson `pilot-04-major-triad` alongside the existing application. It composes the canonical Storybook UI Kit with framework-independent music, content, lesson and learning rules in `packages/core`. The browser platform in `packages/platform` supplies one audio service, IndexedDB learner persistence, and a guest identity. The app owns routing, page lifecycle, focus and preferences. Production learner data and Pilot research continue through their existing integration paths.
+The React and Vite application at `/v2/` publishes all ten lessons in the [approved Pilot release](../curriculum/content/release.json) alongside the existing application. It composes the canonical Storybook UI Kit with framework-independent music, content, lesson and learning rules in `packages/core`. The browser platform in `packages/platform` supplies one audio service, IndexedDB learner persistence, and a guest identity. The app owns routing, page lifecycle, focus and preferences. Production learner data and Pilot research continue through their existing integration paths.
 
 See the [module contracts](architecture/MODULE_CONTRACTS.md), [data model](architecture/DATA_MODEL.md), [content schema](architecture/CONTENT_SCHEMA.md), [decision register](architecture/DECISIONS.md), and [compatibility inventory](architecture/MIGRATION_PLAN.md).
 
@@ -74,7 +74,7 @@ There are no new block types, component APIs, exercise rules or audio services. 
 
 ## Ten-lesson pilot course
 
-The user's “Pilot Course Implementation” request on 2026-11-28 authorizes a separate learner-facing `/pilot` entry. `pilot-content.js` holds ten independent schema-v1 records adapted from the reviewed proposal; `pilot-app.js` composes the course overview, existing lesson renderer, optional feedback, final questionnaire and data controls. `pilot-progress.js` owns pilot-only localStorage and versioned exported data. The new host neither changes Student Preview's temporary prerequisite fixture nor migrates legacy progress.
+The user's “Pilot Course Implementation” request on 2026-11-28 authorizes a separate learner-facing `/pilot` entry. `pilot-content.js` adapts [the ten schema-v1 records](../curriculum/content/pilot.json) for the original runtime. `pilot-app.js` composes the course overview, existing lesson renderer, optional feedback, final questionnaire and data controls. `pilot-progress.js` owns pilot-only localStorage and versioned exported data. The new host neither changes Student Preview's temporary prerequisite fixture nor migrates legacy progress.
 
 `LessonSession.exportState()` and `LessonSession.restore()` serialize and validate lesson-local state, including position, block completion, answers, attempts and hints. The renderer reports navigation and interaction changes to its host. The pilot adapter records first submissions separately from later attempts, hint usage, completion and learning session timestamps. Course completion reflects all ten locally completed lessons; it is not a mastery threshold. All lessons remain selectable and the 12-day schedule is advisory. Browser storage is device and origin specific; an export is the portable research record, not an import or account sync.
 
