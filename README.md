@@ -50,6 +50,23 @@ The hosted homepage has an Account entry. Guests can use the app immediately. To
 - [Component inventory and API](ui/COMPONENT_LIBRARY.md) and [consolidation audit](ui/COMPONENT_AUDIT.md) document implementation boundaries and open inconsistencies.
 - [UI Kit guide](ui/README.md) describes the exported baseline, supported interactions and build artifacts.
 
+## Nota V2 application
+
+Nota V2 is available at `/v2/` alongside the existing production routes. It includes the authored Pilot lesson **Build C major** with browser-local progress and preferences. See the [architecture and contracts](docs/ARCHITECTURE.md).
+
+```sh
+npm ci
+npm run dev:v2
+npm run check:v2
+npm run test:v2
+npm run build:vercel
+npm run test:v2:browser
+```
+
+Open [V2 Courses](http://localhost:5173/v2/) with the V2 development server running. Use Node.js 22.12 or newer for V2 and Storybook.
+
+The existing Vercel Git project uses repository root, Framework Preset **Other**, Node.js **22.x** or newer, `npm ci --include=dev`, `npm run build:vercel`, and output directory `ui/dist`. For a hosted Preview, deploy the feature branch using that project and append `/v2/` to the deployment URL. The root production branch remains `main`. The independent Storybook project retains [its existing configuration](docs/design-system/VERCEL_STORYBOOK.md).
+
 ## Nota V2 UI Kit
 
 Storybook is the component development and review environment for V2. It opens in Nota dark and includes a secondary light preview and an English/Russian toolbar. Use Node.js 22.12+ for the Storybook toolchain.

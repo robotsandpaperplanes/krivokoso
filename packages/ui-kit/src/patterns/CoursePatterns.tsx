@@ -45,24 +45,26 @@ function useDomView(render: () => HTMLElement) {
   return host;
 }
 
-export function CourseTile({ course, locale = 'en', href }: {
-  course: CourseSummary; locale?: Locale; href: string;
+export function CourseTile({ course, locale = 'en', href, contentLanguage }: {
+  course: CourseSummary; locale?: Locale; href: string; contentLanguage?: string;
 }) {
-  const host = useDomView(useCallback(() => renderCourseTile({ course, locale, href }), [course, locale, href]));
+  const host = useDomView(useCallback(() => renderCourseTile({ course, locale, href, contentLanguage }), [course, locale, href, contentLanguage]));
   return <div ref={host} />;
 }
 
-export function CourseDetails({ course, locale = 'en' }: {
-  course: CourseDetailsModel; locale?: Locale;
+export function CourseDetails({ course, locale = 'en', embedded = false, contentLanguage }: {
+  course: CourseDetailsModel; locale?: Locale; embedded?: boolean; contentLanguage?: string;
 }) {
-  const host = useDomView(useCallback(() => renderCourseDetails({ course, locale, lessonHref: undefined }), [course, locale]));
+  const host = useDomView(useCallback(() => renderCourseDetails({ course, locale, lessonHref: undefined, embedded, contentLanguage }),
+    [course, locale, embedded, contentLanguage]));
   return <div ref={host} />;
 }
 
-export function LessonList({ lessons, locale = 'en' }: {
-  lessons: readonly LessonLink[]; locale?: Locale;
+export function LessonList({ lessons, locale = 'en', contentLanguage }: {
+  lessons: readonly LessonLink[]; locale?: Locale; contentLanguage?: string;
 }) {
-  const host = useDomView(useCallback(() => renderLessonPath({ course: { lessons }, locale, lessonHref: undefined }), [lessons, locale]));
+  const host = useDomView(useCallback(() => renderLessonPath({ course: { lessons }, locale, lessonHref: undefined, contentLanguage }),
+    [lessons, locale, contentLanguage]));
   return <div ref={host} />;
 }
 

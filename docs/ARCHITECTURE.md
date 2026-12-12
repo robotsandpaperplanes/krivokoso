@@ -1,5 +1,13 @@
 # Architecture
 
+## Nota V2 application foundation
+
+The React and Vite application at `/v2/` publishes the approved Pilot lesson `pilot-04-major-triad` alongside the existing application. It composes the canonical Storybook UI Kit with framework-independent music, content, lesson and learning rules in `packages/core`. The browser platform in `packages/platform` supplies one audio service, IndexedDB learner persistence, and a guest identity. The app owns routing, page lifecycle, focus and preferences. Production learner data and Pilot research continue through their existing integration paths.
+
+See the [module contracts](architecture/MODULE_CONTRACTS.md), [data model](architecture/DATA_MODEL.md), [content schema](architecture/CONTENT_SCHEMA.md), [decision register](architecture/DECISIONS.md), and [compatibility inventory](architecture/MIGRATION_PLAN.md).
+
+## Existing application
+
 The root package exposes a single run and validation workflow. `ui/` owns the static runtime, and `curriculum/` owns curriculum evidence and future authored lesson records. The legacy, workshop, library, lesson-room, Playground and Student Preview pages share a local origin. `/kit`, `/library`, `/lesson`, `/playground` and `/student` reuse the modern UI Kit and preferences. `/` runs the earlier prototype with separate audio and lesson data. Its progress and preferences use the scoped learner storage described below. The runtime has no dependency on the curriculum Markdown.
 
 ## Responsibilities

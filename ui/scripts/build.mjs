@@ -8,19 +8,31 @@ function validateBundle(script) {
 }
 const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, 'dist');
+const coreDirectory = resolve(root, '../packages/core/src');
+const platformDirectory = resolve(root, '../packages/platform/src');
+const coreModules = new Set(['learning-block-registry.js', 'lesson-schema.js', 'exercise-engine.js', 'lesson-session.js', 'kit-interval-layout.js', 'curriculum-music.js']);
+const readModule = file => readFile(resolve(coreModules.has(file) ? coreDirectory : file === 'kit-audio.js' ? platformDirectory : resolve(root, 'src'), file), 'utf8');
 const accountConfig = accountBuildConfig();
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 for (const file of ['index.html', 'about.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'courses.html', 'experimental-courses.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
+await mkdir(resolve(dist, 'packages/core/src'), { recursive: true });
+for (const name of [...coreModules, 'music.js']) {
+  await cp(resolve(coreDirectory, name), resolve(dist, 'packages/core/src', name));
+}
+await mkdir(resolve(dist, 'packages/platform/src'), { recursive: true });
+await cp(resolve(platformDirectory, 'kit-audio.js'), resolve(dist, 'packages/platform/src/kit-audio.js'));
 await writeFile(resolve(dist, 'src/nota-account-config.js'), accountConfigModule(accountConfig));
 if (accountConfig.url) await cp(accountSDKPath(), resolve(dist, 'src/nota-supabase-sdk.js'));
 const standaloneStorageFiles = ['learner-merge.js', 'learner-storage.js'];
+const standaloneBase = await Promise.all([...standaloneStorageFiles.map(readModule), readFile(resolve(coreDirectory, 'music.js'), 'utf8')]);
+const flattenStandalone = modules => modules.map(code => code.replace(/^(?:import |export \{).*;\n/gm, '').replace(/^export /gm, '')).join('\n');
 const viewportImport = "@import url('./instrument-viewport.css');";
 const viewportCss = await readFile(resolve(root, 'src/instrument-viewport.css'), 'utf8');
 const css = (await readFile(resolve(root, 'src/styles.css'), 'utf8')).replace(viewportImport, viewportCss);
 const favicon = await readFile(resolve(root, 'favicon.svg'), 'utf8');
-const modules = await Promise.all([...standaloneStorageFiles, 'music.js', 'audio.js', 'kit-model.js', 'kit-i18n.js', 'app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
-const script = modules.map(code => code.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).join('\n').replace('href="/about"', 'href="nota-about.html"');
+const modules = [...standaloneBase, ...await Promise.all(['music.js', 'audio.js', 'kit-model.js', 'kit-i18n.js', 'app.js'].map(readModule))];
+const script = flattenStandalone(modules).replace('href="/about"', 'href="nota-about.html"');
 validateBundle(script);
 const standalone = (await readFile(resolve(root, 'index.html'), 'utf8'))
   .replace('<link rel="stylesheet" href="/src/styles.css" />', `<style>${css}</style>`)
@@ -50,9 +62,9 @@ for (const [fontFile, licenseFile] of [
   kitCss = kitCss.replaceAll(fontPath, `data:font/ttf;base64,${font.toString('base64')}`);
   kitCss += `\n/*\n${license.trim()}\n*/\n`;
 }
-const kitModules = await Promise.all([...standaloneStorageFiles, 'kit-primitives.js', 'kit-model.js', 'kit-i18n.js', 'kit-audio.js', 'kit-elements.js', 'kit-learning.js', 'kit-display.js', 'kit-explainer-data.js', 'kit-interval-layout.js', 'kit-explainer.js', 'lesson-room.js', 'kit-app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
+const kitModules = [...standaloneBase, ...await Promise.all(['kit-primitives.js', 'kit-model.js', 'kit-i18n.js', 'kit-audio.js', 'kit-elements.js', 'kit-learning.js', 'kit-display.js', 'kit-explainer-data.js', 'kit-interval-layout.js', 'kit-explainer.js', 'lesson-room.js', 'kit-app.js'].map(readModule))];
 const workshopCss = await readFile(resolve(root, 'src/lesson-workshop.css'), 'utf8');
-const kitScript = kitModules.map(code => code.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).join('\n').replace("link.href='/playground'","link.href='nota-playground.html'");
+const kitScript = flattenStandalone(kitModules).replace("link.href='/playground'","link.href='nota-playground.html'");
 validateBundle(kitScript);
 const kitStandalone = (await readFile(resolve(root, 'kit.html'), 'utf8'))
   .replaceAll('href="/"', 'href="nota.html"')
@@ -70,8 +82,8 @@ console.log('Built dist/, standalone dist/nota.html, and standalone dist/nota-ki
 
 const roomCss = await readFile(resolve(root, 'src/lesson-room.css'), 'utf8');
 const lessonCss = await readFile(resolve(root, 'src/lesson.css'), 'utf8');
-const lessonModules = await Promise.all([...standaloneStorageFiles, 'kit-primitives.js', 'kit-model.js', 'kit-i18n.js', 'kit-audio.js', 'kit-elements.js', 'kit-display.js', 'kit-explainer-data.js', 'kit-interval-layout.js', 'kit-explainer.js', 'lesson-room.js', 'lesson-app.js'].map(file => readFile(resolve(root, 'src', file), 'utf8')));
-const lessonScript = lessonModules.map(code => code.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).join('\n');
+const lessonModules = [...standaloneBase, ...await Promise.all(['kit-primitives.js', 'kit-model.js', 'kit-i18n.js', 'kit-audio.js', 'kit-elements.js', 'kit-display.js', 'kit-explainer-data.js', 'kit-interval-layout.js', 'kit-explainer.js', 'lesson-room.js', 'lesson-app.js'].map(readModule))];
+const lessonScript = flattenStandalone(lessonModules);
 validateBundle(lessonScript);
 const lessonStandalone = (await readFile(resolve(root, 'lesson.html'), 'utf8'))
   .replaceAll('href="/"', 'href="nota.html"').replaceAll('href="/kit"', 'href="nota-kit.html"')
@@ -87,8 +99,8 @@ console.log('Built standalone dist/nota-lesson.html.');
 
 // The library bundles the same production modules, then documentation metadata/controller.
 const libraryCss = await readFile(resolve(root, 'src/library.css'), 'utf8');
-const libraryModules = await Promise.all([...standaloneStorageFiles, 'kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-learning.js','kit-display.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','lesson-room.js','music.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','lesson-content.js','lesson-workshop.js','library-catalog.js','library-app.js'].map(file => readFile(resolve(root,'src',file),'utf8')));
-const libraryScript=libraryModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
+const libraryModules = [...standaloneBase, ...await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-learning.js','kit-display.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','lesson-room.js','music.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','lesson-content.js','lesson-workshop.js','library-catalog.js','library-app.js'].map(readModule))];
+const libraryScript=flattenStandalone(libraryModules);
 validateBundle(libraryScript);
 const libraryStandalone=(await readFile(resolve(root,'library.html'),'utf8'))
   .replaceAll('href="/library"','href="nota-library.html"')
@@ -107,8 +119,8 @@ const libraryStandalone=(await readFile(resolve(root,'library.html'),'utf8'))
 await writeFile(resolve(dist,'nota-library.html'),libraryStandalone);
 console.log('Built library.html and bundled nota-library.html (room preview uses adjacent nota-lesson.html).');
 
-const playgroundModules = await Promise.all([...standaloneStorageFiles, 'kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','music.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','lesson-content.js','lesson-workshop.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
-const playgroundScript=playgroundModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
+const playgroundModules = [...standaloneBase, ...await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','music.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','lesson-content.js','lesson-workshop.js'].map(readModule))];
+const playgroundScript=flattenStandalone(playgroundModules);
 validateBundle(playgroundScript);
 const playgroundStandalone=(await readFile(resolve(root,'playground.html'),'utf8'))
   .replaceAll('href="/kit"','href="nota-kit.html"').replaceAll('href="/playground"','href="nota-playground.html"').replaceAll('href="/library#block-introduction"','href="nota-library.html#block-introduction"')
@@ -122,8 +134,8 @@ await writeFile(resolve(dist,'nota-playground.html'),playgroundStandalone);
 console.log('Built standalone dist/nota-playground.html.');
 
 // Learner host uses the same registry, blocks, exercise engine and renderer.
-const studentModules = await Promise.all([...standaloneStorageFiles, 'kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','student-content.js','student-session.js','student-preview.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
-const studentScript=studentModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
+const studentModules = [...standaloneBase, ...await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','student-content.js','student-session.js','student-preview.js'].map(readModule))];
+const studentScript=flattenStandalone(studentModules);
 validateBundle(studentScript);
 const studentStandalone=(await readFile(resolve(root,'student.html'),'utf8'))
   .replaceAll('href="/experimental-courses"','href="nota-courses.html"')
@@ -139,8 +151,8 @@ console.log('Built standalone dist/nota-student.html.');
 
 // Pilot delivery uses the same lesson framework with its independent local progress adapter.
 const pilotCss = await readFile(resolve(root,'src/pilot.css'),'utf8');
-const pilotModules = await Promise.all([...standaloneStorageFiles, 'kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','pilot-content.js','pilot-progress.js','pilot-app.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
-const pilotScript=pilotModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
+const pilotModules = [...standaloneBase, ...await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','pilot-content.js','pilot-progress.js','pilot-app.js'].map(readModule))];
+const pilotScript=flattenStandalone(pilotModules);
 validateBundle(pilotScript);
 const pilotStandalone=(await readFile(resolve(root,'pilot.html'),'utf8'))
   .replace('<link rel="stylesheet" href="/src/kit.css">',`<style>${kitCss}</style>`)
@@ -155,8 +167,8 @@ console.log('Built standalone dist/nota-pilot.html.');
 
 // The experimental catalog shares the learner renderer and carries its own seed and progress.
 const expansionCss = await readFile(resolve(root, 'src/expansion.css'), 'utf8');
-const expansionModules = await Promise.all([...standaloneStorageFiles, 'kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','curriculum-music.js','curriculum-exercises.js','expansion-content.js','expansion-progress.js','expansion-app.js'].map(file=>readFile(resolve(root,'src',file),'utf8')));
-const expansionScript = expansionModules.map(code=>code.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
+const expansionModules = [...standaloneBase, ...await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','curriculum-music.js','curriculum-exercises.js','expansion-content.js','expansion-progress.js','expansion-app.js'].map(readModule))];
+const expansionScript = flattenStandalone(expansionModules);
 validateBundle(expansionScript);
 const expansionStandalone = (await readFile(resolve(root,'experimental-courses.html'),'utf8'))
   .replaceAll('href="/student.html"','href="nota-student.html"')

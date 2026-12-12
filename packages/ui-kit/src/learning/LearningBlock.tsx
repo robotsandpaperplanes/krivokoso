@@ -1,114 +1,181 @@
-import { useLayoutEffect, useRef } from 'react';
-import { renderLearningBlock } from '../../../../ui/src/learning-blocks.js';
-import type { Attempt, Exercise, LearningBlock as BlockDefinition } from '../../../../ui/src/learning-contracts.js';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { applyExerciseAction, canSubmit, createExerciseState } from '@nota/core/lesson';
+import type { Attempt, BlockAction, BlockState, CopyConfig, Exercise, LearningBlock as BlockDefinition } from '@nota/core/contracts';
+import { kitNote, kitText } from '../../../../ui/src/kit-i18n.js';
+import { GuitarFretboard, InstrumentViewport, PianoRoll, type InstrumentNoteOn, type InstrumentNoteOff } from '../instruments';
+import { Button, RotaryKnob, SegmentedControl } from '../primitives';
+import { TheoryExplainer } from '../theory';
 import styles from './LearningBlock.module.css';
 
 export type LearningBlockText = (source: string, values?: Readonly<Record<string, string | number>>) => string;
-
-export interface BlockAudioRequest {
-  notes: readonly number[];
-  pattern: 'sequence' | 'together';
-  durationMs: number;
-}
-
-interface BlockNoteOff {
-  midi: number;
-  voiceId: string;
-}
-
-interface BlockNoteOn extends BlockNoteOff {
-  timbre: 'piano' | 'guitar';
-  source: 'pointer' | 'keyboard';
-}
-
-interface ExplainerFrame {
-  notes?: number[];
-  duration: number;
-}
+export type LearningInstrument = 'piano' | 'fretboard';
+export interface BlockAudioRequest { notes: readonly number[]; pattern: 'sequence' | 'together'; durationMs: number; }
 
 export interface LearningBlockProps {
   block: BlockDefinition;
   exercises?: Readonly<Record<string, Exercise>>;
   inLesson?: boolean;
   text?: LearningBlockText;
+  /** Language of the authored copy, independent of the localized controls. */
+  contentLanguage?: string;
+  /** A host may enable this for compatible pitch-class exercises. */
+  instrumentPreference?: LearningInstrument;
+  /** App hosts supply current state and dispatch. Stories may use local exercise state. */
+  interaction?: { state: BlockState; dispatch(action: BlockAction): void };
   onComplete?: (blockId: string) => void;
   onAttempt?: (attempt: Attempt) => void;
   onPlay?: (request: BlockAudioRequest) => void;
   onStartPlayback?: () => void;
   onStopPlayback?: () => void;
-  onNoteOn?: (note: BlockNoteOn) => void;
-  onNoteOff?: (note: BlockNoteOff) => void;
+  onNoteOn?: (note: InstrumentNoteOn) => void;
+  onNoteOff?: (note: InstrumentNoteOff) => void;
 }
 
-const emptyExercises: Readonly<Record<string, Exercise>> = {};
+function Copy({ config, text, lang }: { config: CopyConfig; text: LearningBlockText; lang?: string }) {
+  return <>
+    <p lang={lang}>{config.text}</p>
+    {config.details && <details><summary>{text('Explore further')}</summary><p lang={lang}>{config.details}</p></details>}
+  </>;
+}
 
-function LearningBlockMount({ block, exercises = emptyExercises, inLesson = false, text, ...callbacks }: LearningBlockProps) {
-  const host = useRef<HTMLDivElement>(null);
-  const interaction = useRef<Record<string, unknown>>({});
-  const currentCallbacks = useRef(callbacks);
+function BlockContent({
+  block, exercises, interaction, inLesson, text = kitText, contentLanguage, instrumentPreference,
+  onPlay, onStartPlayback, onStopPlayback, onNoteOn, onNoteOff, onAttempt, onComplete,
+}: LearningBlockProps) {
+  const [local, setLocal] = useState<BlockState>({});
+  const stop = useRef(onStopPlayback);
+  useLayoutEffect(() => { stop.current = onStopPlayback; }, [onStopPlayback]);
+  useLayoutEffect(() => () => stop.current?.(), []);
+  const { config } = block;
+  const state = interaction?.state ?? local;
+  const exercise = 'exerciseId' in config ? exercises?.[config.exerciseId] : undefined;
+  if ('exerciseId' in config && !exercise) throw new Error(`Missing exercise ${config.exerciseId}`);
 
-  useLayoutEffect(() => {
-    currentCallbacks.current = callbacks;
-  });
-
-  useLayoutEffect(() => {
-    const element = host.current;
-    if (!element) return;
-    const exerciseId = 'exerciseId' in block.config ? block.config.exerciseId : undefined;
-    if (exerciseId !== undefined && !Object.hasOwn(exercises, exerciseId)) {
-      throw new Error(`Missing exercise "${exerciseId}" for learning block "${block.id}"`);
+  function dispatch(action: BlockAction) {
+    if (interaction) return interaction.dispatch(action);
+    if (exercise) {
+      const next = structuredClone(state.exercise ?? createExerciseState(exercise));
+      const attempt = applyExerciseAction(exercise, next, action, block.type !== 'independent-practice');
+      setLocal({ exercise: next });
+      if (attempt) onAttempt?.({ ...attempt, blockId: block.id });
+      if (attempt?.correct) onComplete?.(block.id);
+    } else if (action.type === 'interact') {
+      const seen = action.example === undefined ? undefined : [...new Set([...(state.seen ?? []), action.example])];
+      if (seen || action.value !== undefined) setLocal({ seen, value: action.value });
+      if (!seen || seen.length === 2) onComplete?.(block.id);
     }
+  }
 
-    const lifecycle = new AbortController();
-    const options = { signal: lifecycle.signal };
-    const complete = () => currentCallbacks.current.onComplete?.(block.id);
-    const stopPlayback = () => currentCallbacks.current.onStopPlayback?.();
-    const play = ({ notes, pattern, durationMs }: BlockAudioRequest) => {
-      currentCallbacks.current.onPlay?.({ notes: [...notes], pattern, durationMs });
-    };
+  function instrument(kind: LearningInstrument, disabled = false, highlightedPitches?: readonly number[], matchPitchClass = false) {
+    const Control = kind === 'piano' ? PianoRoll : GuitarFretboard;
+    return <InstrumentViewport label={text(kind === 'piano' ? 'Piano' : 'Guitar')}>
+      <Control disabled={disabled} highlightedPitches={highlightedPitches} matchPitchClass={matchPitchClass}
+        onNoteOff={onNoteOff} onNoteOn={note => {
+        onNoteOn?.(note);
+        dispatch(exercise ? { type: 'note', midi: note.midi } : { type: 'interact' });
+      }} />
+    </InstrumentViewport>;
+  }
 
-    element.addEventListener('noteon', event => currentCallbacks.current.onNoteOn?.((event as CustomEvent<BlockNoteOn>).detail), options);
-    element.addEventListener('noteoff', event => currentCallbacks.current.onNoteOff?.((event as CustomEvent<BlockNoteOff>).detail), options);
-    element.addEventListener('explainstart', () => {
-      stopPlayback();
-      currentCallbacks.current.onStartPlayback?.();
-    }, options);
-    element.addEventListener('explainstop', stopPlayback, options);
-    element.addEventListener('explainframe', event => {
-      const { notes, duration } = (event as CustomEvent<ExplainerFrame>).detail;
-      if (notes?.length) play({ notes, pattern: 'together', durationMs: duration });
-    }, options);
+  if (exercise) {
+    const current = state.exercise ?? createExerciseState(exercise);
+    const locked = !canSubmit(exercise, current);
+    const choice = exercise.type === 'choice';
+    const selected = choice
+      ? text('Selected: {choice}', { choice: exercise.interaction.options.find(option => option.value === current.answer)?.label ?? '—' })
+      : text('Selected ({count}/{total}): {notes}', {
+        count: Array.isArray(current.answer) ? current.answer.length : 0,
+        total: exercise.interaction.count,
+        notes: Array.isArray(current.answer) && current.answer.length ? current.answer.map(midi => kitNote(midi)).join(' · ') : '—',
+      });
+    const exhausted = locked && !current.correct;
+    let response;
+    if (choice) {
+      response = <div lang={contentLanguage}>
+        <SegmentedControl options={exercise.interaction.options} label={exercise.instructions}
+          value={typeof current.answer === 'string' ? current.answer : ''} disabled={locked}
+          onValueChange={value => dispatch({ type: 'choice', value })} />
+      </div>;
+    } else {
+      // Both canonical instruments cover every pitch class. Ordered MIDI tasks
+      // retain the authored instrument and its available octaves.
+      const pitchClassAnswer = exercise.interaction.mode === 'pitch-class-set';
+      const kind = pitchClassAnswer && instrumentPreference ? instrumentPreference : exercise.interaction.instrument;
+      const notes = Array.isArray(current.answer) ? current.answer : undefined;
+      response = instrument(kind, locked, notes, pitchClassAnswer);
+    }
+    return <>
+      <p className="block-objective" lang={contentLanguage}>{exercise.objective}</p>
+      <p lang={contentLanguage}>{exercise.instructions}</p>
+      {choice && (exercise.referenceAudio || exercise.audio) && <div className="block-actions">
+        {exercise.referenceAudio && <Listen text={text('Listen to root')} request={exercise.referenceAudio} onPlay={onPlay} />}
+        {exercise.audio && <Listen text={text('Listen')} request={exercise.audio} onPlay={onPlay} />}
+      </div>}
+      {response}
+      <p className="block-answer" aria-live="polite">{selected}</p>
+      <div className="block-actions">
+        <Button label={text('Check answer')} tone="amber" disabled={locked} onActivate={() => dispatch({ type: 'submit' })} />
+        <Button label={text('Clear answer')} tone="dark" disabled={locked} onActivate={() => dispatch({ type: 'clear' })} />
+        {block.type !== 'independent-practice' && exercise.hints.length > 0 &&
+          <Button label={text('Hint')} disabled={current.correct || current.hintsUsed >= exercise.hints.length} onActivate={() => dispatch({ type: 'hint' })} />}
+      </div>
+      <p className="block-hint" lang={contentLanguage} aria-live="polite">{exercise.hints.slice(0, current.hintsUsed).join(' ')}</p>
+      <p role="status" className="block-result" data-tone={current.correct ? 'success' : 'retry'}>
+        {current.checked && <>
+          <span aria-hidden="true">{current.correct ? '✓ ' : '↺ '}</span>
+          <span lang={contentLanguage}>{current.correct ? exercise.feedback.correct : exercise.feedback.incorrect}</span>
+          {exhausted && ` ${text('Attempt limit reached. Restart the {view} to try again.', { view: text(inLesson ? 'lesson' : 'preview') })}`}
+        </>}
+      </p>
+    </>;
+  }
 
-    const rendered = renderLearningBlock(block, {
-      state: interaction.current,
-      exercises,
-      learner: inLesson,
-      text,
-      shortcutScope: 'focused',
-      play,
-      complete,
-      attempt: (attempt: Omit<Attempt, 'blockId'>) => {
-        currentCallbacks.current.onAttempt?.({ ...attempt, blockId: block.id });
-        if (attempt.correct) complete();
-      },
-      onPreferences: (update: EventListener) => window.addEventListener('nota-preferences', update, options),
-    });
-    element.replaceChildren(rendered);
-
-    return () => {
-      // Disconnecting the existing controls releases held voices and cancels diagram timers.
-      element.replaceChildren();
-      lifecycle.abort();
-      stopPlayback();
-    };
-  }, [block, exercises, inLesson, text]);
-
-  return <div ref={host} className={styles.host} />;
+  switch (block.type) {
+    case 'definition': return <><strong lang={contentLanguage}>{block.config.term}</strong><Copy config={block.config} text={text} lang={contentLanguage} /></>;
+    case 'hint': return <details lang={contentLanguage}><summary>{block.title}</summary><p>{block.config.text}</p></details>;
+    case 'audio-example': return <><Copy config={block.config} text={text} lang={contentLanguage} /><div className="block-actions">
+      <Listen text={text('Listen')} request={block.config} onPlay={onPlay} onInteraction={() => dispatch({ type: 'interact' })} />
+    </div></>;
+    case 'comparison': return <><Copy config={block.config} text={text} lang={contentLanguage} />{block.config.examples.map((example, index) =>
+      <section key={index} className="block-comparison"><h3 lang={contentLanguage}>{example.label}</h3><Copy config={example} text={text} lang={contentLanguage} />
+        <div className="block-actions"><Listen text={text('Listen: {label}', { label: example.label })} request={example} onPlay={onPlay}
+          onInteraction={() => dispatch({ type: 'interact', example: index })} /></div>
+      </section>)}</>;
+    case 'interactive-demonstration': {
+      const demo = block.config;
+      const value = state.value ?? (demo.component === 'interval' ? demo.value ?? 0 : 0);
+      return <><Copy config={demo} text={text} lang={contentLanguage} />
+        {demo.component === 'interval' ? <>
+          <RotaryKnob min={0} max={12} positions={13} label={block.title} value={value} unit={` ${text('semitones')}`}
+            onValueInput={({ value }) => dispatch({ type: 'interact', value })} />
+          <p>{text('{count} semitones', { count: value })}</p>
+          <div className="block-actions"><Listen text={text('Listen')} request={{ notes: [demo.rootMidi, demo.rootMidi + value], pattern: 'sequence', durationMs: 500 }}
+            onPlay={onPlay} onInteraction={() => dispatch({ type: 'interact' })} /></div>
+        </> : demo.component === 'explainer' ? <TheoryExplainer intervals={demo.intervalStructure}
+          onStart={() => { onStopPlayback?.(); onStartPlayback?.(); dispatch({ type: 'interact' }); }}
+          onFrame={({ notes, duration }) => { if (notes?.length) onPlay?.({ notes, pattern: 'together', durationMs: duration }); }}
+          onStop={onStopPlayback} /> : instrument(demo.component)}
+      </>;
+    }
+    default: return 'text' in config ? <Copy config={config} text={text} lang={contentLanguage} /> : null;
+  }
 }
 
-/** Renders a published, validated block with isolated interaction state. */
-export function LearningBlock(props: LearningBlockProps) {
-  const { block } = props;
-  const exerciseId = 'exerciseId' in block.config ? block.config.exerciseId : '';
-  return <LearningBlockMount key={JSON.stringify([block.type, block.id, exerciseId])} {...props} />;
+function Listen({ text, request, onPlay, onInteraction }: { text: string; request: BlockAudioRequest; onPlay?: LearningBlockProps['onPlay']; onInteraction?: () => void }) {
+  return <Button label={text} tone="amber" onActivate={() => {
+    onPlay?.({ notes: [...request.notes], pattern: request.pattern, durationMs: request.durationMs });
+    onInteraction?.();
+  }} />;
+}
+
+/** Storybook and application render the same presentation and instrument controls. */
+export function LearningBlock({ inLesson = false, ...props }: LearningBlockProps) {
+  const { block, text = kitText, contentLanguage } = props;
+  return <div className={styles.host}>
+    <section className="learning-block" data-block-id={block.id} data-block-type={block.type} data-tone={block.type === 'feedback' ? block.config.tone : undefined}>
+      {!inLesson && <p className="kit-eyebrow">{text(block.type.replaceAll('-', ' '))}</p>}
+      <h2 lang={contentLanguage}>{block.title}</h2>
+      <BlockContent key={JSON.stringify([block.id, block.type])} {...props} inLesson={inLesson} />
+    </section>
+  </div>;
 }

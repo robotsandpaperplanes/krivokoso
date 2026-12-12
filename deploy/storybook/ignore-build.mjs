@@ -12,6 +12,8 @@ const inputs = [
   'package-lock.json',
   'tsconfig.storybook.json',
   'packages/ui-kit',
+  'packages/core',
+  'packages/platform',
   'ui/src',
   'curriculum',
   'docs/lesson-examples',

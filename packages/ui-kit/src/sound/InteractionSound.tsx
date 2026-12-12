@@ -1,13 +1,14 @@
 import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
-import { useScopedKitAudio } from './scopedAudio';
+import type { AudioCue, VoiceRequest } from '@nota/platform/audio';
+import { useScopedAudio } from './scopedAudio';
 
-export type InteractionCue = 'press' | 'switch' | 'detent';
+export type InteractionCue = AudioCue;
 
-interface InteractionSound {
+export interface InteractionSound {
   /** Request a cue from a successful user interaction. */
   play(cue: InteractionCue): void;
-  noteOn(note: { midi: number; timbre: 'piano' | 'guitar'; voiceId: string }): void;
+  noteOn(note: VoiceRequest): void;
   noteOff(note: { voiceId: string }): void;
 }
 
@@ -24,6 +25,10 @@ export interface InteractionSoundProviderProps {
 
 const SoundContext = createContext<InteractionSound>({ play() {}, noteOn() {}, noteOff() {} });
 
+export function InteractionSoundScope({ sound, children }: { sound: InteractionSound; children: ReactNode }) {
+  return <SoundContext.Provider value={sound}>{children}</SoundContext.Provider>;
+}
+
 /** Hosts own sound preferences. Controls make optional sound requests. */
 export function InteractionSoundProvider({
   children,
@@ -32,19 +37,13 @@ export function InteractionSoundProvider({
   volume = 65,
   feedback = true,
 }: InteractionSoundProviderProps) {
-  const audio = useScopedKitAudio({ muted: muted || !enabled, volume, feedback });
+  const audio = useScopedAudio({ muted: muted || !enabled, volume, feedback });
   const sound: InteractionSound = {
-    play(cue) {
-      if (feedback && volume > 0) audio.activate()?.effect(cue);
-    },
-    noteOn({ midi, timbre, voiceId }) {
-      if (volume > 0) audio.activate()?.startNote(midi, timbre, voiceId);
-    },
-    noteOff({ voiceId }) {
-      audio.active()?.endNote(voiceId);
-    },
+    play(cue) { audio.current?.cue(cue); },
+    noteOn(note) { audio.current?.noteOn(note); },
+    noteOff({ voiceId }) { audio.current?.noteOff(voiceId); },
   };
-  return <SoundContext.Provider value={sound}>{children}</SoundContext.Provider>;
+  return <InteractionSoundScope sound={sound}>{children}</InteractionSoundScope>;
 }
 
 export function useInteractionSound() {

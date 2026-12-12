@@ -29,8 +29,13 @@
   font-family: var(--nota-font-mono);
 }
 
-.host > :global(.learning-block) > p:empty {
-  display: none;
+.host > :global(.learning-block) > p,
+.host :global(.block-comparison) > :is(h3, p) {
+  margin: 0;
+}
+
+.host :is(:global(.block-hint), :global(.block-result)):empty {
+  position: absolute;
 }
 
 .host :global(.block-actions) {
@@ -45,10 +50,6 @@
   gap: var(--nota-space-2);
   padding-block-start: var(--nota-space-3);
   border-block-start: var(--nota-border-width) solid var(--nota-border);
-}
-
-.host :global(.block-comparison) > nota-button {
-  justify-self: start;
 }
 
 .host :global(.block-answer) {

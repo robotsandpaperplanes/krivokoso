@@ -1,2 +1,2 @@
-export { InteractionSoundProvider, useInteractionSound } from './InteractionSound';
-export type { InteractionCue, InteractionSoundProviderProps } from './InteractionSound';
+export { InteractionSoundProvider, InteractionSoundScope, useInteractionSound } from './InteractionSound';
+export type { InteractionCue, InteractionSound, InteractionSoundProviderProps } from './InteractionSound';

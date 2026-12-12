@@ -1,0 +1,13 @@
+{
+  "name": "@nota/platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./audio": "./src/audio.ts",
+    "./learner": "./src/learner.ts"
+  },
+  "dependencies": {
+    "@nota/core": "0.1.0"
+  }
+}

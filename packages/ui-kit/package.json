@@ -15,7 +15,9 @@
     "./vite/legacy-css": "./src/theme/legacy-css.ts"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0"
+    "@base-ui/react": "1.9.0",
+    "@nota/core": "0.1.0",
+    "@nota/platform": "0.1.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",

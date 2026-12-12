@@ -74,7 +74,20 @@ class NotaSegments extends NotaControl {
   get value() {return this.getAttribute('value')??this.options[0]?.value;}
   set value(value) {this.setAttribute('value',value);}
   render() {this.innerHTML=`<div class="nk-segments" role="radiogroup" aria-label="${escapeText(this.label)}">${this.options.map(o=>`<button class="nk-segment nk-hit" type="button" role="radio" data-value="${escapeText(o.value)}"><span class="nk-segment-light" aria-hidden="true"></span><span class="nk-segment-text">${escapeText(o.label)}</span></button>`).join('')}</div>`;}
-  sync() {this.querySelector('[role=radiogroup]')?.setAttribute('aria-label',this.label);this.querySelectorAll('button').forEach(b=>{const option=this.options.find(o=>o.value===b.dataset.value);b.querySelector('.nk-segment-text').textContent=this.id==='chord-segments'?kitSpelling(option.label):kitText(option.label);const selected=b.dataset.value===this.value;b.setAttribute('aria-checked',String(selected));b.tabIndex=selected?0:-1;b.disabled=this.disabled;});}
+  sync() {
+    this.querySelector('[role=radiogroup]')?.setAttribute('aria-label', this.label);
+    const options = this.options;
+    const value = this.value;
+    this.querySelectorAll('button').forEach((button, index) => {
+      const option = options.find(item => item.value === button.dataset.value);
+      button.querySelector('.nk-segment-text').textContent = this.id === 'chord-segments' ? kitSpelling(option.label) : kitText(option.label);
+      const selected = button.dataset.value === value;
+      button.setAttribute('aria-checked', String(selected));
+      // An unanswered question still needs a keyboard entry point.
+      button.tabIndex = selected || (value === '' && index === 0) ? 0 : -1;
+      button.disabled = this.disabled;
+    });
+  }
   choose(button) {if(!button||this.disabled||button.dataset.value===this.value)return;this.value=button.dataset.value;this.emit('input',{value:this.value});this.emit('change',{value:this.value});}
   bind() {
     this.on(this,'click',e=>this.choose(e.target.closest('button')));

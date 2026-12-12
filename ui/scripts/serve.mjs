@@ -18,6 +18,7 @@ function resolvePage(pathname) {
   if (/^\/student\/playground(?:\/[a-z0-9-]+)?\/?$/.test(pathname)) return '/courses.html';
   const page = pathname.replace(/^\//, '').replace(/\/?$/, '').replace(/\.html$/, '');
   if (pages.has(page)) return `/${page}.html`;
+  if (/^\/packages\/(core|platform)\/src\/[a-z-]+\.js$/.test(pathname)) return pathname;
   if (pathname === '/favicon.svg' || /^\/src\/[^/]+\.(js|css|webp|woff2)$/.test(pathname)) return pathname;
   if (/^\/src\/fonts\/[a-z-]+\.ttf$/.test(pathname)) return pathname;
   return null;
@@ -35,8 +36,9 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': types['.js'], 'Cache-Control': 'no-store' }).end(await readFile(accountSDKPath()));
       return;
     }
-    const path = resolve(root, `.${route}`);
-    if (!path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
+    const base = route.startsWith('/packages/') ? resolve(root, '..') : root;
+    const path = resolve(base, `.${route}`);
+    if (!path.startsWith(base + sep)) { res.writeHead(403).end(); return; }
     if (!(await stat(path)).isFile()) { res.writeHead(404).end('Not found'); return; }
     res.writeHead(200, { 'Content-Type': types[extname(path)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(await readFile(path));

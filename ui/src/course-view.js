@@ -30,10 +30,16 @@ function localized(value, locale) {
   return typeof value === 'string' ? value : value?.[locale] ?? value?.en ?? '';
 }
 
-function coursePresentation(course, locale, surface, tile) {
+function localizedElement(tag, className, value, locale, contentLanguage) {
+  const item = element(tag, className, localized(value, locale));
+  if (contentLanguage) item.lang = typeof value === 'string' ? contentLanguage : value?.[locale] != null ? locale : 'en';
+  return item;
+}
+
+function coursePresentation(course, locale, surface, tile, contentLanguage) {
   const copy = courseCopy[locale] ?? courseCopy.en;
-  const title = element(tile ? 'h2' : 'h1', 'course-title', localized(course.title, locale));
-  const description = element('p', 'course-description', localized(course.description ?? course.summary, locale));
+  const title = localizedElement(tile ? 'h2' : 'h1', 'course-title', course.title, locale, contentLanguage);
+  const description = localizedElement('p', 'course-description', course.description ?? course.summary, locale, contentLanguage);
   const progress = element('progress', 'course-progress');
   const completed = course.completedLessons ?? course.completed ?? 0;
   const total = course.totalLessons ?? course.total ?? course.lessons?.length ?? 0;
@@ -49,8 +55,8 @@ function coursePresentation(course, locale, surface, tile) {
   content.append(title, description, progress);
   if (!tile) {
     title.tabIndex = -1;
-    const introduction = localized(course.introduction, locale);
-    if (introduction) content.append(element('p', 'course-introduction', introduction));
+    const introduction = localizedElement('p', 'course-introduction', course.introduction, locale, contentLanguage);
+    if (introduction.textContent) content.append(introduction);
   }
 
   const image = element('img', 'course-illustration');
@@ -67,15 +73,15 @@ function coursePresentation(course, locale, surface, tile) {
   return image.hasAttribute('src') ? [content, image] : [content];
 }
 
-export function renderCourseTile({ course, locale = 'en', href }) {
+export function renderCourseTile({ course, locale = 'en', href, contentLanguage = '' }) {
   const tile = element('a', 'course-surface course-tile');
   tile.dataset.workspaceItem = course.id;
   tile.href = href;
-  tile.append(...coursePresentation(course, locale, tile, true));
+  tile.append(...coursePresentation(course, locale, tile, true, contentLanguage));
   return tile;
 }
 
-export function renderLessonPath({ course, locale = 'en', lessonHref }) {
+export function renderLessonPath({ course, locale = 'en', lessonHref, contentLanguage = '' }) {
   const copy = courseCopy[locale] ?? courseCopy.en;
   const path = element('ol', 'course-path');
   path.setAttribute('role', 'list');
@@ -90,7 +96,7 @@ export function renderLessonPath({ course, locale = 'en', lessonHref }) {
     if (status === 'locked') entry.setAttribute('aria-disabled', 'true');
     const mark = element('span', 'course-path-mark');
     mark.setAttribute('aria-hidden', 'true');
-    const title = element('span', 'course-path-title', localized(lesson.title, locale));
+    const title = localizedElement('span', 'course-path-title', lesson.title, locale, contentLanguage);
     const state = element('span', 'course-sr-only', `, ${copy[status] ?? copy.available}`);
     row.dataset.status = status;
     entry.append(mark, title, state);
@@ -101,13 +107,13 @@ export function renderLessonPath({ course, locale = 'en', lessonHref }) {
   return path;
 }
 
-export function renderCourseDetails({ course, locale = 'en', lessonHref }) {
-  const main = element('main', 'course-main course-surface course-details');
-  main.dataset.workspaceItem = course.id;
+export function renderCourseDetails({ course, locale = 'en', lessonHref, embedded = false, contentLanguage = '' }) {
+  const surface = element(embedded ? 'div' : 'main', 'course-main course-surface course-details');
+  surface.dataset.workspaceItem = course.id;
   const hero = element('section', 'course-hero');
-  hero.append(...coursePresentation(course, locale, main, false));
-  main.append(hero, renderLessonPath({ course, locale, lessonHref }));
-  return main;
+  hero.append(...coursePresentation(course, locale, surface, false, contentLanguage));
+  surface.append(hero, renderLessonPath({ course, locale, lessonHref, contentLanguage }));
+  return surface;
 }
 
 export function renderWorkspaceHeader({ links, currentId, label, backLabel }) {

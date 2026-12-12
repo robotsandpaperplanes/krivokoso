@@ -1,15 +1,15 @@
-import { useScopedKitAudio } from '../sound/scopedAudio';
+import { useScopedAudio } from '../sound/scopedAudio';
 import type { InstrumentNoteOff, InstrumentNoteOn } from './Instrument';
 import type { RhythmBeat } from './RhythmPad';
 
 export function useStoryAudio(enabled: boolean) {
-  const audio = useScopedKitAudio({ muted: !enabled, volume: 65, feedback: true });
+  const audio = useScopedAudio({ muted: !enabled, volume: 65, feedback: true });
   return {
-    noteOn({ midi, timbre, voiceId }: InstrumentNoteOn) { audio.activate()?.startNote(midi, timbre, voiceId); },
-    noteOff({ voiceId }: InstrumentNoteOff) { audio.active()?.endNote(voiceId); },
-    unlock() { audio.activate()?.ensure(); },
-    strike() { audio.activate()?.drum(); },
-    beat({ accent, delay }: RhythmBeat) { audio.active()?.beat(accent, delay); },
+    noteOn(note: InstrumentNoteOn) { audio.current?.noteOn(note); },
+    noteOff({ voiceId }: InstrumentNoteOff) { audio.current?.noteOff(voiceId); },
+    unlock() { audio.current?.prepare(); },
+    strike() { audio.current?.drum(); },
+    beat({ accent, delay }: RhythmBeat) { audio.current?.beat(accent, delay); },
   };
 }
 
