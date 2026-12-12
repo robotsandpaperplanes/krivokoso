@@ -1,30 +1,7 @@
 import { getKitPreferences, kitText } from './kit-i18n.js';
 import { lessons as legacyLessons, readLegacyProgress } from './music.js';
-import { pilotCatalog } from './pilot-content.js';
+import { pilotCatalog, pilotRussian, pilotIntroduction } from './pilot-content.js';
 import { PilotProgress } from './pilot-progress.js';
-
-const pilotRussian = {
-  title: 'Учимся слышать и строить мажорные и минорные трезвучия',
-  description: 'Десять коротких уроков о том, как различать на слух, объяснять и строить мажорные и минорные трезвучия из интервалов.',
-  lessons: {
-    'pilot-01-baseline': 'Что вы уже слышите и умеете строить?',
-    'pilot-02-pitch-distance': 'Ноты и расстояния между ними',
-    'pilot-03-two-thirds': 'Два вида терции',
-    'pilot-04-major-triad': 'Постройте до-мажорное трезвучие',
-    'pilot-05-hear-quality': 'Услышьте разницу',
-    'pilot-06-minor-triad': 'Измените одну ноту',
-    'pilot-07-new-root': 'Перенесите схему на соль',
-    'pilot-08-retrieve': 'Вспомните звучание и строение',
-    'pilot-09-apply': 'Объясните и исправьте аккорд',
-    'pilot-10-final': 'Что вы теперь слышите и умеете строить?',
-  },
-};
-
-const pilotIntroduction = {
-  en: 'Start by listening to the distance between two notes. Use thirds and fifths to build triads, then move them to new roots and hear how changing the third changes the chord.',
-  ru: 'Прислушайтесь к расстоянию между двумя нотами. Постройте трезвучия из терций и квинт, перенесите их на другие ноты и послушайте, как изменение терции меняет звучание аккорда.',
-  es: 'Escucha primero la distancia entre dos notas. Usa terceras y quintas para construir tríadas, llévalas a otras fundamentales y escucha cómo cambia el acorde al modificar la tercera.',
-};
 
 const legacyCourses = [
   {

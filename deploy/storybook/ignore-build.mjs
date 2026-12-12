@@ -16,6 +16,7 @@ const inputs = [
   'packages/platform',
   'ui/src',
   'curriculum',
+  'scripts/check-content.mjs',
   'docs/lesson-examples',
   'deploy/storybook',
 ];

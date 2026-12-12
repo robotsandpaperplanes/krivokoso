@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "readerVersion": 1,
+  "releaseVersion": "1.0.0",
+  "status": "published",
+  "classification": "approved",
+  "courseId": "major-minor-triads-pilot",
+  "catalogVersion": 1,
+  "source": "pilot.json",
+  "locale": "en",
+  "illustration": "ui/src/course-triads.webp",
+  "sources": [
+    "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28",
+    "curriculum/DECISIONS.md#nota-v2-pilot-migration--2026-12-12"
+  ],
+  "lessons": [
+    {
+      "id": "pilot-01-baseline",
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "pilot-02-pitch-distance",
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "pilot-03-two-thirds",
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "pilot-04-major-triad",
+      "contentVersion": "1.0.0",
+      "alternateInstrument": true
+    },
+    {
+      "id": "pilot-05-hear-quality",
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "pilot-06-minor-triad",
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "pilot-07-new-root",
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "pilot-08-retrieve",
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "pilot-09-apply",
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "pilot-10-final",
+      "contentVersion": "1.0.0"
+    }
+  ],
+  "overlays": "locales.json"
+}

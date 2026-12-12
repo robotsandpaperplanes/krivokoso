@@ -7,20 +7,21 @@
   "scripts": {
     "dev": "npm --prefix ui run dev --",
     "start": "npm run dev",
-    "check": "npm --prefix ui run check",
+    "check": "node scripts/check-content.mjs && npm --prefix ui run check",
     "test": "npm --prefix ui test",
-    "build": "npm --prefix ui run build",
+    "build": "node scripts/check-content.mjs && npm --prefix ui run build",
     "storybook": "storybook dev -p 6006",
-    "build:storybook": "storybook build -o storybook-static",
+    "build:storybook": "node scripts/check-content.mjs && storybook build -o storybook-static",
     "check:storybook": "tsc --noEmit -p tsconfig.storybook.json",
     "test:storybook": "node scripts/test-storybook.mjs",
     "dev:v2": "npm --workspace @nota/web run dev --",
-    "build:v2": "npm --workspace @nota/web run build --",
+    "build:v2": "node scripts/check-content.mjs && npm --workspace @nota/web run build --",
     "check:v2": "npm --workspace @nota/web run check",
     "preview:v2": "npm --workspace @nota/web run preview --",
     "build:vercel": "npm run build && npm run build:v2",
     "test:v2": "node --experimental-strip-types --test packages/core/test/*.test.mjs packages/platform/test/*.test.mjs",
-    "test:v2:browser": "node scripts/test-v2.mjs"
+    "test:v2:browser": "node scripts/test-v2.mjs",
+    "check:content": "node scripts/check-content.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.108.0"

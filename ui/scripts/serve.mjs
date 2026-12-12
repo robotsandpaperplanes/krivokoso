@@ -10,9 +10,10 @@ const port = Number(values.port ?? process.env.PORT ?? 5173);
 const host = values.host ?? '127.0.0.1';
 const accountConfig = accountBuildConfig();
 const pages = new Set(['index', 'about', 'library', 'kit', 'playground', 'student', 'pilot', 'lesson', 'courses', 'experimental-courses']);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
+const types = { '.json': 'application/json', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 
 function resolvePage(pathname) {
+  if (pathname === '/curriculum/content/pilot.json' || pathname === '/curriculum/content/locales.json') return pathname;
   if (pathname === '/') return '/index.html';
   if (/^\/courses\/[a-z0-9-]+\/?$/.test(pathname)) return '/courses.html';
   if (/^\/student\/playground(?:\/[a-z0-9-]+)?\/?$/.test(pathname)) return '/courses.html';
@@ -36,7 +37,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': types['.js'], 'Cache-Control': 'no-store' }).end(await readFile(accountSDKPath()));
       return;
     }
-    const base = route.startsWith('/packages/') ? resolve(root, '..') : root;
+    const base = route.startsWith('/packages/') || route.startsWith('/curriculum/') ? resolve(root, '..') : root;
     const path = resolve(base, `.${route}`);
     if (!path.startsWith(base + sep)) { res.writeHead(403).end(); return; }
     if (!(await stat(path)).isFile()) { res.writeHead(404).end('Not found'); return; }
