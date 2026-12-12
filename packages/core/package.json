@@ -1,0 +1,13 @@
+{
+  "name": "@nota/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./content": "./src/content.ts",
+    "./lesson": "./src/session.ts",
+    "./learning": "./src/learning.ts",
+    "./music": "./src/music.js",
+    "./contracts": "./src/learning-contracts.d.ts"
+  }
+}

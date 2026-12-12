@@ -1,0 +1,202 @@
+import { Component, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { lessonVersionKey } from '@nota/core/content';
+import { pilotLearningPolicy } from '@nota/core/learning';
+import { createBrowserAudio, type AudioService } from '@nota/platform/audio';
+import {
+  defaultPreferences, localGuest, openBrowserLearnerRepository,
+  type LearnerDocument, type LearnerRepository, type Preferences,
+} from '@nota/platform/learner';
+import { Button, Dialog, Select, SteppedFader, Switch } from '@nota/ui-kit/primitives';
+import { CourseDetails, CourseTile } from '@nota/ui-kit/patterns';
+import { InteractionSoundScope } from '@nota/ui-kit/sound';
+import { alternateInstruments, course } from './catalog';
+import { initializeLocale, translator } from './i18n';
+import { createLessonWriter } from './lesson-writer';
+import { LessonPage, type LessonPageProps } from './lesson-page';
+import { coursesUrl, courseUrl, followLink, lessonUrl, useRoute } from './routes';
+import '@nota/ui-kit/legacy.css';
+import '@nota/ui-kit/theme.css';
+import './shell.css';
+
+const initialText = translator(defaultPreferences.language);
+
+class PageBoundary extends Component<{ children: ReactNode; text: typeof initialText }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    const { children, text } = this.props;
+    if (!this.state.failed) return children;
+    return <><h1 tabIndex={-1}>{text('pageUnavailable')}</h1><p role="alert">{text('pageLoadError')}</p>
+      <a className="back-link" href={coursesUrl}>{text('backToCourses')}</a></>;
+  }
+}
+
+interface Services { repository: LearnerRepository; audio: AudioService; document: LearnerDocument; }
+
+function audioSettings(preferences: Preferences) {
+  return { muted: !preferences.sound, volume: preferences.volume, feedback: preferences.feedback };
+}
+
+function Bootstrap() {
+  const [services, setServices] = useState<Services>();
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let disposed = false;
+    let repository: LearnerRepository | undefined;
+    let audio: AudioService | undefined;
+    async function initialize() {
+      try {
+        repository = await openBrowserLearnerRepository(await localGuest.current());
+        if (disposed) { repository.dispose(); return; }
+        const document = await repository.read();
+        if (disposed) return;
+        initializeLocale(document.preferences);
+        audio = createBrowserAudio(audioSettings(document.preferences));
+        setServices({ repository, audio, document });
+      } catch (error) {
+        repository?.dispose();
+        if (!disposed) { console.error(error); setFailed(true); }
+      }
+    }
+    void initialize();
+    return () => { disposed = true; audio?.dispose(); repository?.dispose(); };
+  }, [retry]);
+
+  if (services) return <Workspace services={services} />;
+  return <div className="nota-theme nota-legacy application" data-nota-theme="dark"><main className="workspace">
+    {failed ? <><h1>{initialText('pageUnavailable')}</h1>
+      <p role="alert">{initialText('pageLoadError')}</p>
+      <Button label={initialText('tryAgain')} onActivate={() => { setFailed(false); setRetry(current => current + 1); }} />
+    </> : <p role="status">{initialText('loadingNota')}</p>}
+  </main></div>;
+}
+
+function Workspace({ services }: { services: Services }) {
+  const [learner, setLearner] = useState(services.document);
+  const [writer] = useState(() => createLessonWriter(services.repository));
+  const [preferencesOpen, openPreferences] = useState(false);
+  const [preferencesError, setPreferencesError] = useState(false);
+  const [audioError, setAudioError] = useState(false);
+  const route = useRoute();
+  const main = useRef<HTMLElement>(null);
+  const initialRoute = useRef(true);
+  const { preferences } = learner;
+  const text = translator(preferences.language);
+  const lesson = route.page === 'lesson' ? route.lesson : undefined;
+  const lessonId = lesson?.id;
+  const { audio, repository } = services;
+
+  useLayoutEffect(() => {
+    document.title = `${lesson?.title ?? (route.page === 'course' ? course.title : translator(preferences.language)('courses'))} · Nota`;
+  }, [route.page, lesson, preferences.language]);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+    if (!initialRoute.current) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+    initialRoute.current = false;
+    return () => audio.stop();
+  }, [route.page, lessonId, audio]);
+
+  useEffect(() => {
+    const unavailable = () => setAudioError(true);
+    window.addEventListener('nota-audio-error', unavailable);
+    return () => window.removeEventListener('nota-audio-error', unavailable);
+  }, []);
+
+  function updatePreferences(patch: Partial<Preferences>, persist = true) {
+    const next = { ...preferences, ...patch };
+    if ('language' in patch || 'notation' in patch) initializeLocale(next);
+    audio.configure(audioSettings(next));
+    setLearner(current => ({ ...current, preferences: { ...current.preferences, ...patch } }));
+    if (persist) {
+      setPreferencesError(false);
+      void repository.savePreferences(patch).catch(() => setPreferencesError(true));
+    }
+  }
+
+  const onSaved: LessonPageProps['onSaved'] = (session, revision, completedAt) => {
+    const key = lessonVersionKey({ id: session.lessonId, contentVersion: session.contentVersion });
+    setLearner(current => ({
+      ...current,
+      sessions: { ...current.sessions, [key]: session },
+      attempts: { ...current.attempts, ...Object.fromEntries(session.attempts.map(attempt => [attempt.attemptId, {
+        ...attempt, lessonId: session.lessonId, contentVersion: session.contentVersion,
+      }])) },
+      revisions: { ...current.revisions, [key]: revision },
+      completions: completedAt && !current.completions[key] ? {
+        ...current.completions,
+        [key]: { lessonId: session.lessonId, contentVersion: session.contentVersion, runId: session.runId, completedAt },
+      } : current.completions,
+    }));
+  };
+
+  function navigate(event: MouseEvent) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest('a[href]');
+    const href = link?.getAttribute('href');
+    if (!href?.startsWith(import.meta.env.BASE_URL) || link?.hasAttribute('target')) return;
+    event.preventDefault();
+    followLink(href);
+  }
+
+  const lessons = course.lessons.map(item => ({
+    id: item.id,
+    title: item.title,
+    state: pilotLearningPolicy.lessonStatus(item, learner),
+    href: lessonUrl(item.id),
+  }));
+  const courseModel = { ...course, lessons, completed: lessons.filter(item => item.state === 'completed').length, total: lessons.length };
+
+  return <InteractionSoundScope sound={{ play: audio.cue, noteOn: audio.noteOn, noteOff: ({ voiceId }) => audio.noteOff(voiceId) }}>
+    <div className="nota-theme nota-legacy application" data-nota-theme={preferences.theme} lang={preferences.language} onClick={navigate}>
+      <a className="skip-link" href="#main">{text('skipToContent')}</a>
+      <header className="app-header">
+        <div className="app-header-inner">
+          <a className="wordmark" href={coursesUrl} aria-label={`Nota · ${text('courses')}`}>Nota<span aria-hidden="true">.</span></a>
+          <Button label={text('preferences')} tone="dark" onActivate={() => openPreferences(true)} />
+        </div>
+      </header>
+      <main className="workspace" id="main" tabIndex={-1} ref={main}>
+        <PageBoundary key={`${route.page}:${lessonId ?? ''}`} text={text}>
+          {route.page === 'courses' && <><h1 tabIndex={-1}>{text('courses')}</h1>
+            <div className="course-grid"><CourseTile contentLanguage="en" course={courseModel} locale={preferences.language} href={courseUrl} /></div>
+          </>}
+          {route.page === 'course' && <>
+            <a className="back-link" href={coursesUrl}>← {text('backToCourses')}</a>
+            <p className="preview-note">{text('lessonsInThisPreview')}</p>
+            <CourseDetails embedded contentLanguage="en" course={courseModel} locale={preferences.language} />
+          </>}
+          {lesson && <LessonPage key={lesson.id} lesson={lesson} document={learner} writer={writer} instrument={alternateInstruments.has(lesson.id) ? preferences.instrument : undefined} audio={audio} language={preferences.language} text={text} onSaved={onSaved} />}
+          {route.page === 'missing' && <><h1 tabIndex={-1}>{text('pageUnavailable')}</h1><a className="back-link" href={coursesUrl}>{text('backToCourses')}</a></>}
+        </PageBoundary>
+        {audioError && <p role="status">{text('audioUnavailable')}</p>}
+      </main>
+      <Dialog open={preferencesOpen} title={text('preferences')} onOpenChange={openPreferences}>
+        <div className="preferences-fields">
+          <Select label={text('theme')} value={preferences.theme} options={[{ value: 'dark', label: text('dark') }, { value: 'light', label: text('light') }]}
+            onValueChange={value => { if (value === 'dark' || value === 'light') updatePreferences({ theme: value }); }} />
+          <Select label={text('language')} value={preferences.language} options={[{ value: 'en', label: 'English' }, { value: 'ru', label: 'Русский' }, { value: 'es', label: 'Español' }]}
+            onValueChange={value => { if (value === 'en' || value === 'ru' || value === 'es') updatePreferences({ language: value }); }} />
+          <Select label={text('noteNames')} value={preferences.notation} options={[{ value: 'letters', label: text('letters') }, { value: 'solfege', label: text('solfege') }]}
+            onValueChange={value => { if (value === 'letters' || value === 'solfege') updatePreferences({ notation: value }); }} />
+          <Select label={text('instrument')} value={preferences.instrument ?? 'piano'} options={[{ value: 'piano', label: text('piano') }, { value: 'fretboard', label: text('guitar') }]}
+            onValueChange={value => { if (value === 'piano' || value === 'fretboard') { audio.stop(); updatePreferences({ instrument: value }); } }} />
+          <div className="preferences-audio">
+            <div className="preferences-switches">
+              <Switch label={text('sound')} checked={preferences.sound} onCheckedChange={sound => updatePreferences({ sound })} />
+              <Switch label={text('interfaceSounds')} checked={preferences.feedback} onCheckedChange={feedback => updatePreferences({ feedback })} />
+            </div>
+            <SteppedFader label={text('outputLevel')} min={0} max={100} step={1} value={preferences.volume}
+              onValueInput={({ value }) => updatePreferences({ volume: value }, false)} onValueChange={({ value }) => updatePreferences({ volume: value })} />
+          </div>
+          {preferencesError && <p role="alert">{text('preferencesSaveError')}</p>}
+          <Button label={text('close')} tone="dark" onActivate={() => openPreferences(false)} />
+        </div>
+      </Dialog>
+    </div>
+  </InteractionSoundScope>;
+}
+
+createRoot(document.getElementById('root')!).render(<Bootstrap />);

@@ -20,6 +20,11 @@
 - Keep synthesis outside rendering. Apply [interaction and sound](docs/design-system/INTERACTION_SOUND.md) decisions through the canonical sound port. Musical rules, progression, authentication, and persistence stay with their existing owners.
 - Run the Storybook type check, static build and browser verification for V2 UI changes. For changes shared with the prototype, also run the root app checks and smoke-test its normal routes.
 
+## Nota V2 application
+
+- Use `apps/web` for learner composition, `packages/core` for pure domain rules, and `packages/platform` for audio, identity and persistence adapters. See the [module contracts](docs/architecture/MODULE_CONTRACTS.md) and [migration inventory](docs/architecture/MIGRATION_PLAN.md) before changing a shared boundary.
+- Build the combined production output with `npm run build:vercel`. Use `npm run check:v2`, `npm run test:v2` and `npm run test:v2:browser` for the V2 entry. Verify the Storybook and legacy lanes when editing their shared modules.
+
 ## Coordinator and delegation
 
 The primary Codex agent is the project coordinator and integration owner. It scopes work, resolves dependencies using the implementation plan, assigns file ownership, reviews specialist results and owns final integration and verification. Delegate only when specialization or independent parallel work provides a clear benefit; handle small tasks directly. Specialists report to the primary agent and do not delegate further.

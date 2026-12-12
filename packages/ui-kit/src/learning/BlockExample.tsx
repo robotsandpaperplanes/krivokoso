@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { KitAudio } from '../../../../ui/src/kit-audio.js';
-import { LearningBlock, type BlockAudioRequest, type LearningBlockProps, type LearningBlockText } from './LearningBlock';
+import { useScopedAudio } from '../sound/scopedAudio';
+import { LearningBlock, type LearningBlockProps, type LearningBlockText } from './LearningBlock';
 
 const russian: Readonly<Record<string, string>> = {
   'introduction': 'введение',
@@ -41,61 +40,20 @@ type BlockExampleProps = Pick<LearningBlockProps, 'block' | 'exercises' | 'onAtt
   compact?: boolean;
 };
 
-/** Story-only audio adapter. Creation and playback use the existing KitAudio service. */
+/** Story-local playback and cleanup use the same service as the application. */
 export function BlockExample({ language, compact, ...props }: BlockExampleProps) {
-  const engine = useRef<KitAudio>(null);
-  const timers = useRef(new Set<number>());
-  const audio = () => engine.current ??= new KitAudio();
-  const stop = useCallback(() => {
-    timers.current.forEach(timer => window.clearTimeout(timer));
-    timers.current.clear();
-    engine.current?.stopAll();
-  }, []);
-
-  useEffect(() => {
-    const lifecycle = new AbortController();
-    window.addEventListener('blur', stop, { signal: lifecycle.signal });
-    window.addEventListener('pagehide', stop, { signal: lifecycle.signal });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stop();
-    }, { signal: lifecycle.signal });
-    return () => {
-      lifecycle.abort();
-      stop();
-      const context = engine.current?.context as AudioContext | null | undefined;
-      if (context && context.state !== 'closed') void context.close().catch(() => undefined);
-      engine.current = null;
-    };
-  }, [stop]);
-
-  function play({ notes, pattern, durationMs }: BlockAudioRequest) {
-    stop();
-    const service = audio();
-    if (!service.ensure()) return;
-    notes.forEach((note, index) => {
-      const delay = pattern === 'sequence' ? index * durationMs : 0;
-      if (delay === 0) {
-        service.note(note, 'piano', durationMs);
-        return;
-      }
-      const timer = window.setTimeout(() => {
-        timers.current.delete(timer);
-        service.note(note, 'piano', durationMs);
-      }, delay);
-      timers.current.add(timer);
-    });
-  }
+  const audio = useScopedAudio({ muted: false, volume: 65, feedback: true });
 
   return (
     <div lang={language} style={compact ? { maxInlineSize: '24rem' } : undefined}>
       <LearningBlock
         {...props}
         text={language === 'ru' ? russianBlockText : undefined}
-        onPlay={play}
-        onStartPlayback={() => audio().ensure()}
-        onStopPlayback={stop}
-        onNoteOn={({ midi, timbre, voiceId }) => audio().startNote(midi, timbre, voiceId)}
-        onNoteOff={({ voiceId }) => engine.current?.endNote(voiceId)}
+        onPlay={request => audio.current?.play(request)}
+        onStartPlayback={() => audio.current?.prepare()}
+        onStopPlayback={() => audio.current?.stop()}
+        onNoteOn={note => audio.current?.noteOn(note)}
+        onNoteOff={({ voiceId }) => audio.current?.noteOff(voiceId)}
       />
     </div>
   );

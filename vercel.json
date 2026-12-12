@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build:vercel",
   "outputDirectory": "ui/dist",
   "rewrites": [
     { "source": "/about", "destination": "/about.html" },
@@ -14,6 +14,9 @@
     { "source": "/playground", "destination": "/playground.html" },
     { "source": "/library", "destination": "/library.html" },
     { "source": "/kit", "destination": "/kit.html" },
-    { "source": "/lesson", "destination": "/lesson.html" }
+    { "source": "/lesson", "destination": "/lesson.html" },
+    { "source": "/v2", "destination": "/v2/index.html" },
+    { "source": "/v2/courses", "destination": "/v2/index.html" },
+    { "source": "/v2/courses/:path*", "destination": "/v2/index.html" }
   ]
 }

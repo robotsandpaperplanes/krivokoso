@@ -13,13 +13,23 @@
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build -o storybook-static",
     "check:storybook": "tsc --noEmit -p tsconfig.storybook.json",
-    "test:storybook": "node scripts/test-storybook.mjs"
+    "test:storybook": "node scripts/test-storybook.mjs",
+    "dev:v2": "npm --workspace @nota/web run dev --",
+    "build:v2": "npm --workspace @nota/web run build --",
+    "check:v2": "npm --workspace @nota/web run check",
+    "preview:v2": "npm --workspace @nota/web run preview --",
+    "build:vercel": "npm run build && npm run build:v2",
+    "test:v2": "node --experimental-strip-types --test packages/core/test/*.test.mjs packages/platform/test/*.test.mjs",
+    "test:v2:browser": "node scripts/test-v2.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.108.0"
   },
   "workspaces": [
-    "packages/ui-kit"
+    "packages/ui-kit",
+    "packages/core",
+    "packages/platform",
+    "apps/web"
   ],
   "devDependencies": {
     "@storybook/addon-a11y": "10.6.10",
