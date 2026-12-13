@@ -61,7 +61,6 @@ body { margin: 0; }
   text-underline-offset: .22em;
 }
 
-.preview-note,
 .lesson-progress,
 .save-state {
   color: var(--nota-text-muted);

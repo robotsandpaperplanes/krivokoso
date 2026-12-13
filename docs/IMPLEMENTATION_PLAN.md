@@ -2,6 +2,10 @@
 
 The migration foundation uses the existing lesson room as the reference for modern lesson integration, with the workshop for component verification and the original app for legacy behavior. The steps below are recommendations. The [curriculum decision register](../curriculum/DECISIONS.md) captures approval status, and the [content inventory](../curriculum/content/README.md) captures recovered examples.
 
+## V2 Pilot status
+
+The full approved course now uses the [versioned release](architecture/CONTENT_SCHEMA.md) and generic renderer. See the [migration plan](architecture/MIGRATION_PLAN.md) for the remaining compatibility work and [verification](architecture/VERIFICATION.md) for current evidence. Earlier prototype gaps below record planning context.
+
 ## Gaps and decisions
 
 | Area | Evidence and open decision |

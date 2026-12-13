@@ -1,0 +1,2802 @@
+{
+  "catalogVersion": 1,
+  "id": "major-minor-triads-pilot",
+  "title": "Hear and build major and minor triads",
+  "description": "Ten short lessons to hear, explain and build major and minor triads from intervals.",
+  "objectives": [
+    "Locate roots on a labeled piano and measure intervals in semitones.",
+    "Construct major and minor triads from a root, third and fifth.",
+    "Hear a changed third and apply the construction rule to new roots."
+  ],
+  "advisorySchedule": [
+    {
+      "day": 1,
+      "lessonIds": [
+        "pilot-01-baseline",
+        "pilot-02-pitch-distance"
+      ]
+    },
+    {
+      "day": 2,
+      "lessonIds": [
+        "pilot-03-two-thirds"
+      ]
+    },
+    {
+      "day": 3,
+      "lessonIds": [
+        "pilot-04-major-triad"
+      ]
+    },
+    {
+      "day": 5,
+      "lessonIds": [
+        "pilot-05-hear-quality",
+        "pilot-06-minor-triad"
+      ]
+    },
+    {
+      "day": 7,
+      "lessonIds": [
+        "pilot-07-new-root"
+      ]
+    },
+    {
+      "day": 9,
+      "lessonIds": [
+        "pilot-08-retrieve"
+      ]
+    },
+    {
+      "day": 10,
+      "lessonIds": [
+        "pilot-09-apply"
+      ]
+    },
+    {
+      "day": 12,
+      "lessonIds": [
+        "pilot-10-final"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-01-baseline",
+      "title": "What do you hear and build?",
+      "description": "Try four starting-point tasks before the course teaches their answers.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Use a labeled piano to locate a pitch.",
+        "Play an ordered interval and build a major triad.",
+        "Hear which of two chord clips lowers its middle note."
+      ],
+      "estimatedDurationMinutes": 6,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "intro",
+          "type": "introduction",
+          "title": "A starting point",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Try these tasks with what you already know. This is a starting point, not a grade. You can retry after feedback. The piano labels keys, and Check submits your selection."
+          }
+        },
+        {
+          "id": "controls",
+          "type": "interactive-demonstration",
+          "title": "Try the piano",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Tap or click any key to see how the piano responds. Use Clear to change a later answer. This step does not test a note name.",
+            "component": "piano"
+          }
+        },
+        {
+          "id": "pitch",
+          "type": "knowledge-check",
+          "title": "Find a pitch",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "pitch"
+          }
+        },
+        {
+          "id": "interval",
+          "type": "knowledge-check",
+          "title": "Play two notes in order",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "interval"
+          }
+        },
+        {
+          "id": "triad",
+          "type": "knowledge-check",
+          "title": "Build a major triad",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "triad"
+          }
+        },
+        {
+          "id": "clips",
+          "type": "comparison",
+          "title": "Listen to both clips",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play both neutral clips. Notice whether one middle pitch moves downward.",
+            "examples": [
+              {
+                "label": "Clip A",
+                "text": "Play Clip A",
+                "notes": [
+                  60,
+                  64,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              },
+              {
+                "label": "Clip B",
+                "text": "Play Clip B",
+                "notes": [
+                  60,
+                  63,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              }
+            ]
+          }
+        },
+        {
+          "id": "ear",
+          "type": "knowledge-check",
+          "title": "Which clip lowers the middle note?",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "ear"
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "Starting point recorded",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Your first submissions are saved separately from retries. Next, you will learn the note and interval patterns behind these tasks."
+          }
+        }
+      ],
+      "exercises": {
+        "pitch": {
+          "id": "pitch",
+          "type": "note-selection",
+          "objective": "Locate a labeled pitch.",
+          "instructions": "Select a C on the piano, then Check.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 1
+          },
+          "answer": [
+            60
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "C is the white key immediately left of a pair of black keys.",
+            "incorrect": "Find a key labeled C, immediately left of a pair of black keys."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "interval": {
+          "id": "interval",
+          "type": "note-selection",
+          "objective": "Play an ordered interval.",
+          "instructions": "Play C4, then E4 above it, in that order.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "midi-sequence",
+            "count": 2
+          },
+          "answer": [
+            60,
+            64
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "C4 to E4 is a major third of four semitones.",
+            "incorrect": "Start at C4 and count four adjacent piano-key steps upward to E4. The order matters."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "triad": {
+          "id": "triad",
+          "type": "note-selection",
+          "objective": "Build a major triad.",
+          "instructions": "Select the three notes of a major triad rooted on C.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            60,
+            64,
+            67
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "C, E and G form a C-major triad: root, major third and perfect fifth.",
+            "incorrect": "A C-major triad uses C as root, E four semitones above it and G seven semitones above it."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "ear": {
+          "id": "ear",
+          "type": "choice",
+          "objective": "Hear a changed middle pitch.",
+          "instructions": "Which clip moves its middle note downward while keeping the outside notes?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "a",
+                "label": "Clip A"
+              },
+              {
+                "value": "b",
+                "label": "Clip B"
+              }
+            ]
+          },
+          "answer": "b",
+          "hints": [],
+          "feedback": {
+            "correct": "Clip B lowers E to E♭ while C and G stay the same.",
+            "incorrect": "Replay both clips. Clip B lowers the middle pitch by one semitone; C and G stay the same."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "intro",
+          "controls",
+          "pitch",
+          "interval",
+          "triad",
+          "clips",
+          "ear",
+          "finish"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-02-pitch-distance",
+      "title": "Notes and distances",
+      "description": "Find C, D, E and G and hear two different distances above C.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Find C, D, E and G on a labeled piano.",
+        "Explain an interval as a distance between notes.",
+        "Play C4–D4 and C4–G4 in order."
+      ],
+      "estimatedDurationMinutes": 8,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28",
+          "ui/src/music.js",
+          "ui/src/student-content.js",
+          "curriculum/content/README.md"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "intro",
+          "type": "explanation",
+          "title": "Four pitch anchors",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Music uses seven repeating letter names, A through G. C is the white key left of a pair of black keys; D is between them, E follows them, and G is the next white key after F."
+          }
+        },
+        {
+          "id": "find-d",
+          "type": "guided-practice",
+          "title": "Find D",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "find-d"
+          }
+        },
+        {
+          "id": "find-e",
+          "type": "guided-practice",
+          "title": "Find E",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "find-e"
+          }
+        },
+        {
+          "id": "find-g",
+          "type": "guided-practice",
+          "title": "Find G",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "find-g"
+          }
+        },
+        {
+          "id": "interval-definition",
+          "type": "definition",
+          "title": "Two notes, one distance",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "term": "Interval",
+            "text": "An interval is the distance between two notes. A semitone is one adjacent piano-key step, whether black or white. C to D spans two semitones: a major second. C to G spans seven semitones: a perfect fifth."
+          }
+        },
+        {
+          "id": "predict",
+          "type": "interactive-demonstration",
+          "title": "Predict the landing key",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play C, then try the key two semitones higher. Try again seven semitones above C. Listen to the different distances.",
+            "component": "piano"
+          }
+        },
+        {
+          "id": "hear-second",
+          "type": "audio-example",
+          "title": "Hear a major second",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Listen to C4 followed by D4.",
+            "notes": [
+              60,
+              62
+            ],
+            "pattern": "sequence",
+            "durationMs": 850
+          }
+        },
+        {
+          "id": "second",
+          "type": "guided-practice",
+          "title": "Play a major second",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "second"
+          }
+        },
+        {
+          "id": "hear-fifth",
+          "type": "audio-example",
+          "title": "Hear a perfect fifth",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Listen to C4 followed by G4.",
+            "notes": [
+              60,
+              67
+            ],
+            "pattern": "sequence",
+            "durationMs": 850
+          }
+        },
+        {
+          "id": "fifth",
+          "type": "independent-practice",
+          "title": "Play a perfect fifth",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "fifth"
+          }
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "title": "A measured distance",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "A major second spans two semitones. A perfect fifth spans seven. Both begin on C here, but an interval describes the distance, not just these particular keys."
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "Distance learned",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "You located pitch anchors and played two ordered intervals."
+          }
+        }
+      ],
+      "exercises": {
+        "find-d": {
+          "id": "find-d",
+          "type": "note-selection",
+          "objective": "Find C, D, E and G.",
+          "instructions": "Select D on the piano.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 1
+          },
+          "answer": [
+            62
+          ],
+          "hints": [
+            "D is the white key between the two black keys."
+          ],
+          "feedback": {
+            "correct": "D is the white key between the pair of black keys.",
+            "incorrect": "Look between the two black keys for D."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "find-e": {
+          "id": "find-e",
+          "type": "note-selection",
+          "objective": "Find C, D, E and G.",
+          "instructions": "Select E on the piano.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 1
+          },
+          "answer": [
+            64
+          ],
+          "hints": [
+            "E is the white key immediately right of the pair of black keys."
+          ],
+          "feedback": {
+            "correct": "E follows D as the next white key.",
+            "incorrect": "Find the white key immediately right of the pair of black keys."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "find-g": {
+          "id": "find-g",
+          "type": "note-selection",
+          "objective": "Find C, D, E and G.",
+          "instructions": "Select G on the piano.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 1
+          },
+          "answer": [
+            67
+          ],
+          "hints": [
+            "G is the white key after F; the letter sequence is C, D, E, F, G."
+          ],
+          "feedback": {
+            "correct": "G is the fifth letter from C when counting C as one.",
+            "incorrect": "Count C, D, E, F, G across the white keys."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "second": {
+          "id": "second",
+          "type": "note-selection",
+          "objective": "Play C4–D4 in order.",
+          "instructions": "Play C4 and then D4, in that order.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "midi-sequence",
+            "count": 2
+          },
+          "answer": [
+            60,
+            62
+          ],
+          "hints": [
+            "Start on C4; D4 is two adjacent key steps higher."
+          ],
+          "feedback": {
+            "correct": "C4→D4 is a major second of two semitones.",
+            "incorrect": "Start at C4 and finish at D4. The exact octave and order matter."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "fifth": {
+          "id": "fifth",
+          "type": "note-selection",
+          "objective": "Play C4–G4 in order.",
+          "instructions": "Play C4 and then a perfect fifth above it.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "midi-sequence",
+            "count": 2
+          },
+          "answer": [
+            60,
+            67
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "C4→G4 is a perfect fifth of seven semitones.",
+            "incorrect": "Begin on C4; count seven adjacent key steps upward to G4, then play it second."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "intro",
+          "find-d",
+          "find-e",
+          "find-g",
+          "interval-definition",
+          "predict",
+          "hear-second",
+          "second",
+          "hear-fifth",
+          "fifth",
+          "summary",
+          "finish"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-03-two-thirds",
+      "title": "Two kinds of third",
+      "description": "Compare a four-semitone major third with a three-semitone minor third.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Hear the smaller of two third intervals.",
+        "Build C4–E4 and C4–E♭4 in order.",
+        "Identify major and minor thirds by semitone count."
+      ],
+      "estimatedDurationMinutes": 8,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28",
+          "ui/src/music.js",
+          "ui/src/student-content.js",
+          "curriculum/content/README.md"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "intro",
+          "type": "introduction",
+          "title": "Listen before the reveal",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Both clips start on the same note. Listen for which second note lands closer to the first. Choose before the pitch names are revealed."
+          }
+        },
+        {
+          "id": "clips",
+          "type": "comparison",
+          "title": "Compare two pairs",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Listen to both pairs. Their labels give no answer.",
+            "examples": [
+              {
+                "label": "Clip A",
+                "text": "Play Clip A",
+                "notes": [
+                  60,
+                  64
+                ],
+                "pattern": "sequence",
+                "durationMs": 700
+              },
+              {
+                "label": "Clip B",
+                "text": "Play Clip B",
+                "notes": [
+                  60,
+                  63
+                ],
+                "pattern": "sequence",
+                "durationMs": 700
+              }
+            ]
+          }
+        },
+        {
+          "id": "hear-smaller",
+          "type": "knowledge-check",
+          "title": "Which pair is smaller?",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "hear-smaller"
+          }
+        },
+        {
+          "id": "third-definition",
+          "type": "definition",
+          "title": "Four or three semitones",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "term": "Third",
+            "text": "C4 to E4 is a major third of four semitones. Lower E by one adjacent piano key to E♭ and the distance becomes three semitones: a minor third. The piano labels E♭ as D♯; they sound at the same pitch on this keyboard."
+          }
+        },
+        {
+          "id": "explore",
+          "type": "interactive-demonstration",
+          "title": "Move the upper note",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play C and E, then C and the black key immediately left of E. Hear how moving only the upper note changes the distance.",
+            "component": "interval",
+            "rootMidi": 60,
+            "value": 4
+          }
+        },
+        {
+          "id": "major-pair",
+          "type": "guided-practice",
+          "title": "Play the major third",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "major-pair"
+          }
+        },
+        {
+          "id": "minor-pair",
+          "type": "independent-practice",
+          "title": "Play the minor third",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "minor-pair"
+          }
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "title": "One semitone changes the third",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "C–E spans four semitones; C–E♭ spans three. E♭ and the key labeled D♯ are the same sounding key here."
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "Two thirds heard and built",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "You heard and played both kinds of third."
+          }
+        }
+      ],
+      "exercises": {
+        "hear-smaller": {
+          "id": "hear-smaller",
+          "type": "choice",
+          "objective": "Hear the smaller third.",
+          "instructions": "Which clip has the smaller distance between its two notes?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "a",
+                "label": "Clip A"
+              },
+              {
+                "value": "b",
+                "label": "Clip B"
+              }
+            ]
+          },
+          "answer": "b",
+          "hints": [],
+          "feedback": {
+            "correct": "Clip B ends one semitone lower, so its distance is smaller.",
+            "incorrect": "Clip B ends one adjacent key step lower than Clip A. Replay both before trying again."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "major-pair": {
+          "id": "major-pair",
+          "type": "note-selection",
+          "objective": "Build a major third.",
+          "instructions": "Play C4, then E4.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "midi-sequence",
+            "count": 2
+          },
+          "answer": [
+            60,
+            64
+          ],
+          "hints": [
+            "Count four adjacent key steps above C4 to E4."
+          ],
+          "feedback": {
+            "correct": "C4→E4 spans four semitones: a major third.",
+            "incorrect": "Start on C4 and land four semitones higher on E4. Order matters."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "minor-pair": {
+          "id": "minor-pair",
+          "type": "note-selection",
+          "objective": "Build a minor third.",
+          "instructions": "Play C4, then the note three semitones above it.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "midi-sequence",
+            "count": 2
+          },
+          "answer": [
+            60,
+            63
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "C4→E♭4 spans three semitones: a minor third.",
+            "incorrect": "Start on C4 and count three adjacent key steps. E♭4 is the black key labeled D♯4 on this piano."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "intro",
+          "clips",
+          "hear-smaller",
+          "third-definition",
+          "explore",
+          "major-pair",
+          "minor-pair",
+          "summary",
+          "finish"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-04-major-triad",
+      "title": "Build C major",
+      "description": "Combine a root, major third and perfect fifth into one triad.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Explain the roles of root, third and fifth.",
+        "Build the pitch classes C–E–G.",
+        "Hear the same notes in sequence and together."
+      ],
+      "estimatedDurationMinutes": 8,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28",
+          "ui/src/lesson-app.js",
+          "ui/src/kit-explainer-data.js",
+          "ui/src/student-content.js"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "intro",
+          "type": "introduction",
+          "title": "Three notes together",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "A triad is a three-note chord built from a root, a third and a fifth. You know C→E and C→G separately; now put those notes together."
+          }
+        },
+        {
+          "id": "explain",
+          "type": "explanation",
+          "title": "The C-major pattern",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "C is the root. E is four semitones above C, a major third. G is seven semitones above C, a perfect fifth. The three pitch classes make a C-major triad."
+          }
+        },
+        {
+          "id": "predict",
+          "type": "interactive-demonstration",
+          "title": "Predict the missing note",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play C and G. Which note belongs between them if the third must be four semitones above C? Try the keys before continuing.",
+            "component": "piano"
+          }
+        },
+        {
+          "id": "notes-in-order",
+          "type": "audio-example",
+          "title": "Hear each note",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Listen to C, E and G in sequence.",
+            "notes": [
+              60,
+              64,
+              67
+            ],
+            "pattern": "sequence",
+            "durationMs": 850
+          }
+        },
+        {
+          "id": "notes-together",
+          "type": "audio-example",
+          "title": "Hear the chord",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Listen to the same notes together.",
+            "notes": [
+              60,
+              64,
+              67
+            ],
+            "pattern": "together",
+            "durationMs": 850
+          }
+        },
+        {
+          "id": "guided-chord",
+          "type": "guided-practice",
+          "title": "Build with labels",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "guided-chord"
+          }
+        },
+        {
+          "id": "independent-chord",
+          "type": "independent-practice",
+          "title": "Build from intervals",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "independent-chord"
+          }
+        },
+        {
+          "id": "third-role",
+          "type": "knowledge-check",
+          "title": "Name the note’s role",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "third-role"
+          }
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "title": "Root, third, fifth",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "The C-major triad is C–E–G. Its quality comes from the major third above C; G supplies the perfect fifth."
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "C major built",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "You built and heard the C-major triad."
+          }
+        }
+      ],
+      "exercises": {
+        "guided-chord": {
+          "id": "guided-chord",
+          "type": "note-selection",
+          "objective": "Build C major.",
+          "instructions": "Select C as root, E as major third and G as perfect fifth.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            60,
+            64,
+            67
+          ],
+          "hints": [
+            "Choose one C, one E and one G. Any octave and selection order work."
+          ],
+          "feedback": {
+            "correct": "C, E and G form C major in any octave or inversion.",
+            "incorrect": "From C, the third is four semitones above and the fifth is seven. Select their pitch classes."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "independent-chord": {
+          "id": "independent-chord",
+          "type": "note-selection",
+          "objective": "Build a major triad from intervals.",
+          "instructions": "Build a triad rooted on C with a major third and perfect fifth.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            60,
+            64,
+            67
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "The root-plus-four-plus-seven pattern gives C–E–G.",
+            "incorrect": "Count four and seven semitones above C to find the other pitch classes."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "third-role": {
+          "id": "third-role",
+          "type": "choice",
+          "objective": "Identify triad roles.",
+          "instructions": "What role does E play in C–E–G?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "root",
+                "label": "Root"
+              },
+              {
+                "value": "third",
+                "label": "Third"
+              },
+              {
+                "value": "fifth",
+                "label": "Fifth"
+              }
+            ]
+          },
+          "answer": "third",
+          "hints": [
+            "Count the letter names from C to E."
+          ],
+          "feedback": {
+            "correct": "E is the third above the root C.",
+            "incorrect": "Count C, D, E: E is the third, four semitones above C."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "intro",
+          "explain",
+          "predict",
+          "notes-in-order",
+          "notes-together",
+          "guided-chord",
+          "independent-chord",
+          "third-role",
+          "summary",
+          "finish"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-05-hear-quality",
+      "title": "Hear the difference",
+      "description": "Listen for the third that changes a triad’s quality.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Hear which C-root chord has a lower third.",
+        "Identify the third as the changed role.",
+        "Recognize a minor example after the reveal."
+      ],
+      "estimatedDurationMinutes": 7,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "intro",
+          "type": "introduction",
+          "title": "Listen first",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "The clips share their outside notes. Listen for the middle note; choose before the chord labels are revealed."
+          }
+        },
+        {
+          "id": "blind-clips",
+          "type": "comparison",
+          "title": "First comparison",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play both clips and listen for the lower middle pitch.",
+            "examples": [
+              {
+                "label": "Clip A",
+                "text": "Play Clip A",
+                "notes": [
+                  60,
+                  64,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              },
+              {
+                "label": "Clip B",
+                "text": "Play Clip B",
+                "notes": [
+                  60,
+                  63,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              }
+            ]
+          }
+        },
+        {
+          "id": "blind-choice",
+          "type": "knowledge-check",
+          "title": "Which clip lowers the middle pitch?",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "blind-choice"
+          }
+        },
+        {
+          "id": "reveal",
+          "type": "explanation",
+          "title": "The changed third",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Clip A was C–E–G (C major). Clip B was C–E♭–G (C minor). C and G stay fixed; lowering E to E♭ changes only the third. On the piano E♭ is labeled D♯."
+          }
+        },
+        {
+          "id": "try-change",
+          "type": "interactive-demonstration",
+          "title": "Try the one-key change",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play E, then the black key immediately left of it. They are one semitone apart. Now play C and G around each third.",
+            "component": "piano"
+          }
+        },
+        {
+          "id": "changed-role",
+          "type": "knowledge-check",
+          "title": "Which role changed?",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "changed-role"
+          }
+        },
+        {
+          "id": "reverse-clips",
+          "type": "comparison",
+          "title": "Listen in a new order",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "The two qualities now appear in the opposite order. Replay both before deciding.",
+            "examples": [
+              {
+                "label": "Clip A",
+                "text": "Play Clip A",
+                "notes": [
+                  60,
+                  63,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              },
+              {
+                "label": "Clip B",
+                "text": "Play Clip B",
+                "notes": [
+                  60,
+                  64,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              }
+            ]
+          }
+        },
+        {
+          "id": "minor-choice",
+          "type": "independent-practice",
+          "title": "Find the minor example",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "minor-choice"
+          }
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "title": "Listen for the third",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Major and minor triads can keep the same root and fifth. Here only the third moves by one semitone."
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "Difference heard",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "You identified the changed third by ear and by its role."
+          }
+        }
+      ],
+      "exercises": {
+        "blind-choice": {
+          "id": "blind-choice",
+          "type": "choice",
+          "objective": "Hear a lowered third.",
+          "instructions": "Which clip has the lower middle note?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "a",
+                "label": "Clip A"
+              },
+              {
+                "value": "b",
+                "label": "Clip B"
+              }
+            ]
+          },
+          "answer": "b",
+          "hints": [],
+          "feedback": {
+            "correct": "Clip B lowers E to E♭ while C and G stay fixed.",
+            "incorrect": "Replay the clips. Clip B has the lower middle pitch; only the third changes."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "changed-role": {
+          "id": "changed-role",
+          "type": "choice",
+          "objective": "Identify the changed triad role.",
+          "instructions": "Which role changed between C–E–G and C–E♭–G?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "root",
+                "label": "Root"
+              },
+              {
+                "value": "third",
+                "label": "Third"
+              },
+              {
+                "value": "fifth",
+                "label": "Fifth"
+              }
+            ]
+          },
+          "answer": "third",
+          "hints": [
+            "Compare the second note in each three-note spelling."
+          ],
+          "feedback": {
+            "correct": "The third changes: E becomes E♭.",
+            "incorrect": "C is still the root and G still the fifth. E/E♭ is the third."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "minor-choice": {
+          "id": "minor-choice",
+          "type": "choice",
+          "objective": "Hear C minor in reversed order.",
+          "instructions": "Which clip is C minor?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "a",
+                "label": "Clip A"
+              },
+              {
+                "value": "b",
+                "label": "Clip B"
+              }
+            ]
+          },
+          "answer": "a",
+          "hints": [],
+          "feedback": {
+            "correct": "Clip A is C–E♭–G, with a minor third.",
+            "incorrect": "C minor has E♭, the lower third. In this order, that is Clip A."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "intro",
+          "blind-clips",
+          "blind-choice",
+          "reveal",
+          "try-change",
+          "changed-role",
+          "reverse-clips",
+          "minor-choice",
+          "summary",
+          "finish"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-06-minor-triad",
+      "title": "Change one note",
+      "description": "Build C minor by lowering the third of C major.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Build C–E♭–G in any inversion.",
+        "Explain why changing the third changes the triad quality.",
+        "Keep the root and fifth fixed."
+      ],
+      "estimatedDurationMinutes": 8,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "explain",
+          "type": "explanation",
+          "title": "A one-note transformation",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "C major is C–E–G. Lower E by one semitone to E♭, the key labeled D♯ on this piano. C and G stay. The resulting C–E♭–G is C minor."
+          }
+        },
+        {
+          "id": "predict",
+          "type": "interactive-demonstration",
+          "title": "Try the change",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play C, E and G, then replace E with the black key immediately left of E. Hear what changes.",
+            "component": "piano"
+          }
+        },
+        {
+          "id": "clips",
+          "type": "comparison",
+          "title": "Compare the chords",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play the C-major and C-minor examples.",
+            "examples": [
+              {
+                "label": "Clip A",
+                "text": "Play Clip A",
+                "notes": [
+                  60,
+                  64,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              },
+              {
+                "label": "Clip B",
+                "text": "Play Clip B",
+                "notes": [
+                  60,
+                  63,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              }
+            ]
+          }
+        },
+        {
+          "id": "guided-minor",
+          "type": "guided-practice",
+          "title": "Build C minor",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "guided-minor"
+          }
+        },
+        {
+          "id": "which-note",
+          "type": "knowledge-check",
+          "title": "Choose the changed note",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "which-note"
+          }
+        },
+        {
+          "id": "independent-minor",
+          "type": "independent-practice",
+          "title": "Build from the sound",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "independent-minor"
+          }
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "title": "Three semitones above C",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "E♭ is a minor third above C, three semitones away. G remains the perfect fifth, seven semitones from C."
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "C minor built",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "You changed a major triad to minor by moving its third."
+          }
+        }
+      ],
+      "exercises": {
+        "guided-minor": {
+          "id": "guided-minor",
+          "type": "note-selection",
+          "objective": "Build C minor.",
+          "instructions": "Select C as root, E♭ as minor third, and G as perfect fifth.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            60,
+            63,
+            67
+          ],
+          "hints": [
+            "E♭ is the black key immediately left of E, labeled D♯ on the piano."
+          ],
+          "feedback": {
+            "correct": "C, E♭ and G form C minor in any octave or inversion.",
+            "incorrect": "Keep C and G; lower the C-major third E to E♭ (labeled D♯)."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "which-note": {
+          "id": "which-note",
+          "type": "choice",
+          "objective": "Explain the C-major to C-minor change.",
+          "instructions": "Which note moves down when C–E–G becomes C–E♭–G?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "c",
+                "label": "C"
+              },
+              {
+                "value": "e",
+                "label": "E"
+              },
+              {
+                "value": "g",
+                "label": "G"
+              }
+            ]
+          },
+          "answer": "e",
+          "hints": [
+            "Compare the middle letter in each spelling."
+          ],
+          "feedback": {
+            "correct": "E moves down to E♭; the root C and fifth G stay.",
+            "incorrect": "The root and fifth are unchanged. The third E moves to E♭."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "independent-minor": {
+          "id": "independent-minor",
+          "type": "note-selection",
+          "objective": "Build C minor from its quality.",
+          "instructions": "Build the minor triad rooted on C after listening again if useful.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            60,
+            63,
+            67
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "The minor-third-plus-fifth pattern gives C–E♭–G.",
+            "incorrect": "Count three and seven semitones above C. E♭ is labeled D♯ on the piano."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "explain",
+          "predict",
+          "clips",
+          "guided-minor",
+          "which-note",
+          "independent-minor",
+          "summary",
+          "finish"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-07-new-root",
+      "title": "Move the pattern to G",
+      "description": "Apply the same major and minor construction above G.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Build G–B–D and G–B♭–D.",
+        "Explain the third change above G.",
+        "Hear which G-root chord has the lower third."
+      ],
+      "estimatedDurationMinutes": 8,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "predict",
+          "type": "interactive-demonstration",
+          "title": "Predict G’s thirds",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Start on G4. Predict the note four semitones above it, then the note three semitones above it. Test the two keys.",
+            "component": "piano"
+          }
+        },
+        {
+          "id": "spelling",
+          "type": "explanation",
+          "title": "New root, same distances",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Above G, B is a major third (four semitones) and B♭ is a minor third (three). D is a perfect fifth (seven). The piano labels B♭ as A♯."
+          }
+        },
+        {
+          "id": "hear-major",
+          "type": "audio-example",
+          "title": "Hear G major in sequence",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Listen to G4–B4–D5.",
+            "notes": [
+              67,
+              71,
+              74
+            ],
+            "pattern": "sequence",
+            "durationMs": 850
+          }
+        },
+        {
+          "id": "hear-minor",
+          "type": "audio-example",
+          "title": "Hear G minor in sequence",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Listen to G4–B♭4–D5.",
+            "notes": [
+              67,
+              70,
+              74
+            ],
+            "pattern": "sequence",
+            "durationMs": 850
+          }
+        },
+        {
+          "id": "g-major",
+          "type": "guided-practice",
+          "title": "Build G major",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "g-major"
+          }
+        },
+        {
+          "id": "g-minor",
+          "type": "independent-practice",
+          "title": "Build G minor",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "g-minor"
+          }
+        },
+        {
+          "id": "clips",
+          "type": "comparison",
+          "title": "Hear G’s two qualities",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play both G-root clips and compare their middle notes.",
+            "examples": [
+              {
+                "label": "Clip A",
+                "text": "Play Clip A",
+                "notes": [
+                  67,
+                  71,
+                  74
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              },
+              {
+                "label": "Clip B",
+                "text": "Play Clip B",
+                "notes": [
+                  67,
+                  70,
+                  74
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              }
+            ]
+          }
+        },
+        {
+          "id": "lower-third",
+          "type": "knowledge-check",
+          "title": "Hear the lower third",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "lower-third"
+          }
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "title": "The pattern travels",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "For any root, a major triad uses a third four semitones up and a fifth seven up. A minor triad uses a third three semitones up and the same fifth."
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "Pattern transferred",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "You used one construction rule on a new root."
+          }
+        }
+      ],
+      "exercises": {
+        "g-major": {
+          "id": "g-major",
+          "type": "note-selection",
+          "objective": "Build G major.",
+          "instructions": "Select the pitch classes of a G-major triad.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            67,
+            71,
+            74
+          ],
+          "hints": [
+            "Use G as root, B as the four-semitone third, D as the seven-semitone fifth."
+          ],
+          "feedback": {
+            "correct": "G–B–D is G major.",
+            "incorrect": "From G, count four semitones to B and seven to D."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "g-minor": {
+          "id": "g-minor",
+          "type": "note-selection",
+          "objective": "Build G minor.",
+          "instructions": "Select the pitch classes of a G-minor triad.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            67,
+            70,
+            74
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "G–B♭–D is G minor. B♭ is labeled A♯ on this piano.",
+            "incorrect": "Keep G and D; lower the third B by one semitone to B♭ (labeled A♯)."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "lower-third": {
+          "id": "lower-third",
+          "type": "choice",
+          "objective": "Hear G minor’s lower third.",
+          "instructions": "Which G-root clip has the lower middle pitch?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "a",
+                "label": "Clip A"
+              },
+              {
+                "value": "b",
+                "label": "Clip B"
+              }
+            ]
+          },
+          "answer": "b",
+          "hints": [],
+          "feedback": {
+            "correct": "Clip B has B♭ instead of B, three semitones above G.",
+            "incorrect": "Replay and listen to the middle note. Clip B has the lower third."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "predict",
+          "spelling",
+          "hear-major",
+          "hear-minor",
+          "g-major",
+          "g-minor",
+          "clips",
+          "lower-third",
+          "summary",
+          "finish"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-08-retrieve",
+      "title": "Remember the sound and shape",
+      "description": "Recall earlier relationships before opening a recap.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Recall the minor third above G4.",
+        "Build C minor without an initial example.",
+        "Hear the lower third in a G-root comparison."
+      ],
+      "estimatedDurationMinutes": 6,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "intro",
+          "type": "introduction",
+          "title": "Recall first",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Try these from memory. The suggested course schedule leaves a gap before this lesson, but you can continue whenever you choose. Feedback follows each first submission."
+          }
+        },
+        {
+          "id": "g-pair",
+          "type": "knowledge-check",
+          "title": "Recall a G-root third",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "g-pair"
+          }
+        },
+        {
+          "id": "c-minor",
+          "type": "knowledge-check",
+          "title": "Recall C minor",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "c-minor"
+          }
+        },
+        {
+          "id": "clips",
+          "type": "comparison",
+          "title": "Listen to G chords",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play both neutral clips and identify the lower third.",
+            "examples": [
+              {
+                "label": "Clip A",
+                "text": "Play Clip A",
+                "notes": [
+                  67,
+                  71,
+                  74
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              },
+              {
+                "label": "Clip B",
+                "text": "Play Clip B",
+                "notes": [
+                  67,
+                  70,
+                  74
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              }
+            ]
+          }
+        },
+        {
+          "id": "ear",
+          "type": "knowledge-check",
+          "title": "Recall the sound",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "ear"
+          }
+        },
+        {
+          "id": "recap",
+          "type": "hint",
+          "title": "Optional recap",
+          "optional": true,
+          "completion": "acknowledge",
+          "config": {
+            "text": "A minor third is three semitones above the root. C minor is C–E♭–G; G minor is G–B♭–D. The fifth stays seven semitones above the root."
+          }
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "title": "What stayed with you?",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "The C and G patterns use the same distances: three semitones to the minor third and seven to the fifth. Review an earlier lesson if either relationship felt uncertain."
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "Retrieval complete",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Your first recall answers are saved even if you corrected them later."
+          }
+        }
+      ],
+      "exercises": {
+        "g-pair": {
+          "id": "g-pair",
+          "type": "note-selection",
+          "objective": "Recall a minor third above G4.",
+          "instructions": "Play G4, then a minor third above it.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "midi-sequence",
+            "count": 2
+          },
+          "answer": [
+            67,
+            70
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "G4→B♭4 spans three semitones.",
+            "incorrect": "Count three adjacent piano-key steps above G4. B♭4 is labeled A♯4."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "c-minor": {
+          "id": "c-minor",
+          "type": "note-selection",
+          "objective": "Recall C minor.",
+          "instructions": "Build a C-minor triad.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            60,
+            63,
+            67
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "C–E♭–G is C minor.",
+            "incorrect": "Use C, its minor third three semitones up, and its perfect fifth seven up."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "ear": {
+          "id": "ear",
+          "type": "choice",
+          "objective": "Hear G minor.",
+          "instructions": "Which clip has the lower third above G?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "a",
+                "label": "Clip A"
+              },
+              {
+                "value": "b",
+                "label": "Clip B"
+              }
+            ]
+          },
+          "answer": "b",
+          "hints": [],
+          "feedback": {
+            "correct": "Clip B lowers B to B♭ while G and D stay.",
+            "incorrect": "Replay the G-root clips; Clip B has the lower middle pitch."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "intro",
+          "g-pair",
+          "c-minor",
+          "clips",
+          "ear",
+          "summary",
+          "finish"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-09-apply",
+      "title": "Explain and repair a chord",
+      "description": "Diagnose a changed fifth and apply the triad rule independently.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Repair the G–B–C example into G major.",
+        "Build G major and C minor independently.",
+        "Identify the lower-third C chord by ear."
+      ],
+      "estimatedDurationMinutes": 9,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "intro",
+          "type": "introduction",
+          "title": "Find the mismatch",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "A task example has G–B–C. Compare it with the G-major root–third–fifth pattern and decide which correction is needed."
+          }
+        },
+        {
+          "id": "wrong-example",
+          "type": "audio-example",
+          "title": "Hear the task example",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Listen to the fixed G–B–C example. It is deliberately altered.",
+            "notes": [
+              67,
+              71,
+              72
+            ],
+            "pattern": "together",
+            "durationMs": 850
+          }
+        },
+        {
+          "id": "repair",
+          "type": "knowledge-check",
+          "title": "Repair G major",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "repair"
+          }
+        },
+        {
+          "id": "reveal",
+          "type": "explanation",
+          "title": "Why the repair works",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "G to B is four semitones, the correct major third. G to C is five semitones; the perfect fifth must be seven semitones above G, at D. Replace C with D to form G–B–D."
+          }
+        },
+        {
+          "id": "g-major",
+          "type": "independent-practice",
+          "title": "Build the repaired chord",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "g-major"
+          }
+        },
+        {
+          "id": "clips",
+          "type": "comparison",
+          "title": "Compare C chords",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Listen to both C-root chords and track the middle pitch.",
+            "examples": [
+              {
+                "label": "Clip A",
+                "text": "Play Clip A",
+                "notes": [
+                  60,
+                  64,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              },
+              {
+                "label": "Clip B",
+                "text": "Play Clip B",
+                "notes": [
+                  60,
+                  63,
+                  67
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              }
+            ]
+          }
+        },
+        {
+          "id": "lower-clip",
+          "type": "independent-practice",
+          "title": "Choose the lower third",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "lower-clip"
+          }
+        },
+        {
+          "id": "c-minor",
+          "type": "independent-practice",
+          "title": "Build the contrasting chord",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "c-minor"
+          }
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "title": "Diagnose the interval",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "A changed fifth and a changed third are different errors. Check each note’s distance from the root to explain the chord."
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "Independent application complete",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "You repaired and built triads across two roots."
+          }
+        }
+      ],
+      "exercises": {
+        "repair": {
+          "id": "repair",
+          "type": "choice",
+          "objective": "Repair G major.",
+          "instructions": "Which one-note correction makes G–B–C into a G-major triad?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "fifth",
+                "label": "Replace C with D"
+              },
+              {
+                "value": "third",
+                "label": "Replace B with B♭"
+              },
+              {
+                "value": "root",
+                "label": "Replace G with F"
+              }
+            ]
+          },
+          "answer": "fifth",
+          "hints": [],
+          "feedback": {
+            "correct": "Replace C with D: D is a perfect fifth above G.",
+            "incorrect": "B is already a major third above G. The fifth must be D, not C."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "g-major": {
+          "id": "g-major",
+          "type": "note-selection",
+          "objective": "Build G major.",
+          "instructions": "Build a G-major triad.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            67,
+            71,
+            74
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "G–B–D gives the major third and perfect fifth above G.",
+            "incorrect": "Count four and seven semitones from G."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "lower-clip": {
+          "id": "lower-clip",
+          "type": "choice",
+          "objective": "Hear a lower third.",
+          "instructions": "Which C-root clip has the lower third?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "a",
+                "label": "Clip A"
+              },
+              {
+                "value": "b",
+                "label": "Clip B"
+              }
+            ]
+          },
+          "answer": "b",
+          "hints": [],
+          "feedback": {
+            "correct": "Clip B has E♭ instead of E.",
+            "incorrect": "Replay the middle pitch. Clip B lowers the third while C and G remain."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "c-minor": {
+          "id": "c-minor",
+          "type": "note-selection",
+          "objective": "Build C minor independently.",
+          "instructions": "Build the C-root chord with a minor third and perfect fifth.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            60,
+            63,
+            67
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "C–E♭–G has a minor third and perfect fifth.",
+            "incorrect": "From C, use the pitches three and seven semitones higher."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "intro",
+          "wrong-example",
+          "repair",
+          "reveal",
+          "g-major",
+          "clips",
+          "lower-clip",
+          "c-minor",
+          "summary",
+          "finish"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "contentVersion": "1.0.0",
+      "id": "pilot-10-final",
+      "title": "What can you hear and build now?",
+      "description": "Try four comparable tasks on a new F root.",
+      "track": null,
+      "chapter": null,
+      "objectives": [
+        "Use a labeled piano to locate F.",
+        "Play an ordered F-root major third and build F major.",
+        "Hear which F chord lowers its middle note."
+      ],
+      "estimatedDurationMinutes": 8,
+      "prerequisites": [],
+      "provenance": {
+        "status": "approved",
+        "sources": [
+          "curriculum/PILOT_COURSE_PROPOSAL.md",
+          "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "intro",
+          "type": "introduction",
+          "title": "A new root",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "Use what you learned on a new starting note. These four tasks mirror the starting-point tasks. Your first submissions remain saved separately from retries."
+          }
+        },
+        {
+          "id": "pitch",
+          "type": "knowledge-check",
+          "title": "Find a pitch",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "pitch"
+          }
+        },
+        {
+          "id": "interval",
+          "type": "knowledge-check",
+          "title": "Play two notes in order",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "interval"
+          }
+        },
+        {
+          "id": "triad",
+          "type": "knowledge-check",
+          "title": "Build a major triad",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "triad"
+          }
+        },
+        {
+          "id": "clips",
+          "type": "comparison",
+          "title": "Listen to both clips",
+          "optional": false,
+          "completion": "interaction",
+          "config": {
+            "text": "Play both neutral F-root clips. Listen for the middle note that moves downward.",
+            "examples": [
+              {
+                "label": "Clip A",
+                "text": "Play Clip A",
+                "notes": [
+                  65,
+                  68,
+                  72
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              },
+              {
+                "label": "Clip B",
+                "text": "Play Clip B",
+                "notes": [
+                  65,
+                  69,
+                  72
+                ],
+                "pattern": "together",
+                "durationMs": 900
+              }
+            ]
+          }
+        },
+        {
+          "id": "ear",
+          "type": "knowledge-check",
+          "title": "Which clip lowers the middle note?",
+          "optional": false,
+          "completion": "correct",
+          "config": {
+            "exerciseId": "ear"
+          }
+        },
+        {
+          "id": "review-audio",
+          "type": "audio-example",
+          "title": "Optional replay",
+          "optional": true,
+          "completion": "interaction",
+          "config": {
+            "text": "After answering, hear F–A–C together.",
+            "notes": [
+              65,
+              69,
+              72
+            ],
+            "pattern": "together",
+            "durationMs": 850
+          }
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "title": "The F-root pattern",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "F–A is a major third of four semitones; F–A♭ is a minor third of three. C is the perfect fifth above F. The piano labels A♭ as G♯. Your first answers, not later corrections, are the comparison with lesson 1."
+          }
+        },
+        {
+          "id": "finish",
+          "type": "lesson-completion",
+          "title": "Course learning complete",
+          "optional": false,
+          "completion": "acknowledge",
+          "config": {
+            "text": "You have reached the end of the ten lessons. Please share your final course feedback."
+          }
+        }
+      ],
+      "exercises": {
+        "pitch": {
+          "id": "pitch",
+          "type": "note-selection",
+          "objective": "Locate F on a labeled piano.",
+          "instructions": "Select F on the piano.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 1
+          },
+          "answer": [
+            65
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "F is the white key immediately left of a group of three black keys.",
+            "incorrect": "Find the key labeled F, just left of the group of three black keys."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "interval": {
+          "id": "interval",
+          "type": "note-selection",
+          "objective": "Play a major third above F4.",
+          "instructions": "Play F4, then a major third above it, in order.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "midi-sequence",
+            "count": 2
+          },
+          "answer": [
+            65,
+            69
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "F4→A4 spans four semitones.",
+            "incorrect": "Start on F4 and count four adjacent key steps to A4. Play F4 first."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "triad": {
+          "id": "triad",
+          "type": "note-selection",
+          "objective": "Build a major triad on F.",
+          "instructions": "Select the three notes of a major triad rooted on F.",
+          "initial": {
+            "notes": []
+          },
+          "interaction": {
+            "instrument": "piano",
+            "mode": "pitch-class-set",
+            "count": 3
+          },
+          "answer": [
+            65,
+            69,
+            72
+          ],
+          "hints": [],
+          "feedback": {
+            "correct": "F–A–C is F major: root, major third and perfect fifth.",
+            "incorrect": "Count four semitones from F to A and seven from F to C."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        },
+        "ear": {
+          "id": "ear",
+          "type": "choice",
+          "objective": "Hear the lowered middle pitch.",
+          "instructions": "Which clip lowers its middle note while keeping the outside notes?",
+          "initial": {
+            "choice": null
+          },
+          "interaction": {
+            "options": [
+              {
+                "value": "a",
+                "label": "Clip A"
+              },
+              {
+                "value": "b",
+                "label": "Clip B"
+              }
+            ]
+          },
+          "answer": "a",
+          "hints": [],
+          "feedback": {
+            "correct": "Clip A has A♭ instead of A while F and C stay.",
+            "incorrect": "Replay both. Clip A lowers the middle pitch by one semitone. On the piano A♭ is labeled G♯."
+          },
+          "retry": {
+            "maxAttempts": null
+          },
+          "completion": {
+            "correctAnswers": 1
+          }
+        }
+      },
+      "completion": {
+        "requiredBlockIds": [
+          "intro",
+          "pitch",
+          "interval",
+          "triad",
+          "clips",
+          "ear",
+          "summary",
+          "finish"
+        ]
+      }
+    }
+  ]
+}

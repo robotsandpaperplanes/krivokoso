@@ -56,6 +56,13 @@
   font-family: var(--nota-font-mono);
 }
 
+/* Reserve space for the full semitone readout without resizing the dial. */
+.intervalDial {
+  display: grid;
+  justify-items: center;
+  inline-size: min(100%, 10rem);
+}
+
 .host :global(.block-objective),
 .host :global(.learning-block[data-tone='retry']) > p:not(:global(.kit-eyebrow)),
 .host :global(.block-result[data-tone='retry']) {

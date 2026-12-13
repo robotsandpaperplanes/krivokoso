@@ -1,4 +1,4 @@
-import { kitText, setKitPreferences } from '../../../ui/src/kit-i18n.js';
+import { kitSemitones, kitText, setKitPreferences } from '../../../ui/src/kit-i18n.js';
 import type { Preferences } from '@nota/platform/learner';
 
 const copy = {
@@ -6,7 +6,11 @@ const copy = {
   backToCourses: ['Back to courses', 'К списку курсов', 'Volver a los cursos'],
   backToCourse: ['Back to course', 'К курсу', 'Volver al curso'],
   returnToCourse: ['Return to course', 'Вернуться к курсу', 'Volver al curso'],
-  lessonsInThisPreview: ['Lessons in this preview', 'Уроки в предварительной версии', 'Lecciones en esta vista previa'],
+  repeatLesson: ['Repeat lesson', 'Повторить урок', 'Repetir lección'],
+  resumeLesson: ['Resume lesson', 'Продолжить урок', 'Reanudar lección'],
+  listenToClip: ['Listen: {label}', 'Послушать: {label}', 'Escuchar: {label}'],
+  listenToRoot: ['Listen to root', 'Послушать основной тон', 'Escuchar la fundamental'],
+  semitones: ['semitones', 'пт', 'semitonos'],
   skipToContent: ['Skip to content', 'К содержанию', 'Ir al contenido'],
   preferences: ['Preferences', 'Настройки', 'Preferencias'],
   theme: ['Theme', 'Тема', 'Tema'],
@@ -75,6 +79,7 @@ const blockMessages = new Map(Object.entries(copy).map(([id, [source]]) => [sour
 export function blockTranslator(language: Preferences['language']) {
   const text = translator(language);
   return (source: string, values?: Values) => {
+    if (source === '{count} semitones' && typeof values?.count === 'number') return kitSemitones(values.count, language);
     const id = blockMessages.get(source);
     return id ? text(id, values) : kitText(source, values, language);
   };

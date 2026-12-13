@@ -52,7 +52,7 @@ The hosted homepage has an Account entry. Guests can use the app immediately. To
 
 ## Nota V2 application
 
-Nota V2 is available at `/v2/` alongside the existing production routes. It includes the authored Pilot lesson **Build C major** with browser-local progress and preferences. See the [architecture and contracts](docs/ARCHITECTURE.md).
+Nota V2 is available at `/v2/` alongside the existing production routes. All ten [approved Pilot lessons](curriculum/content/pilot.json) are directly accessible with independent browser-local progress, resume and repeat. The original `/pilot` retains research feedback and export. See [content publication](docs/CONTENT_AUTHORING.md#publishing-a-v2-content-release) and [browser verification](docs/architecture/VERIFICATION.md). See the [architecture and contracts](docs/ARCHITECTURE.md).
 
 ```sh
 npm ci

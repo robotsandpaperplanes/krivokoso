@@ -1,6 +1,14 @@
 # Lesson content inventory
 
-Use this directory for recovered and approved lesson content as it is cataloged. The runnable prototype content remains in the UI Kit source to preserve its behavior and provenance. The supplied materials contain no approved course catalog or portable lesson records.
+## Approved Pilot
+
+[pilot.json](pilot.json) is the single authored catalog for `major-minor-triads-pilot`. The legacy Pilot, Storybook fixtures and Nota V2 share these records. The [release manifest](release.json) identifies the lessons and revisions published in V2. See the [authoring guide](../../docs/CONTENT_AUTHORING.md) for validation and publication.
+
+The initial extraction preserves the complete `pilotCatalog` export from `ui/src/pilot-content.js` at commit `60364e7`. All ten English lessons retain schema version 1 and content version `1.0.0`. Each lesson cites its sources and the [approval decision](../DECISIONS.md#pilot-course-implementation--2026-11-28). The 12-day schedule suggests a pace. Every lesson is directly available.
+
+## Recovered examples and proposals
+
+The original handoff did not supply an approved course catalog. The runnable prototype content remains in the UI Kit source to preserve its behavior and provenance.
 
 | Material | Source | Status |
 | --- | --- | --- |

@@ -4,6 +4,14 @@ import type { LessonDefinition, NoteExercise } from '../../../../ui/src/learning
 import type { BlockType, LearningBlockDefinition } from './index';
 
 const pilot = pilotLessons as unknown as readonly LessonDefinition[];
+
+export function intervalDemo() {
+  const demo = pilot.flatMap(item => item.blocks).find(item =>
+    item.type === 'interactive-demonstration' && item.config.component === 'interval');
+  if (!demo) throw new Error('Expected the Pilot interval demonstration');
+  return demo;
+}
+
 const lesson = pilot.find(item => item.id === 'pilot-04-major-triad');
 const block = lesson?.blocks.find(item => item.id === 'guided-chord');
 const exercise = lesson?.exercises['guided-chord'];

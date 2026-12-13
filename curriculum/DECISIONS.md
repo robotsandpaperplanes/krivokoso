@@ -108,7 +108,7 @@ Source: the user's “Pilot Course Implementation” instruction in this workspa
 
 | ID | Pilot decision | Status / boundary |
 | --- | --- | --- |
-| D-013 | Implement all ten proposed lessons in the stated concept sequence, with delayed retrieval and a comparable final assessment. | Confirmed pilot scope; the authored [catalog](../ui/src/pilot-content.js) is version 1.0.0. |
+| D-013 | Implement all ten proposed lessons in the stated concept sequence, with delayed retrieval and a comparable final assessment. | Confirmed Pilot scope. All ten lessons in the [catalog](content/pilot.json) were approved at content version 1.0.0. |
 | D-014 | Adapt and editorially verify the prototype notes, intervals and C-major chord lessons. | Confirmed pilot adoption only; the original Student Preview catalog remains prototype material. |
 | D-015 | No registration, authentication, backend or database; persist and resume with localStorage. | Confirmed pilot product policy. |
 | D-016 | Preserve first submitted answers apart from retries; record hint use, retries, lesson completion and session timestamps; support anonymized JSON export and confirmed manual reset. | Confirmed pilot research and data policy. |
@@ -116,6 +116,12 @@ Source: the user's “Pilot Course Implementation” instruction in this workspa
 | D-018 | Provide course overview, objectives, lesson states/progress, start/continue, theory and practice, feedback, post-lesson check and final questionnaire in a learner-facing entry point. | Confirmed pilot experience scope. |
 
 Editorial checks for the authored catalog: C4=60, D4=62, E♭4=63, E4=64, F4=65, G4=67, A♭4=68, A4=69, B♭4=70, B4=71, C5=72 and D5=74. Ordered pairs use exact MIDI values; triads use octave-independent pitch classes. The C, G and F major/minor triad answers and all A/B keys agree with their audio pitches. Flat spellings appear in teaching context after blind first choices; the piano's sharp labels are explained when introduced. L1 and L10 each sample pitch location, an ordered major third, a major triad and lowered-middle-note hearing. L10 uses F and reversed comparison order. First submissions, rather than eventual completion, are the proposed comparison evidence.
+
+## Nota V2 Pilot migration — 2026-12-12
+
+The user's “Nota V2 — Content Engine & Complete Pilot Migration” brief authorizes publishing the same ten approved lessons in V2. The [catalog](content/pilot.json) preserves the English text, examples, answer definitions, completion requirements and order from the original Pilot. D-017 applies to both applications. Experimental courses, reference examples, drafts and test fixtures remain outside the approved release.
+
+The original `/pilot` remains the research entry point for D-015, D-016 and D-018, including the questionnaire, export and reset. V2 stores guest learning activity separately in IndexedDB. Its attempts and completion records are excluded from the Pilot research dataset. No change to curriculum taxonomy, grading, mastery or pacing was authorized.
 
 ## Longitudinal pilot course proposal — 2026-11-28
 

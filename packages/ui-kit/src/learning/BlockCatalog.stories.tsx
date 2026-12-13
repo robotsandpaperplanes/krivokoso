@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { BlockExample } from './BlockExample';
 import type { BlockType, LearningBlockProps } from './index';
-import { blockFixture } from './learningFixtures';
+import { blockFixture, intervalDemo } from './learningFixtures';
 
 type CatalogArgs = Pick<LearningBlockProps, 'onAttempt' | 'onComplete'> & {
   language: 'en' | 'ru';
@@ -47,6 +47,20 @@ export const Introduction: Story = {};
 export const Explanation: Story = { args: { type: 'explanation' } };
 export const Definition: Story = { args: { type: 'definition' } };
 export const InteractiveDemonstration: Story = { args: { type: 'interactive-demonstration' } };
+export const PilotInterval: Story = {
+  args: { type: 'interactive-demonstration', compact: true },
+  globals: { language: 'en' },
+  render: ({ compact, onComplete }) => <BlockExample language="en" compact={compact} block={intervalDemo()} onComplete={onComplete} />,
+  async play({ args, canvas, userEvent }) {
+    const dial = canvas.getByRole('slider');
+    dial.focus();
+    await userEvent.keyboard('{End}');
+    await expect(dial).toHaveAttribute('aria-valuenow', '12');
+    await expect(args.onComplete).toHaveBeenCalledWith(intervalDemo().id);
+    await userEvent.click(canvas.getByRole('button', { name: 'Listen' }));
+    await expect(dial).toHaveAttribute('aria-valuenow', '12');
+  },
+};
 export const AudioExample: Story = { args: { type: 'audio-example' } };
 export const Comparison: Story = { args: { type: 'comparison' } };
 export const PracticeInstructions: Story = { args: { type: 'practice-instructions' } };

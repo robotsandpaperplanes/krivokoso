@@ -36,7 +36,7 @@ function localizedElement(tag, className, value, locale, contentLanguage) {
   return item;
 }
 
-function coursePresentation(course, locale, surface, tile, contentLanguage) {
+function coursePresentation(course, locale, surface, tile, contentLanguage, embedded = false) {
   const copy = courseCopy[locale] ?? courseCopy.en;
   const title = localizedElement(tile ? 'h2' : 'h1', 'course-title', course.title, locale, contentLanguage);
   const description = localizedElement('p', 'course-description', course.description ?? course.summary, locale, contentLanguage);
@@ -46,13 +46,19 @@ function coursePresentation(course, locale, surface, tile, contentLanguage) {
   progress.max = total || 1;
   progress.value = completed;
   progress.setAttribute('aria-label', copy.progress);
-  progress.setAttribute('aria-valuetext', copy.count(completed, total));
+  const count = copy.count(completed, total);
+  progress.setAttribute('aria-valuetext', count);
   title.dataset.workspaceShared = 'title';
   description.dataset.workspaceShared = 'description';
   progress.dataset.workspaceShared = 'progress';
 
   const content = element('div', 'course-surface-content');
   content.append(title, description, progress);
+  if (embedded) {
+    const caption = element('p', 'course-description', count);
+    caption.setAttribute('aria-hidden', 'true');
+    content.append(caption);
+  }
   if (!tile) {
     title.tabIndex = -1;
     const introduction = localizedElement('p', 'course-introduction', course.introduction, locale, contentLanguage);
@@ -66,6 +72,7 @@ function coursePresentation(course, locale, surface, tile, contentLanguage) {
     image.src = `/src/course-${course.illustration}.webp`;
     image.alt = '';
   } else if (course.illustration?.src) {
+    surface.dataset.courseIllustration = '';
     image.src = course.illustration.src;
     image.alt = localized(course.illustration.alt, locale);
   }
@@ -111,7 +118,7 @@ export function renderCourseDetails({ course, locale = 'en', lessonHref, embedde
   const surface = element(embedded ? 'div' : 'main', 'course-main course-surface course-details');
   surface.dataset.workspaceItem = course.id;
   const hero = element('section', 'course-hero');
-  hero.append(...coursePresentation(course, locale, surface, false, contentLanguage));
+  hero.append(...coursePresentation(course, locale, surface, false, contentLanguage, embedded));
   surface.append(hero, renderLessonPath({ course, locale, lessonHref, contentLanguage }));
   return surface;
 }

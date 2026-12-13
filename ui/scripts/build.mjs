@@ -1,3 +1,4 @@
+import { pilotCatalog, pilotRussian, pilotIntroduction } from '../src/pilot-content.js';
 import { spawnSync } from 'node:child_process';
 import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -16,6 +17,13 @@ const accountConfig = accountBuildConfig();
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 for (const file of ['index.html', 'about.html', 'kit.html', 'library.html', 'lesson.html', 'playground.html', 'student.html', 'pilot.html', 'courses.html', 'experimental-courses.html', 'favicon.svg', 'src']) await cp(resolve(root, file), resolve(dist, file), { recursive: true });
+// The legacy browser entry and standalone HTML support browsers without JSON modules.
+const pilotModule = `export const pilotCatalog = ${JSON.stringify(pilotCatalog)};
+export const pilotLessons = pilotCatalog.lessons;
+export const pilotRussian = ${JSON.stringify(pilotRussian)};
+export const pilotIntroduction = ${JSON.stringify(pilotIntroduction)};
+`;
+await writeFile(resolve(dist, 'src/pilot-content.js'), pilotModule);
 await mkdir(resolve(dist, 'packages/core/src'), { recursive: true });
 for (const name of [...coreModules, 'music.js']) {
   await cp(resolve(coreDirectory, name), resolve(dist, 'packages/core/src', name));
@@ -151,7 +159,7 @@ console.log('Built standalone dist/nota-student.html.');
 
 // Pilot delivery uses the same lesson framework with its independent local progress adapter.
 const pilotCss = await readFile(resolve(root,'src/pilot.css'),'utf8');
-const pilotModules = [...standaloneBase, ...await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','pilot-content.js','pilot-progress.js','pilot-app.js'].map(readModule))];
+const pilotModules = [...standaloneBase, ...await Promise.all(['kit-primitives.js','kit-model.js','kit-i18n.js','kit-audio.js','kit-elements.js','kit-explainer-data.js','kit-interval-layout.js','kit-explainer.js','learning-block-registry.js','lesson-schema.js','exercise-engine.js','lesson-session.js','learning-blocks.js','lesson-renderer.js','pilot-content.js','pilot-progress.js','pilot-app.js'].map(file => file === 'pilot-content.js' ? pilotModule : readModule(file)))];
 const pilotScript=flattenStandalone(pilotModules);
 validateBundle(pilotScript);
 const pilotStandalone=(await readFile(resolve(root,'pilot.html'),'utf8'))

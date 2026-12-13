@@ -2,7 +2,7 @@
 
 ## Inventory and migration status
 
-The legacy [registry](../../ui/src/learning-block-registry.js) defines all 14 schema-v1 block types. Their only renderer is [learning-blocks.js](../../ui/src/learning-blocks.js). [`LearningBlock`](../../packages/ui-kit/src/learning/LearningBlock.tsx) adapts that renderer for React and Storybook. The optional block-text and focused-piano inputs leave the production renderer's defaults in place.
+The legacy [registry](../../ui/src/learning-block-registry.js) defines all 14 schema-v1 block types. Legacy pages use [learning-blocks.js](../../ui/src/learning-blocks.js). V2 and Storybook use the same typed [LearningBlock](../../packages/ui-kit/src/learning/LearningBlock.tsx) with core exercise and session contracts. The Pilot Interval story exercises the compact dial and readout against the actual course definition.
 
 All 14 have live legacy documentation at `/library#block-<type>` and appear in Storybook through **06 Learning Blocks**. The original framework has one block implementation across hosts. The block rows below add evidence for individual configurations. All share light-DOM markup, host-owned layout and feedback materials in [`lesson-workshop.css`](../../ui/src/lesson-workshop.css), and the [schema-v1 contracts](../../ui/src/learning-contracts.d.ts). Legacy authored copy and most block chrome display in English. Embedded Kit components have their existing English, Russian, and Spanish UI translations. The Storybook Russian fixtures and block-chrome translations are UI-review material, separate from the English curriculum.
 
