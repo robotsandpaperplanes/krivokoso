@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LessonEngine } from '../src/session.ts';
-import { pilotLessons } from '../../../ui/src/pilot-content.js';
+import { pilotLessons } from '../../../curriculum/content/pilot.js';
 
 test('restore rejects an unearned comparison or a cursor past an unfinished requirement', () => {
   const lesson = pilotLessons.find(item => item.id === 'pilot-03-two-thirds');

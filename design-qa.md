@@ -1,4 +1,6 @@
-# Student Workspace design QA
+# Student Workspace design QA at archive/nota-v1-final
+
+Historical comparisons only. See [current verification](docs/architecture/VERIFICATION.md) for the consolidated app.
 
 final result: passed
 
@@ -8,10 +10,10 @@ Chromium captures use 1× device scale, so the image dimensions match the CSS vi
 
 | State | Desktop 1996 × 1248, English | Tablet 768 × 1024, English | Mobile 390 × 844, Russian |
 | --- | --- | --- | --- |
-| Courses catalog | [Courses](ui/references/implemented/student-workspace/desktop-courses.webp) | [Courses](ui/references/implemented/student-workspace/tablet-courses.webp) | [Курсы](ui/references/implemented/student-workspace/mobile-courses.webp) |
-| Expanded course | [Triads course](ui/references/implemented/student-workspace/desktop-course-detail.webp) | [Triads course](ui/references/implemented/student-workspace/tablet-course-detail.webp) | [Курс о трезвучиях](ui/references/implemented/student-workspace/mobile-course-detail.webp) |
-| Playground catalog | [Playground](ui/references/implemented/student-workspace/desktop-playground.webp) | [Playground](ui/references/implemented/student-workspace/tablet-playground.webp) | [Практика](ui/references/implemented/student-workspace/mobile-playground.webp) |
-| Expanded instrument | [Piano Roll](ui/references/implemented/student-workspace/desktop-piano-roll.webp) | [Piano Roll](ui/references/implemented/student-workspace/tablet-piano-roll.webp) | [Пианоролл](ui/references/implemented/student-workspace/mobile-piano-roll.webp) |
+| Courses catalog | [Courses](docs/design-system/references/implemented/student-workspace/desktop-courses.webp) | [Courses](docs/design-system/references/implemented/student-workspace/tablet-courses.webp) | [Курсы](docs/design-system/references/implemented/student-workspace/mobile-courses.webp) |
+| Expanded course | [Triads course](docs/design-system/references/implemented/student-workspace/desktop-course-detail.webp) | [Triads course](docs/design-system/references/implemented/student-workspace/tablet-course-detail.webp) | [Курс о трезвучиях](docs/design-system/references/implemented/student-workspace/mobile-course-detail.webp) |
+| Playground catalog | [Playground](docs/design-system/references/implemented/student-workspace/desktop-playground.webp) | [Playground](docs/design-system/references/implemented/student-workspace/tablet-playground.webp) | [Практика](docs/design-system/references/implemented/student-workspace/mobile-playground.webp) |
+| Expanded instrument | [Piano Roll](docs/design-system/references/implemented/student-workspace/desktop-piano-roll.webp) | [Piano Roll](docs/design-system/references/implemented/student-workspace/tablet-piano-roll.webp) | [Пианоролл](docs/design-system/references/implemented/student-workspace/mobile-piano-roll.webp) |
 
 ## Comparison and fixes
 

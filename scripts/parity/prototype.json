@@ -1,0 +1,27 @@
+{
+  "source": "archive/nota-v1-final (60f1ef61534b6f8c4270804c85b1eca6a5b2a030), ui/src/{audio,app,kit-app,lesson-app}.js",
+  "status": "Archival timing and sound data for unpublished experiences. No production imports.",
+  "units": "Milliseconds, MIDI, hertz, linear gain",
+  "fourLessonPrototype": {
+    "piano": { "sineWeights": [1, 0.27, 0.12, 0.035], "peak": 0.16 },
+    "guitar": { "sineWeights": [1, 0.42, 0.19, 0.09, 0.04], "peak": 0.13 },
+    "note": {
+      "initial": 0, "linearAttackMs": 8, "exponentialDecayMs": 180, "decayFraction": 0.4,
+      "exponentialTailGain": 0.0001, "durationMs": 1200, "stopAfterTailMs": 20
+    },
+    "metronome": {
+      "hz": 950, "accentHz": 1400, "accentEvery": 4, "peak": 0.12,
+      "exponentialTailGain": 0.001, "decayMs": 55, "stopMs": 60
+    },
+    "demo": {
+      "sequenceSpacingMs": 650, "chordSpacingMs": 35, "chordInputLockMs": 500,
+      "correctChordDelayMs": 250, "correctChordDurationMs": 2000, "noteHighlightMs": 500
+    }
+  },
+  "workshop": {
+    "previewChordMs": 850, "replayMidi": [60, 64, 67, 72], "replaySpacingMs": 260,
+    "replayDurationMs": 450, "pitchPreviewMs": 240, "voicePreviewMs": 450,
+    "sequenceDurationMs": 500, "sequenceSpacingMs": 550, "togetherDefaultMs": 650
+  },
+  "chordRoom": { "auditionDefaultMs": 1000, "taskMs": 1600 }
+}

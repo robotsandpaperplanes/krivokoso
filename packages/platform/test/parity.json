@@ -1,0 +1,37 @@
+{
+  "source": "archive/nota-v1-final (60f1ef61534b6f8c4270804c85b1eca6a5b2a030), packages/platform/src/kit-audio.js",
+  "units": "Seconds from onset, hertz, linear gain. Archival test evidence only.",
+  "master": {
+    "multiplier": 0.55,
+    "volumeTimeConstant": 0.02,
+    "muteTimeConstant": 0.015,
+    "filter": "lowpass",
+    "tone": 0.6,
+    "threshold": -18,
+    "ratio": 4
+  },
+  "feedback": {
+    "press":  { "hz": 1300, "q": 0.7, "peak": 0.1,  "decay": 0.025 },
+    "switch": { "hz": 750,  "q": 0.7, "peak": 0.18, "decay": 0.05 },
+    "detent": { "hz": 2300, "q": 1.5, "peak": 0.1,  "decay": 0.025 }
+  },
+  "cueSpacing": 0.035,
+  "cueStop": 0.065,
+  "noiseDuration": 0.07,
+  "voices": {
+    "piano":  { "weights": [1, 0.3, 0.09, 0.025], "decay": 0.45 },
+    "guitar": { "weights": [1, 0.45, 0.24, 0.12, 0.05], "decay": 0.24 }
+  },
+  "envelope": {
+    "floor": 0.0001,
+    "attack": [0.21, 0.008],
+    "sustain": 0.065,
+    "tail": 7,
+    "stop": 7.1,
+    "release": 0.16,
+    "disconnect": 0.2
+  },
+  "polyphony": 32,
+  "beat": { "hz": 700, "accentHz": 1050, "peak": 0.1, "decay": 0.04, "stop": 0.05 },
+  "drum": { "startHz": 155, "sweep": [52, 0.13], "peak": 0.36, "decay": 0.24, "stop": 0.25 }
+}

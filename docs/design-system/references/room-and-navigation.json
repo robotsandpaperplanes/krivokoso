@@ -1,0 +1,114 @@
+{
+  "source": "archive/nota-v1-final",
+  "room": {
+    "skip": [
+      "Go to lesson",
+      "К уроку",
+      "Ir a la lección"
+    ],
+    "explanation": [
+      "Explanation",
+      "Объяснение",
+      "Explicación"
+    ],
+    "practice": [
+      "Practice",
+      "Практика",
+      "Práctica"
+    ],
+    "result": [
+      "Result",
+      "Результат",
+      "Resultado"
+    ],
+    "intro": [
+      "Explore the three steps. Your instrument opens when you move to practice.",
+      "Изучи три шага. Инструмент появится, когда ты перейдёшь к практике.",
+      "Explora los tres pasos. El instrumento aparecerá al pasar a la práctica."
+    ],
+    "summary": [
+      "Three notes make a chord. Now try it yourself.",
+      "Три ноты составляют аккорд. Теперь попробуй сам.",
+      "Tres notas forman un acorde. Ahora inténtalo."
+    ],
+    "review": [
+      "↶ Review explanation",
+      "↶ К объяснению",
+      "↶ Ver explicación"
+    ],
+    "continue": [
+      "To practice →",
+      "К практике →",
+      "A practicar →"
+    ],
+    "success": [
+      "Your first chord is ready",
+      "Первый аккорд готов",
+      "Tu primer acorde está listo"
+    ],
+    "successHint": [
+      "Practice completed. You can repeat it or try the other instrument.",
+      "Практика пройдена. Можно повторить или попробовать другой инструмент.",
+      "Práctica completada. Puedes repetirla o probar el otro instrumento."
+    ],
+    "repeat": [
+      "↺ Try again",
+      "↺ Повторить задание",
+      "↺ Repetir ejercicio"
+    ],
+    "stages": [
+      "Lesson stages",
+      "Этапы урока",
+      "Etapas de la lección"
+    ]
+  },
+  "navigation": {
+    "en": {
+      "navigation": "Student Workspace",
+      "back": {
+        "courses": "Back to Courses",
+        "playground": "Back to Playground"
+      },
+      "missing": {
+        "courses": "Course not found.",
+        "playground": "Instrument not found."
+      }
+    },
+    "ru": {
+      "navigation": "Учебное пространство",
+      "back": {
+        "courses": "Назад · Курсы",
+        "playground": "Назад · Практика"
+      },
+      "missing": {
+        "courses": "Курс не найден.",
+        "playground": "Инструмент не найден."
+      }
+    },
+    "es": {
+      "navigation": "Espacio de aprendizaje",
+      "back": {
+        "courses": "Volver a Cursos",
+        "playground": "Volver a Exploración"
+      },
+      "missing": {
+        "courses": "Curso no encontrado.",
+        "playground": "Instrumento no encontrado."
+      }
+    }
+  },
+  "destinations": {
+    "courses": {
+      "href": "/courses",
+      "en": "Courses",
+      "ru": "Курсы",
+      "es": "Cursos"
+    },
+    "playground": {
+      "href": "/student/playground",
+      "en": "Playground",
+      "ru": "Практика",
+      "es": "Exploración"
+    }
+  }
+}

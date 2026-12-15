@@ -8,6 +8,8 @@
     "./lesson": "./src/session.ts",
     "./learning": "./src/learning.ts",
     "./music": "./src/music.js",
-    "./contracts": "./src/learning-contracts.d.ts"
+    "./contracts": "./src/learning-contracts.d.ts",
+    "./interval-layout": "./src/kit-interval-layout.js",
+    "./patterns": "./src/patterns.js"
   }
 }

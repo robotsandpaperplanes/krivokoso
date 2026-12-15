@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
-import '../../../../ui/src/kit-elements.js';
+import '../elements/kit-elements.js';
 import { useInteractionSound } from '../sound';
 
-import { LegacyElement, type Attribute } from '../compat/LegacyElement';
+import { ControlElement, type Attribute } from '../elements/ControlElement';
 
 function useRestoreModel(name: string, value: Attribute) {
   const model = useRef(value);
@@ -47,7 +47,7 @@ export interface ButtonProps extends ControlProps {
 export function Button({ tone = 'ivory', icon, value, toggle, selected, onActivate, ...props }: ButtonProps) {
   const restore = useRestoreModel('selected', selected);
   const sound = useInteractionSound();
-  return <LegacyElement
+  return <ControlElement
     key={icon}
     tag="nota-button"
     attributes={{ ...commonAttributes(props), tone, icon, value, toggle, selected }}
@@ -71,7 +71,7 @@ export function Switch({ checked, defaultChecked, variant = 'slide', onCheckedCh
   const initial = useRef(defaultChecked);
   const restore = useRestoreModel('checked', checked);
   const sound = useInteractionSound();
-  return <LegacyElement
+  return <ControlElement
     tag="nota-toggle"
     attributes={{ ...commonAttributes(props), checked: checked ?? initial.current, variant }}
     events={{ change: (event) => {
@@ -96,7 +96,7 @@ export function SegmentedControl({ options, value, defaultValue, onValueChange, 
   const restore = useRestoreModel('value', value);
   const sound = useInteractionSound();
   const serialized = JSON.stringify(options);
-  return <LegacyElement
+  return <ControlElement
     key={serialized}
     tag="nota-segments"
     attributes={{ ...commonAttributes(props), options: serialized, value: value ?? initial.current }}
@@ -134,7 +134,7 @@ function Range({
   const sound = useInteractionSound();
   const lastCueBucket = useRef<number | null>(null);
   useLayoutEffect(() => { lastCueBucket.current = null; }, [min, max, positions, detentInterval]);
-  return <LegacyElement
+  return <ControlElement
     key={JSON.stringify([min, max, step, positions, unit, format, baseNote])}
     tag={tag}
     attributes={{

@@ -1,5 +1,5 @@
-import triadsArt from '../../../../ui/src/course-triads.webp';
-import { pilotCatalog, pilotIntroduction, pilotRussian } from '../../../../ui/src/pilot-content.js';
+import triadsArt from '../../../../curriculum/content/assets/course-triads.webp';
+import { pilotCatalog, pilotIntroduction, pilotRussian } from '../../../../curriculum/content/pilot.js';
 import type { CourseDetailsModel } from './CoursePatterns';
 
 // Only the progress and local story links are fixtures. Keep copy and order authored.

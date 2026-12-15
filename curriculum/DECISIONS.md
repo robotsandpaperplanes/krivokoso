@@ -83,7 +83,7 @@ The implemented [schema v1](../docs/LESSON_SCHEMA.md) supersedes the earlier spe
 
 Source: the user's “Curriculum Integration & Vertical Slice” implementation request in this workspace. The request asks for 3–5 representative lessons, a learner-facing Student Preview, temporary session progress and basic prerequisite validation. It preserves curriculum decisions and excludes production progression, mastery and cooldown rules. In the subsequent clarification, the user explicitly directed: “Делаем новый каталог” (“Create a new catalog”).
 
-Creating a new catalog for this slice is confirmed user-authorized scope. The [Student Preview catalog](../ui/src/student-content.js) contains three recovered lessons as independent structured records. Their source content retains `prototype` provenance: catalog creation does not approve the recovered lessons as production curriculum, establish a track taxonomy or resolve O-003–O-009. Their selection and structured adaptations validate the architecture while production placement and content approval remain open.
+Creating a new catalog for this slice is confirmed user-authorized scope. The [Student Preview catalog](unpublished/student.json) contains three recovered lessons as independent structured records. Their source content retains `prototype` provenance: catalog creation does not approve the recovered lessons as production curriculum, establish a track taxonomy or resolve O-003–O-009. Their selection and structured adaptations validate the architecture while production placement and content approval remain open.
 
 | Selected existing lesson | Objective and source | Reused capabilities |
 | --- | --- | --- |
@@ -131,3 +131,7 @@ Source: the user's “Pilot Course — Longitudinal Learning Experience” brief
 ## Experimental curriculum expansion
 
 The user's “Autonomous Curriculum Expansion & Exercise Variability” brief authorizes the experimental catalog exposed from Student Preview. The [expansion map](EXPANSION.md) records the authored concept sequence and its relationship to the approved pilot. Course and lesson prerequisites guide study order. Learners and reviewers can open any lesson in the expansion preview. The preview records local completion and resumes a practice set from its saved seed. A new set is an explicit action after completing a generated lesson. Curriculum release approval, device testing and any shared progression policy remain open.
+
+## Single application consolidation
+
+The product owner retired the requirement for simultaneous production generations after PR #15. The ten Pilot revisions and answer semantics remain unchanged. The learner catalog at root uses only the published manifest. Experimental courses, recovered lessons, proposals and translation evidence remain separate. References above to old paths describe the decision at that time and can be resolved in `archive/nota-v1-final`. See [recovery and approval status](content/README.md).

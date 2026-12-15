@@ -1,4 +1,7 @@
-# Lesson framework validation
+# Historical lesson framework validation
+
+This dated record describes the original hosts at [the archive tag](https://github.com/robotsandpaperplanes/krivokoso/tree/archive/nota-v1-final). Use [current verification](architecture/VERIFICATION.md) and [authoring](CONTENT_AUTHORING.md) for maintained commands.
+
 
 Validation performed on 2026-11-28 using the root npm commands and a local Playwright Chromium session. Source development server: port 5174 (5173 was already in use). No npm dependency was added to the project.
 

@@ -38,8 +38,17 @@ function exists(path) {
   return file.startsWith(root + sep) && statSync(file, { throwIfNoEntry: false })?.isFile();
 }
 
-function checkSources(sources, path) {
+// These immutable Pilot revisions cite paths in archive/nota-v1-final
+// (60f1ef61534b6f8c4270804c85b1eca6a5b2a030). Builds may use a shallow checkout.
+const historicalSources = new Map([
+  ['pilot-02-pitch-distance@1.0.0', ['ui/src/music.js', 'ui/src/student-content.js']],
+  ['pilot-03-two-thirds@1.0.0', ['ui/src/music.js', 'ui/src/student-content.js']],
+  ['pilot-04-major-triad@1.0.0', ['ui/src/lesson-app.js', 'ui/src/kit-explainer-data.js', 'ui/src/student-content.js']],
+]);
+
+function checkSources(sources, path, revision) {
   sources.forEach((source, i) => {
+    if (historicalSources.get(revision)?.includes(source)) return;
     if (!exists(source)) errors.push(`curriculum/content/${path}[${i}]: missing source ${source}`);
   });
 }
@@ -57,15 +66,15 @@ if (!revisions || Array.isArray(revisions) || typeof revisions !== 'object') {
     }
   }
 }
-const assets = ['ui/src/course-triads.webp'].filter(exists);
+const assets = ['curriculum/content/assets/course-triads.webp'].filter(exists);
 errors.push(...validateRelease(manifest, course, locales, assets));
 if (errors.length) throw new Error(errors.join('\n'));
 
 checkSources(manifest.sources, 'release.json:sources');
 for (const [index, lesson] of course.lessons.entries()) {
   const path = `pilot.json:lessons[${index}]`;
-  checkSources(lesson.provenance.sources, path + '.provenance.sources');
   const key = lesson.id + '@' + lesson.contentVersion;
+  checkSources(lesson.provenance.sources, path + '.provenance.sources', key);
   const hash = createHash('sha256').update(JSON.stringify(lesson)).digest('hex');
   if (recordNew && !Object.hasOwn(revisions, key)) revisions[key] = hash;
   if (revisions[key] !== hash) {

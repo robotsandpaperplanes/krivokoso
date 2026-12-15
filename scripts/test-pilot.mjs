@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { pilotCatalog, pilotRussian } from '../ui/src/pilot-content.js';
+import { pilotCatalog, pilotRussian } from '../curriculum/content/pilot.js';
 
 const { lessons } = pilotCatalog;
-const coursePath = '/v2/courses/' + pilotCatalog.id;
+const coursePath = '/courses/' + pilotCatalog.id;
 const path = lesson => coursePath + '/lessons/' + lesson.id;
 const key = lesson => JSON.stringify([lesson.id, lesson.contentVersion]);
 // Start out of order to catch accidental gating. Exercise each interaction family

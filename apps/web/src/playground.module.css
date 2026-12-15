@@ -1,0 +1,72 @@
+.panel,
+.stage {
+  background: var(--nota-grain), linear-gradient(140deg, var(--nota-surface-raised), var(--nota-surface) 70%);
+  color: var(--nota-text);
+  border: var(--nota-border-width) solid var(--nota-border);
+  border-radius: var(--nota-radius-md);
+  box-shadow: inset 0 1px #ffffff0c, 0 3px 4px #08101670;
+  padding: var(--nk-panel-padding);
+  min-inline-size: 0;
+}
+
+.stage { padding: var(--nk-gap-controls); }
+.panel + .stage { margin-block-start: var(--nk-gap-learning); }
+
+.toolbar,
+.pattern {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nk-gap-learning);
+}
+
+.mode {
+  flex: 0 1 25rem;
+  min-inline-size: 0;
+}
+
+.pattern {
+  align-items: flex-start;
+  border-block-start: 1px solid var(--nk-panel-border);
+  margin-block-start: var(--nk-gap-learning);
+  padding-block-start: var(--nk-gap-learning);
+}
+
+.dial {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 6rem);
+  gap: var(--nk-gap-controls);
+  text-align: center;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--nk-gap-controls);
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  max-inline-size: 28rem;
+  padding-block: 4px;
+}
+
+.details > nota-segments { inline-size: 100%; }
+
+.dial,
+.summary {
+  margin: 0;
+  font: 0.875rem/1.5 var(--nota-font-body);
+}
+
+.rhythm {
+  display: grid;
+  gap: var(--nk-gap-controls);
+  text-align: center;
+  max-inline-size: 37ch;
+  margin-inline: auto;
+  padding-block: var(--nk-gap-learning);
+}
+
+.heading { margin: 0; font: var(--nota-type-heading); }
+.plans { margin: 0; color: var(--nota-text-muted); }

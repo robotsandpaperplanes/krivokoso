@@ -5,9 +5,11 @@
   "type": "module",
   "exports": {
     "./audio": "./src/audio.ts",
-    "./learner": "./src/learner.ts"
+    "./learner": "./src/learner.ts",
+    "./research": "./src/integrations/research.js"
   },
   "dependencies": {
-    "@nota/core": "0.1.0"
+    "@nota/core": "0.1.0",
+    "@supabase/supabase-js": "2.108.0"
   }
 }

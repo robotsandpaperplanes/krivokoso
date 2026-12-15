@@ -1,22 +1,80 @@
-# Nota V2 migration plan
+# Retirement inventory and rollback
 
-The foundation is based on `1e22085`, which includes the Storybook implementation and its independent Vercel lane. The original proposal's apps, domain and platform boundaries now exist in the repository. Earlier notes about a future lesson framework and course-policy boundary describe the legacy stage. PR #14 established one V2 journey. The migration from `60364e7` now publishes all ten approved lessons. The [verification report](VERIFICATION.md) covers ordered MIDI, comparison and interval controls, independent retrieval, repair and transfer across roots.
+The PR #15 merge on main, `60f1ef61534b6f8c4270804c85b1eca6a5b2a030`, was verified against the remote before implementation. The existing annotated [archive/nota-v1-final](https://github.com/robotsandpaperplanes/krivokoso/tree/archive/nota-v1-final) resolves to that exact commit. Preserve this tag. It contains source and deployment configuration, never a backup of a learner's browser or a hosted database.
 
-## Compatibility inventory
+## Route transition
 
-| Dependency | Current purpose | Removal path |
+The application is built at root. `/courses`, `/courses/major-minor-triads-pilot`, its `/lessons/<lesson-id>` paths, `/about` and `/student/playground[/<instrument>]` have explicit SPA rewrites. Assets use root paths. The separate `/research.html` utility reads only original study data.
+
+[Temporary redirects](../../vercel.json) send `/v2/` to root and keep old course and lesson suffixes. `/pilot` opens the published course. An approved `?lesson=` value is replaced with its lesson path without adding a history entry. Other query parameters and fragments survive. The former C-major room links to lesson 04. Student Preview and unpublished catalog links return to Courses. The old studio, account panel, experimental catalogs, standalone builders and public authoring/library pages are retired. Use the [Storybook editor](../CONTENT_AUTHORING.md) for drafts. Do not redirect public traffic to a protected project.
+
+## Before switching production
+
+Review both Vercel projects and manual [acceptance items](../IMPLEMENTATION_PLAN.md). Keep the same origin. Confirm continuity requirements for any active accounts or unsynchronized local journals with the product owner. [Account access and migration](../ACCOUNT_PERSISTENCE.md) are deferred. No data conversion runs at startup. Progress in the previous prototype and original study stays in its original format. [Research exports](../RESEARCH.md) remain available without re-enabling write or reset operations.
+
+## Rollback
+
+1. Before release record the last working deployment IDs for the app and Storybook. On regression restore the prior app deployment on the same domain with Vercel rollback. Roll back Storybook separately only if affected. Retain its access protection.
+2. To inspect or rebuild the exact old source, use a separate directory. Verify the commit before building.
+
+```sh
+git fetch origin tag archive/nota-v1-final
+git rev-parse 'archive/nota-v1-final^{commit}'
+git worktree add --detach ../nota-before-retirement archive/nota-v1-final
+cd ../nota-before-retirement
+npm ci --include=dev
+npm run build:vercel
+```
+
+3. The archived deployment uses `ui/dist`, its own rewrites and the original project environment. Review any account configuration before an approved redeployment. Check old `/pilot`, `/v2/`, saved progress and study access on the original origin. Reconcile source with a reviewed revert PR. Never force-push, move the archive tag, clear browser data or reverse database migrations as part of a frontend rollback.
+
+## Removed and relocated files
+
+Paths below are relative to the archived checkout. The archive contains every original. Replacements are relative to repository root. Data cited as historical provenance stays unchanged in published lesson revisions.
+
+| Archived path | Classification | Replacement or disposition |
 | --- | --- | --- |
-| `ui/src/kit-elements.js`, `kit-primitives.js`, and `kit-model.js` | Established Web Components, their DOM contracts, tactile trajectories and geometry. Both Storybook and V2 run them through typed adapters. | Move intact control/runtime modules into UI Kit when legacy and Storybook browser parity coverage is in place. Keep music calculations in core. |
-| `ui/src/kit-i18n.js` | Existing labels, notation and locale event bridge for light DOM controls. V2 aliases the storage import to its in-memory adapter; Storybook uses its own in-memory preferences. | Move locale/notation inputs into the custom-element adapter and retire the ambient event/storage compatibility path. |
-| `ui/src/kit-explainer.js` and `kit-explainer-data.js` | Existing explanation timeline and behavior, retained for the generic block capabilities and Storybook. | Move the scene renderer and its configuration with the canonical Theory implementation once consumed in a later lesson. |
-| `ui/src/course-view.js` and canonical CoursePatterns | Shared course tiles, details, and lesson paths. The embedded option adapts landmarks for a host shell. | Extract reusable view markup, token styles, and localized status strings into the patterns package when more workspace pages move. |
-| `ui/src/{kit,kit-tokens,kit-explainer,instrument-viewport,course,course-fonts,workspace-identities,workspace-instruments}.css` and existing fonts and illustration | Scoped through the existing PostCSS compatibility layer. Preserves materials, geometry and visual states. | Move compatible component styles and licensed assets into the UI Kit in dedicated parity-checked changes. |
-| `ui/src/pilot-content.js` | Compatibility exports over canonical JSON and locale metadata. The legacy build generates browser JS and standalone data from the same input. V2 reads the release directly. | Retain while legacy and Storybook still import the adapter. |
-| `ui/src/{kit-audio,kit-interval-layout,curriculum-music,exercise-engine,learning-block-registry,learning-contracts,lesson-schema,lesson-session}` compatibility exports | Keep legacy URLs and existing callers working after extraction. Legacy build includes the runtime modules and flattens them for standalone bundles. | Retire the shims when legacy hosts move to the shared composition or are retired. |
-| Storybook fixture imports from `ui/src/{lesson-content,music,pilot-content}.js` | Existing educational examples and production comparison behavior. Preview storage is isolated by its Vite plugin. | Move fixtures to the content and component owners as those hosts migrate. |
+| `apps/web/src/legacy-preferences.ts`, `packages/ui-kit/src/theme/preview-preferences.ts` | Obsolete bridges | packages/ui-kit/src/locale.tsx and explicit host props |
+| `packages/ui-kit/src/compat/LegacyElement.tsx` | Refactored | packages/ui-kit/src/elements/ControlElement.tsx |
+| `packages/ui-kit/src/theme/legacy-css.ts`, `packages/ui-kit/src/theme/legacy.css` | Obsolete build transform | Static component rules in packages/ui-kit/src/theme/index.css |
+| `scripts/test-v2.mjs` | Test coverage | scripts/test-browser.mjs with cutover and recovery tests |
+| `ui/index.html`, `ui/courses.html`, `ui/about.html` | Retired host | apps/web, including the original About text |
+| `ui/pilot.html`, `ui/lesson.html` | Retired host | Published Pilot, course and lesson links, research.html for existing records |
+| `ui/kit.html`, `ui/library.html`, `ui/playground.html` | Retired host | Storybook component stories, Lesson Playground and scripts/validate-lesson.mjs |
+| `ui/student.html`, `ui/experimental-courses.html` | Retired host | Unpublished data and authoring fixtures only |
+| `ui/.gitignore`, `ui/package.json`, `ui/scripts/build.mjs`, `ui/scripts/check.mjs`, `ui/scripts/serve.mjs` | Obsolete toolchain | Root npm scripts, Vite workspace and vercel.json |
+| `ui/scripts/account-config.mjs` | Deferred integration | packages/platform/src/integrations/account-config.mjs |
+| `ui/favicon.svg` | Preserved asset | apps/web/public/favicon.svg |
+| `ui/src/account-runtime.js`, `ui/src/learner-merge.js`, `ui/src/learner-storage.js` | Deferred integration | packages/platform/src/integrations, original security and merge contracts |
+| `ui/src/account-startup.js`, `ui/src/account-ui.js`, `ui/src/account.css` | Retired startup and presentation | Dormant account-messages.js and account-runtime.js in platform integrations |
+| `ui/src/app.js`, `ui/src/music.js` | Recovered content and rules | curriculum/unpublished/prototype.js, core practice.js, historical studio-icons.json |
+| `ui/src/audio.js` | Retired synthesis | Original four-lesson parameters in scripts/parity/prototype.json. Workshop synthesis owns learner audio |
+| `ui/src/course-app.js`, `ui/src/course-view.js` | Refactored | apps/web/src/routes.ts and UI Kit patterns/CoursePatterns.tsx. Historical room-and-navigation.json retains copy |
+| `ui/src/course-data.js` | Preserved data | curriculum/unpublished/course-data.js, curriculum/content/locales.json and app catalog |
+| `ui/src/workspace-instruments.js`, `ui/src/workspace-instruments.css` | Refactored | apps/web/src/playground.tsx, playground.module.css and packages/core/src/patterns.js |
+| `ui/src/course-dm-sans.woff2`, `ui/src/course-fonts-LICENSE.txt`, `ui/src/fonts/lora-OFL.txt`, `ui/src/fonts/lora-variable.ttf`, `ui/src/fonts/noto-music-OFL.txt`, `ui/src/fonts/noto-music-regular.ttf` | Preserved assets | packages/ui-kit/src/theme/fonts |
+| `ui/src/course-fraunces.woff2` | Unused asset | Historical binary in tag. Attribution retained |
+| `ui/src/course-intervals.webp`, `ui/src/course-triads.webp` | Preserved assets | curriculum/content/assets |
+| `ui/src/kit.css`, `ui/src/kit-tokens.css`, `ui/src/kit-explainer.css`, `ui/src/instrument-viewport.css`, `ui/src/course.css`, `ui/src/course-fonts.css`, `ui/src/workspace-identities.css` | Consolidated | packages/ui-kit/src/theme, including token aliases, component materials and shared dimensions |
+| `ui/src/curriculum-music.js`, `ui/src/exercise-engine.js`, `ui/src/learning-block-registry.js`, `ui/src/learning-contracts.d.ts`, `ui/src/lesson-schema.js`, `ui/src/lesson-session.js`, `ui/src/kit-interval-layout.js` | Already migrated | Removed forwarding exports. Same filenames under packages/core/src |
+| `ui/src/kit-audio.js` | Already migrated | packages/platform/src/kit-audio.js behind AudioService |
+| `ui/src/curriculum-exercises.js` | Extracted | packages/core/src/curriculum-exercises.js |
+| `ui/src/expansion-content.js`, `ui/src/student-content.js`, `ui/src/student-session.js`, `ui/src/lesson-content.js` | Unpublished data and fixtures | curriculum/unpublished, including student.json and seeded authoring definitions |
+| `ui/src/expansion-progress.js` | Deferred integration | packages/platform/src/integrations/expansion-progress.js |
+| `ui/src/kit-elements.js`, `ui/src/kit-i18n.js`, `ui/src/kit-model.js`, `ui/src/kit-primitives.js`, `ui/src/kit-explainer.js`, `ui/src/kit-explainer-data.js` | Extracted | packages/ui-kit/src/elements with note, fret and rhythm math in packages/core/src/music.js |
+| `ui/src/kit-learning.js`, `ui/src/kit-display.js` | Components and test evidence | RhythmPad plus fixed Workshop Evidence specimens in UI Kit elements |
+| `ui/src/kit.js`, `ui/src/kit-app.js`, `ui/src/library-app.js`, `ui/src/library-catalog.js`, `ui/src/lesson-workshop.js` | Retired host | Storybook index, component examples, draft tooling and independent Workshop measurements |
+| `ui/src/learning-blocks.js`, `ui/src/lesson-renderer.js`, `ui/src/lesson-app.js`, `ui/src/lesson-room.js` | Consolidated | React LearningBlock, LessonPage, core session and original room reference data |
+| `ui/src/pilot-content.js` | Already migrated | curriculum/content/pilot.json and named fixture views in pilot.js |
+| `ui/src/pilot-app.js`, `ui/src/pilot-progress.js` | Study recovery | Read-only platform research.js, docs/RESEARCH.md and injected-memory pilot-course-fixture.js for historical export tests |
+| `ui/src/expansion-app.js`, `ui/src/student-preview.js` | Retired host | Unpublished data, session fixtures and CLI materialization |
+| `ui/src/expansion.css`, `ui/src/lesson-room.css`, `ui/src/lesson-workshop.css`, `ui/src/lesson.css`, `ui/src/library.css`, `ui/src/pilot.css`, `ui/src/styles.css` | Obsolete page styles | Archived only. React shell and component styles own presentation |
+| `ui/test/account-persistence.test.mjs`, `ui/test/pilot-course.test.mjs` | Test coverage | packages/platform/test, including read-only recovery and isolation |
+| `ui/test/course-data.test.mjs`, `ui/test/curriculum-expansion.test.mjs`, `ui/test/student-preview.test.mjs`, `ui/test/lesson-framework.test.mjs` | Test coverage | curriculum/test, with additional authoring checks |
+| `ui/test/kit-explainer.test.mjs`, `ui/test/kit-i18n.test.mjs`, `ui/test/kit-model.test.mjs` | Test coverage | packages/ui-kit/test |
+| `ui/test/kit-interval-layout.test.mjs` | Test coverage | packages/core/test |
+| `ui/test/library.test.mjs` | Test coverage | UI Kit primitives test plus rendered element inventory in scripts/test-storybook.mjs |
+| `ui/CHECKSUMS.sha256`, `ui/SOURCE_MANIFEST.json`, `ui/MIGRATION_NOTES.md`, `ui/docs/original/README.original.md` | Historical evidence | docs/design-system/references/imported |
+| `ui/COMPONENT_AUDIT.md`, `ui/COMPONENT_LIBRARY.md`, `ui/DEPENDENCIES.md`, `ui/DESIGN_SYSTEM.md`, `ui/INTERFACE-KIT.md`, `ui/README.md`, `ui/UNRESOLVED_ISSUES.md`, `ui/VALIDATION.md` | Superseded guidance | README, docs/architecture and docs/design-system |
 
-## Next stage
-
-Next, review the complete Pilot against Workshop Comparison on physical touch and audio devices, then move the remaining course presentation and ambient locale bridge behind explicit UI Kit contracts with browser parity checks. Add lesson translations or new course families only after approval. A subsequent account slice can adapt the existing Supabase configuration after the identity and sync semantics are decided. Desktop packaging, broad curriculum migration, legacy retirement and the full Student Workspace remain deferred.
-
-The browser suite verifies rendered interactions and Web Audio activity. A listening pass against the Workshop Comparison and physical touch review remain necessary for device-specific timbre, feedback intensity, sensitivity and latency.
+All 29 reference images moved from `ui/references/` to [docs/design-system/references](../design-system/references/) with unchanged relative paths and bytes.

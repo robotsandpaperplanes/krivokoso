@@ -1,36 +1,30 @@
-import { useLayoutEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Preview } from '@storybook/react-vite';
 import { themes } from 'storybook/theming';
-import { setKitPreferences } from '../ui/src/kit-i18n.js';
-import '../packages/ui-kit/src/theme/legacy.css';
+import { NotaLocaleProvider, type NotaLocale } from '@nota/ui-kit/locale';
 import '../packages/ui-kit/src/theme/index.css';
 
 type ThemeName = 'dark' | 'light';
-type Language = 'en' | 'ru';
 
 function PreviewFrame({
   theme,
   language,
+  notation,
   viewMode,
   children,
-}: {
+}: NotaLocale & {
   theme: ThemeName;
-  language: Language;
   viewMode: string;
   children: ReactNode;
 }) {
-  useLayoutEffect(() => {
-    setKitPreferences({ language });
-  }, [language]);
-
   return (
     <div
-      className="nota-theme nota-legacy"
+      className="nota-theme nota-components"
       data-nota-theme={theme}
       data-nota-preview={viewMode}
       lang={language}
     >
-      {children}
+      <NotaLocaleProvider value={{ language, notation }}>{children}</NotaLocaleProvider>
     </div>
   );
 }
@@ -41,7 +35,8 @@ const preview: Preview = {
     (Story, { globals, viewMode }) => (
       <PreviewFrame
         theme={globals.theme === 'light' ? 'light' : 'dark'}
-        language={globals.language === 'ru' ? 'ru' : 'en'}
+        language={globals.language === 'ru' || globals.language === 'es' ? globals.language : 'en'}
+        notation={globals.notation === 'solfege' ? 'solfege' : 'letters'}
         viewMode={viewMode}
       >
         <Story />
@@ -51,6 +46,7 @@ const preview: Preview = {
   initialGlobals: {
     theme: 'dark',
     language: 'en',
+    notation: 'letters',
   },
   globalTypes: {
     theme: {
@@ -65,6 +61,18 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    notation: {
+      description: 'Note naming',
+      toolbar: {
+        title: 'Note names',
+        icon: 'type',
+        items: [
+          { value: 'letters', title: 'C · D · E' },
+          { value: 'solfege', title: 'Do · Re · Mi' },
+        ],
+        dynamicTitle: true,
+      },
+    },
     language: {
       description: 'Nota preview language',
       toolbar: {
@@ -73,6 +81,7 @@ const preview: Preview = {
         items: [
           { value: 'en', title: 'English' },
           { value: 'ru', title: 'Русский' },
+          { value: 'es', title: 'Español' },
         ],
         dynamicTitle: true,
       },

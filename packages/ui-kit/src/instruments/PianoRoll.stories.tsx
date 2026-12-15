@@ -1,3 +1,4 @@
+import { NotaLocaleProvider } from '../locale';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { InstrumentViewport, PianoRoll } from './Instrument';
@@ -102,4 +103,21 @@ export const Russian: Story = {
   name: 'Русский',
   globals: { language: 'ru' },
   args: { highlightedPitches: [60, 64, 67], feedback: { state: 'retry' } },
+};
+
+/** A toolbar change must never overwrite a nested specimen's notation or locale. */
+export const IndependentLocales: Story = {
+  render: () => <div className={styles.examples}>
+    <NotaLocaleProvider value={{ language: 'es', notation: 'letters' }}>
+      <div lang="es"><InstrumentViewport label="Piano"><PianoRoll /></InstrumentViewport></div>
+    </NotaLocaleProvider>
+    <NotaLocaleProvider value={{ language: 'ru', notation: 'solfege' }}>
+      <div lang="ru"><InstrumentViewport label="Пианино"><PianoRoll /></InstrumentViewport></div>
+    </NotaLocaleProvider>
+  </div>,
+  play: async ({ canvasElement }) => {
+    const keys = canvasElement.querySelectorAll('nota-piano [data-midi="60"]');
+    await expect(keys[0]).toHaveAccessibleName(/Tocar C4/);
+    await expect(keys[1]).toHaveAccessibleName(/Играть До4/);
+  },
 };

@@ -1,6 +1,6 @@
-# Nota V2 module contracts
+# Nota module contracts
 
-The web application composes `@nota/core`, `@nota/platform`, and `@nota/ui-kit`. The production application also consumes some shared implementations through its existing browser module paths. Package entry points define the V2 boundary.
+The web application composes `@nota/core`, `@nota/platform`, and `@nota/ui-kit`. Consumers use package exports. The private integration directory isolates deferred account services.
 
 | Owner | Entry point | Contract |
 | --- | --- | --- |
@@ -10,9 +10,9 @@ The web application composes `@nota/core`, `@nota/platform`, and `@nota/ui-kit`.
 | Learning Engine | `@nota/core/learning` | `LearningPolicy.lessonStatus` interprets a lesson revision and course evidence. The open Pilot policy reflects available, in-progress, or completed status. The contract can support eligibility projections when prerequisites, mastery, cooldown, review, recommendations and cross-track rules are approved. |
 | Learner platform | `@nota/platform/learner` | `IdentityService.current` selects a scope. `LearnerRepository` reads versioned evidence, updates preferences, commits a run snapshot and optional completion, and disposes resources. Revisions detect stale writes. The in-memory and IndexedDB implementations share semantics. |
 | Audio platform | `@nota/platform/audio` | `AudioService` accepts settings, interface cues, voice events and structured playback. A user gesture prepares the browser engine. Hosts cancel playback when leaving a block or page and dispose the transport when the runtime ends. |
-| Presentation | `@nota/ui-kit/{primitives,instruments,theory,learning,patterns,sound}` | Typed canonical controls and views, shared by Storybook and V2. A host supplies progress, routes, localization, lesson state and playback. The controls emit actions and note/voice data. |
+| Presentation | `@nota/ui-kit/{primitives,instruments,theory,learning,patterns,sound,locale}` | Typed canonical controls and views, shared by Storybook and the learner app. A host supplies progress, routes, localization, lesson state and playback. The controls emit actions and note/voice data. |
 | Composition | `apps/web/src` | Scope initialization, course catalog, browser routing, focus, preferences, save orchestration and composition of the generic lesson renderer with canonical views. |
 
-Core depends on the authored data contract and pure code. Platform depends on core and owns environment-specific I/O. UI Kit may use core for models and Storybook fixture interactions. The Storybook audio host uses the platform transport. The V2 sound scope is supplied by the app so control cues and lesson playback share the same service. The browser legacy imports listed in the [migration plan](MIGRATION_PLAN.md) are temporary compatibility edges.
+Core depends on the authored data contract and pure code. Platform depends on core and owns environment-specific I/O. UI Kit may use core for models and Storybook fixture interactions. The Storybook audio host uses the platform transport. The application sound scope is supplied by the app so control cues and lesson playback share the same service. The [retirement inventory](MIGRATION_PLAN.md) records replacements and exclusions.
 
 The web adapter owns browser history and Web Audio. Desktop composition can provide its own audio transport, identity, persistence and host navigation against these contracts. The lesson and progress engines need no DOM or hosted services.

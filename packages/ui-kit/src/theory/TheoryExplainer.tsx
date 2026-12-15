@@ -1,5 +1,5 @@
-import '../../../../ui/src/kit-explainer.js';
-import { LegacyElement } from '../compat/LegacyElement';
+import '../elements/kit-explainer.js';
+import { ControlElement } from '../elements/ControlElement';
 
 export type ExplainerTopic = 'pitch' | 'semitone' | 'interval' | 'chord' | 'quality' | 'scale' | 'rhythm' | 'tempo';
 
@@ -31,7 +31,7 @@ export type TheoryExplainerProps = Explanation & {
 export function TheoryExplainer({
   topic, intervals, disabled, showTopics, completeLabel, onStart, onFrame, onStop, onComplete,
 }: TheoryExplainerProps) {
-  return <LegacyElement
+  return <ControlElement
     key={showTopics ? 'catalog' : 'focused'}
     tag="nota-explainer"
     attributes={{

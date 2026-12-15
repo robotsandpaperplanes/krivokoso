@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { loadLesson } from '../src/content.ts';
 import { LessonEngine } from '../src/session.ts';
-import { pilotLessons } from '../../../ui/src/pilot-content.js';
+import { pilotLessons } from '../../../curriculum/content/pilot.js';
 
 const loadPilot = id => loadLesson(pilotLessons.find(lesson => lesson.id === id));
 const act = (engine, type) => engine.act({ type });

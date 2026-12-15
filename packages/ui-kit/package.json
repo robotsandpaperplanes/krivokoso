@@ -11,8 +11,7 @@
     "./sound": "./src/sound/index.ts",
     "./patterns": "./src/patterns/index.ts",
     "./theme.css": "./src/theme/index.css",
-    "./legacy.css": "./src/theme/legacy.css",
-    "./vite/legacy-css": "./src/theme/legacy-css.ts"
+    "./locale": "./src/locale.tsx"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

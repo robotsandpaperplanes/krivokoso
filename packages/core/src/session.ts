@@ -10,7 +10,7 @@ export type { BlockAction, BlockState, LessonAttempt, LessonState } from './lear
 export type LessonAction = BlockAction | { type: 'acknowledge' } | { type: 'next' } | { type: 'previous' };
 export type LessonRun = { runId: LessonRunId } | { saved: unknown };
 
-type LegacyState = Omit<LessonState, 'schemaVersion' | 'runId' | 'currentBlockId' | 'attempts'> & { attempts: Attempt[] };
+type SessionSnapshot = Omit<LessonState, 'schemaVersion' | 'runId' | 'currentBlockId' | 'attempts'> & { attempts: Attempt[] };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -25,7 +25,7 @@ function identifyAttempt(runId: LessonRunId, attempt: Attempt): LessonAttempt {
 }
 
 /** Check restored progress against the same navigation and interaction rules as act(). */
-function validateHistory(lesson: LessonDefinition, state: LegacyState, stored: unknown[], runId: LessonRunId) {
+function validateHistory(lesson: LessonDefinition, state: SessionSnapshot, stored: unknown[], runId: LessonRunId) {
   const latest = new Map<string, Attempt>();
   const completed = new Set(state.completedBlockIds);
   const required = new Set(lesson.completion.requiredBlockIds);
@@ -83,7 +83,7 @@ export class LessonEngine {
         throw new Error('Saved lesson cursor does not match this revision');
       }
       this.runId = saved.runId;
-      validateHistory(lesson, this.#legacyState(), saved.attempts, this.runId);
+      validateHistory(lesson, this.#sessionSnapshot(), saved.attempts, this.runId);
     } else {
       if (!isRunId(run.runId)) throw new Error('A lesson run ID is required');
       this.runId = run.runId;
@@ -92,7 +92,7 @@ export class LessonEngine {
     this.lesson = this.#session.lesson as LessonDefinition;
   }
 
-  #legacyState(): LegacyState { return this.#session.exportState() as LegacyState; }
+  #sessionSnapshot(): SessionSnapshot { return this.#session.exportState() as SessionSnapshot; }
   get block() { return this.lesson.blocks[this.#session.index]; }
   get blockState(): BlockState { return structuredClone(this.#session.states.get(this.block.id) ?? {}); }
   get progress(): Omit<LessonProgress, 'attempts'> & { currentBlockIndex: number; currentBlockId: string; attempts: LessonAttempt[] } {
@@ -103,7 +103,7 @@ export class LessonEngine {
     return !this.lesson.completion.requiredBlockIds.includes(this.block.id) || this.#session.completed.has(this.block.id);
   }
   serialize(): LessonState {
-    const { attempts, ...state } = this.#legacyState();
+    const { attempts, ...state } = this.#sessionSnapshot();
     return { ...state, schemaVersion: this.lesson.schemaVersion, runId: this.runId, currentBlockId: this.block.id,
       attempts: attempts.map(attempt => identifyAttempt(this.runId, attempt)) };
   }

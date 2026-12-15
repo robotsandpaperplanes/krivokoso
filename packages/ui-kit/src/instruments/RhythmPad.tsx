@@ -1,5 +1,6 @@
+import { useNotaLocale } from '../locale';
 import { createElement, useLayoutEffect, useRef } from 'react';
-import '../../../../ui/src/kit-learning.js';
+import '../elements/kit-learning.js';
 
 export interface RhythmBeat {
   accent: boolean;
@@ -24,6 +25,7 @@ export function RhythmPad({
   onPadStrike,
   onRhythmBeat,
 }: RhythmPadProps) {
+  const locale = useNotaLocale();
   const element = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const node = element.current;
@@ -42,5 +44,5 @@ export function RhythmPad({
     element.current?.setAttribute('tempo', String(tempo));
   }, [tempo]);
 
-  return createElement('nota-rhythm-pad', { ref: element, disabled });
+  return createElement('nota-rhythm-pad', { ref: element, disabled, notaLocale: locale });
 }

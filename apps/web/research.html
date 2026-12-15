@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nota · Pilot research export</title>
+  </head>
+  <body class="nota-theme application" data-nota-theme="dark">
+    <main class="workspace">
+      <a class="back-link" href="/">Back to Nota</a>
+      <h1>Pilot research export</h1>
+      <p>Use the browser profile and site where you took part in the original Pilot study.</p>
+      <p>This download includes your original study responses and any feedback you wrote. It excludes later course progress. Check for personal details before sharing.</p>
+      <p>Your data stays on this device. Downloading a copy leaves the original intact.</p>
+      <a class="back-link" id="research-download" href="#research-status" hidden>Download Pilot data</a>
+      <noscript>Enable JavaScript to download the local study data.</noscript>
+      <p id="research-status" role="status"></p>
+    </main>
+    <script type="module">
+      import '@nota/ui-kit/theme.css';
+      import './src/shell.css';
+      import { recoverPilot } from '@nota/platform/research';
+
+      const status = document.querySelector('#research-status');
+      const link = document.querySelector('#research-download');
+      link.hidden = false;
+      link.addEventListener('click', event => {
+        let data;
+        try {
+          data = recoverPilot(window.localStorage);
+        } catch {
+          event.preventDefault();
+          status.textContent = 'This browser blocked access to site storage. Check site permissions and try again.';
+          return;
+        }
+        if (!data) {
+          event.preventDefault();
+          status.textContent = 'No original Pilot data found on this site in this browser profile.';
+          return;
+        }
+        const raw = data.kind === 'raw';
+        const url = URL.createObjectURL(new Blob([data.text], { type: raw ? 'text/plain' : 'application/json' }));
+        link.download = raw ? 'nota-pilot-raw.txt' : 'nota-pilot-data.json';
+        link.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = raw
+          ? 'The saved record has an unsupported format. Keep the raw text download for recovery.'
+          : 'Check your downloads for nota-pilot-data.json.';
+      });
+    </script>
+  </body>
+</html>
