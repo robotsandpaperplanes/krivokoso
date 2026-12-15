@@ -8,7 +8,7 @@
   "catalogVersion": 1,
   "source": "pilot.json",
   "locale": "en",
-  "illustration": "ui/src/course-triads.webp",
+  "illustration": "curriculum/content/assets/course-triads.webp",
   "sources": [
     "curriculum/DECISIONS.md#pilot-course-implementation--2026-11-28",
     "curriculum/DECISIONS.md#nota-v2-pilot-migration--2026-12-12"

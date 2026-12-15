@@ -1,6 +1,6 @@
 # Learning blocks
 
-The [registry](../ui/src/learning-block-registry.js) defines educational metadata and a shared renderer key. [Implementations](../ui/src/learning-blocks.js) compose existing controls; no implementation contains lesson-specific teaching copy. [Typed configurations](../ui/src/learning-contracts.d.ts) map every block type to its interface. Each type has a live documentation page at `/library#block-<type>`, with preview, configurations, states, properties, behavior, examples and limitations. Previews use `LessonRenderer` and the production registry.
+The [registry](../packages/core/src/learning-block-registry.js) defines educational roles. The [Learning Block](../packages/ui-kit/src/learning/LearningBlock.tsx) renders [typed configurations](../packages/core/src/learning-contracts.d.ts). See the [interactive catalog](../packages/ui-kit/src/learning/BlockCatalog.stories.tsx).
 
 ## Inventory validation
 
@@ -12,7 +12,7 @@ The request dated 2026-11-28 establishes this framework scope. The [recovered in
 | `explanation` | Explain a relationship | `text` | Prose, optional disclosure | Acknowledge |
 | `definition` | Define terminology | `term`, `text` | Term and prose | Acknowledge |
 | `interactive-demonstration` | Explore musically | `text`, `component` | `piano`, `fretboard`, `interval` (knob with MIDI root and optional 0–12 value) or `explainer` (proportional diagram with `intervalStructure`) | Play, change or request playback |
-| `audio-example` | Hear an example | `text`, `notes`, `pattern`, `durationMs` | Kit button / host `KitAudio` | Request playback |
+| `audio-example` | Hear an example | `text`, `notes`, `pattern`, `durationMs` | Kit button / host `AudioService` | Request playback |
 | `comparison` | Contrast examples | `text`, two `examples` | Each example has `label` and audio configuration | Request both examples |
 | `practice-instructions` | Set up a task separately | `text` | Prose, optional disclosure | Acknowledge |
 | `guided-practice` | Apply with support | `exerciseId` | Configured instrument or segments; check, clear, hint | Correct submission |
@@ -25,7 +25,7 @@ The request dated 2026-11-28 establishes this framework scope. The [recovered in
 
 All text-bearing configurations accept optional `details` (except the hint block, whose text is itself disclosed). Audio notes are 1–32 MIDI integers 0–127; `pattern` is `sequence` or `together`, and `durationMs` is 100–5000. Comparison contains exactly two labeled audio configurations. Content is plain text, set through DOM text APIs, not evaluated HTML or Markdown. Controls retain their language and note-naming preferences; new English authored prose has no invented translations.
 
-Explainer demonstrations reuse the UI Kit diagram and highlight the pitches during sequential and simultaneous playback. See [Interactive demonstration preview](../ui/library.html#block-interactive-demonstration) and [Explainer configuration](../ui/COMPONENT_LIBRARY.md#proportional-explainer-pitch-diagrams). Any of the three exercise blocks can present a choice with optional `audio`, so learners can replay the prompt while answering. Optional `referenceAudio` lets them hear the root separately from the prompt. See [Knowledge check preview](../ui/library.html#block-knowledge-check).
+[Explainer demonstrations](../packages/ui-kit/src/theory/TheoryExplainer.tsx) use proportional semitone spacing and highlight played notes. Choice exercises support replayable audio and an optional separate root reference.
 
 States are initial, in progress and completed; disclosure can be expanded/collapsed. Exercise states add selected, incorrect, hint revealed, retry, correct and attempt-limit exhaustion. UI feedback and answer validation stay separate. A feedback block is authored explanatory text; exercise feedback is emitted from its exercise definition. Completion is session state keyed by block ID; playback cancellation does not revoke a completed interaction. Audio interaction completion acknowledges a request and does not prove listening duration.
 

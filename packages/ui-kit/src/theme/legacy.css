@@ -1,5 +1,0 @@
-/* Pair this entry with scopeLegacyCss() in the consuming Vite configuration. */
-@import '../../../../ui/src/kit.css';
-@import '../../../../ui/src/kit-explainer.css';
-@import '../../../../ui/src/course.css';
-@import '../../../../ui/src/workspace-instruments.css';

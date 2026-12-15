@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { loadRelease, validateRelease } from '../src/content.ts';
-import { pilotCatalog } from '../../../ui/src/pilot-content.js';
+import { pilotCatalog } from '../../../curriculum/content/pilot.js';
 import release from '../../../curriculum/content/release.json' with { type: 'json' };
 import locales from '../../../curriculum/content/locales.json' with { type: 'json' };
 
-const inputs = [release, pilotCatalog, locales, ['ui/src/course-triads.webp']];
+const inputs = [release, pilotCatalog, locales, ['curriculum/content/assets/course-triads.webp']];
 
 test('the first release matches the complete approved catalog from 60364e7', () => {
   const { course, manifest } = loadRelease(...inputs);

@@ -2,24 +2,19 @@
 
 ## Approved Pilot
 
-[pilot.json](pilot.json) is the single authored catalog for `major-minor-triads-pilot`. The legacy Pilot, Storybook fixtures and Nota V2 share these records. The [release manifest](release.json) identifies the lessons and revisions published in V2. See the [authoring guide](../../docs/CONTENT_AUTHORING.md) for validation and publication.
+[pilot.json](pilot.json) is the single authored catalog for `major-minor-triads-pilot`. Storybook fixtures and the application share these records. The [release manifest](release.json) identifies the lessons and revisions published in Nota. See the [authoring guide](../../docs/CONTENT_AUTHORING.md) for validation and publication.
 
 The initial extraction preserves the complete `pilotCatalog` export from `ui/src/pilot-content.js` at commit `60364e7`. All ten English lessons retain schema version 1 and content version `1.0.0`. Each lesson cites its sources and the [approval decision](../DECISIONS.md#pilot-course-implementation--2026-11-28). The 12-day schedule suggests a pace. Every lesson is directly available.
 
-## Recovered examples and proposals
+## Unpublished material
 
-The original handoff did not supply an approved course catalog. The runnable prototype content remains in the UI Kit source to preserve its behavior and provenance.
+| Source | Preserved status and use |
+| --- | --- |
+| [Four studio lessons](../unpublished/prototype.js) and [course metadata](../unpublished/course-data.js) | Original notes, rhythm, interval and chord examples, including embedded teaching copy and non-English metadata. [Pure practice rules](../../packages/core/src/practice.js) preserve their distinct timing and reachability semantics. |
+| [Recovered student catalog](../unpublished/student.json) | Three structured lessons and their temporary [prerequisite fixture](../unpublished/student-session.js). |
+| [Seven experimental courses](../unpublished/expansion-content.js) | 35 lessons with seeded materialization and separate [experimental progress](../../packages/platform/src/integrations/expansion-progress.js). |
+| [Examples and templates](../unpublished/lesson-content.js) | Five authoring templates and three prototype adaptations, also available as [JSON snapshots](../../docs/lesson-examples/). |
+| [Explainer scenes](../../packages/ui-kit/src/elements/kit-explainer-data.js) | Eight localized teaching specimens and timelines, including the C-major room example. |
+| [Handoff](../CURRICULUM.md) and [migration notes](../../docs/design-system/references/imported/MIGRATION_NOTES.md) | Alternative outlines, major-third example and “12 steps to the next octave” proposal. |
 
-| Material | Source | Status |
-| --- | --- | --- |
-| Meet the notes, Find your rhythm, A little distance, Better together | [Legacy lesson records](../../ui/src/music.js) and [original page controller](../../ui/src/app.js) | Runnable prototype. The timing lesson is implemented in the controller and has an empty `steps` array in the record. |
-| Your first chord | [Lesson page](../../ui/lesson.html), [explainer scenes](../../ui/src/kit-explainer-data.js) and [practice controller](../../ui/src/lesson-app.js) | Runnable three-step C-major explanation and chord practice. Curriculum placement and approval are open. |
-| Chord, interval, rhythm and other workshop topics | [Explainer scenes](../../ui/src/kit-explainer-data.js) and [workshop](../../ui/kit.html) | Eight interactive teaching examples shared by the kit and the room renderer. |
-| Major-third example and two alternative outlines | [Curriculum handoff](../CURRICULUM.md) | Illustrative example and proposals. The runnable legacy interval lesson also uses C to E. |
-| “12 steps to the next octave” | [UI migration notes](../../ui/MIGRATION_NOTES.md) | Proposed lesson plan with an estimated duration of 7–10 minutes. Its placement and duration are open. |
-
-When cataloging recovered content, keep its source, wording and approval status. Confirm objectives, placement and supported interactions before producing runtime records. See the [proposed lesson worksheet](../LESSON_SCHEMA.md) and [decision register](../DECISIONS.md).
-
-## Framework validation adapters
-
-The framework request authorizes validation compositions of Meet the notes, A little distance and the C-major room. Their [provenance and editable JSON snapshots](../../docs/LESSON_TEMPLATES.md) remain prototype/template material. Original records and approved curriculum decisions are preserved; these are not adopted course lessons.
+None of these sources grants course credit or changes Pilot membership. Historical source paths in immutable lesson provenance refer to the original checkout. See [authoring](../../docs/CONTENT_AUTHORING.md) and [decisions](../DECISIONS.md).

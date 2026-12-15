@@ -1,6 +1,6 @@
 # Configurable exercise types
 
-The [exercise engine](../ui/src/exercise-engine.js) has no DOM or audio dependency. UI components emit MIDI or choice values; the host collects answers and submits them to pure validation. Every exercise supplies `id`, `objective`, `instructions`, `initial`, `interaction`, `answer`, `hints`, `feedback.correct`, `feedback.incorrect`, `retry.maxAttempts`, and `completion.correctAnswers: 1`.
+The [exercise engine](../packages/core/src/exercise-engine.js) has no DOM or audio dependency. UI components emit MIDI or choice values; the host collects answers and submits them to pure validation. Every exercise supplies `id`, `objective`, `instructions`, `initial`, `interaction`, `answer`, `hints`, `feedback.correct`, `feedback.incorrect`, `retry.maxAttempts`, and `completion.correctAnswers: 1`.
 
 | Type | Configuration and expected interaction | Validation |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Separate practice-instructions blocks describe the task before, between or after
 
 ## Experimental curriculum practice
 
-The [curriculum materializer](../ui/src/curriculum-exercises.js) expands a `generated-practice` authoring block into ordinary schema-v1 practice blocks before the course host creates a lesson session. The exercise engine, answer collection, feedback, retries and local completion are shared with fixed lesson exercises. A course host must keep the same seed while resuming or retrying a set. The materializer derives each set from the lesson ID, content version, block ID, optional authored seed and host seed.
+The [curriculum materializer](../packages/core/src/curriculum-exercises.js) expands a `generated-practice` authoring block into ordinary schema-v1 practice blocks before the course host creates a lesson session. The exercise engine, answer collection, feedback, retries and local completion are shared with fixed lesson exercises. A course host must keep the same seed while resuming or retrying a set. The materializer derives each set from the lesson ID, content version, block ID, optional authored seed and host seed.
 
 ```json
 {
@@ -46,7 +46,7 @@ The [curriculum materializer](../ui/src/curriculum-exercises.js) expands a `gene
 | --- | --- |
 | `task` | `build-chord` selects pitches on the Piano. `spell-chord` selects an exact spelling from enharmonic alternatives. `identify-quality` recognizes a sounded chord of a named root. `identify-inversion` recognizes the bass relationship to the named chord. Both listening tasks include independent root and chord playback. |
 | `pattern` | Listening tasks can sound the voicing `together` (default) or play each note from bass to top with `sequence`. Root reference playback is available in either mode. |
-| `roots`, `qualities` | Required pools of unique written roots and [quality keys](../ui/src/curriculum-music.js). Accidentals may use ASCII or Unicode. Targets that sound alike for the same quality are deduplicated across enharmonic root names for pitch and listening tasks. Spelling tasks retain written distinctions. |
+| `roots`, `qualities` | Required pools of unique written roots and [quality keys](../packages/core/src/curriculum-music.js). Accidentals may use ASCII or Unicode. Targets that sound alike for the same quality are deduplicated across enharmonic root names for pitch and listening tasks. Spelling tasks retain written distinctions. |
 | `octaves`, `inversions` | Defaults are `[4]` for the written root octave and `[0]` for root position. The generator skips impossible voicings, including third inversions of triads and exact MIDI construction outside the Piano range of 60–84. |
 | `questionCount` | Positive count, default 1. Each generated set samples distinct targets without replacement. An oversized count produces an authoring error. Identical pitch-class builds across octaves count as one target. |
 | `difficulty` | `introductory`, `mixed` (default), `challenge`. Choice targets offer up to 2, 3 or 4 options respectively, within the available pool. Introductory construction also states how many tones to select. |

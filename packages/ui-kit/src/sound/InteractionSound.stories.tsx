@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
+import { useNotaLocale } from '../locale';
 import { InstrumentViewport, PianoRoll } from '../instruments/Instrument';
 import { Button, RotaryKnob, SegmentedControl, SteppedFader, Switch } from '../primitives/index';
 import { InteractionSoundProvider, useInteractionSound } from './InteractionSound';
@@ -22,7 +23,7 @@ const english = {
   tone: 'Tone',
   level: 'Level',
   keyboard: 'Piano keyboard',
-  instructions: 'Enable sound, then try the corresponding control in each column. The piano shares the same volume and mute settings.',
+  instructions: 'Prototype controls preserve the archived Workshop sound mapping. Enable sound to compare. Both columns and piano share volume and mute.',
 };
 const russian: typeof english = {
   source: 'Управление в прототипе',
@@ -40,7 +41,7 @@ const russian: typeof english = {
   tone: 'Тембр',
   level: 'Уровень',
   keyboard: 'Клавиатура фортепиано',
-  instructions: 'Включите звук и сравните одинаковые элементы в двух колонках. Громкость и отключение звука действуют также на клавиатуру.',
+  instructions: 'В левой колонке сохранена архивная схема звуков прототипа. Включите звук для сравнения. Громкость и отключение звука действуют и на клавиатуру.',
 };
 
 const options = (copy: typeof english) => [
@@ -54,7 +55,10 @@ function createControl(tag: string, attributes: Record<string, string>) {
   return element;
 }
 
+// Archival test evidence: the Workshop event-to-cue mapping runs on the
+// very same custom elements and audio service as the React column.
 function PrototypeControls({ copy }: { copy: typeof english }) {
+  const locale = useNotaLocale();
   const container = useRef<HTMLDivElement>(null);
   const { play } = useInteractionSound();
   const cue = useRef(play);
@@ -67,6 +71,9 @@ function PrototypeControls({ copy }: { copy: typeof english }) {
     const segments = createControl('nota-segments', { label: copy.instrument, value: 'piano', options: JSON.stringify(options(copy)) });
     const knob = createControl('nota-knob', { label: copy.tone, value: '60' });
     const fader = createControl('nota-fader', { label: copy.level, value: '65', step: '1' });
+    for (const node of [button, toggle, segments, knob, fader]) {
+      Object.assign(node, { notaLocale: locale });
+    }
     const ranges = document.createElement('div');
     ranges.className = styles.ranges;
     ranges.append(knob, fader);
@@ -85,7 +92,7 @@ function PrototypeControls({ copy }: { copy: typeof english }) {
     }, settings);
     fader.addEventListener('input', () => cue.current('detent'), settings);
     return () => { events.abort(); host.replaceChildren(); };
-  }, [copy]);
+  }, [copy, locale]);
 
   return <div className={styles.controls} ref={container} />;
 }
@@ -148,7 +155,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Compare the registered prototype elements with their canonical adapters. Both feed the same KitAudio engine. Settings stay in this example. Interface feedback affects tactile cues, while mute and volume also affect the piano. Playback starts after opting in and following a real browser gesture.',
+        component: 'The first column preserves the original Workshop cue wiring as archival test evidence. Both columns use the same canonical Web Components and audio service. Settings stay in this example. Interface feedback affects tactile cues, while mute and volume also affect the piano. Playback starts after opting in and following a real browser gesture.',
       },
     },
   },

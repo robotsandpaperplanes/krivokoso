@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { lessonVersionKey } from '@nota/core/content';
 import { pilotLearningPolicy } from '@nota/core/learning';
 import { LessonEngine } from '@nota/core/lesson';
-import { pilotLessons } from '../../../ui/src/pilot-content.js';
+import { pilotLessons } from '../../../curriculum/content/pilot.js';
 import { createMemoryLearnerRepository, LearnerStorageError, LessonWriteConflict } from '../src/learner.ts';
 
 const lesson = { id: 'pilot-04-major-triad', contentVersion: '1.0.0' };

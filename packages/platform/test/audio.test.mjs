@@ -2,72 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createBrowserAudio } from '../src/audio.ts';
 import pilot from '../../../curriculum/content/pilot.json' with { type: 'json' };
-
-function param(value = 0) {
-  return {
-    value,
-    setTargetAtTime(next) { this.value = next; },
-    setValueAtTime() {},
-    ramps: [],
-    exponentialRampToValueAtTime(next, time) { this.ramps.push([next, time]); },
-    cancelAndHoldAtTime() {},
-  };
-}
-
-function audioNode(attributes = {}) {
-  return {
-    ...attributes,
-    connect(target) { this.connection = target; return target; },
-    disconnect() { this.connection = null; },
-    start() { this.started = true; },
-    stop(time) { this.stopTime = time ?? 0; },
-  };
-}
-
-function fakeBrowser(t) {
-  const contexts = [];
-  const activation = { isActive: false };
-  class FakeAudioContext {
-    currentTime = 0;
-    state = 'suspended';
-    sampleRate = 48000;
-    destination = {};
-    gains = [];
-    oscillators = [];
-    cues = [];
-
-    constructor() { contexts.push(this); }
-    async resume() { this.state = 'running'; }
-    async close() { this.state = 'closed'; }
-    createGain() {
-      const node = audioNode({ gain: param() });
-      this.gains.push(node);
-      return node;
-    }
-    createBiquadFilter() { return audioNode({ frequency: param(), Q: param() }); }
-    createDynamicsCompressor() { return audioNode({ ratio: param(), threshold: param() }); }
-    createBuffer() { return { getChannelData: () => new Float32Array(2) }; }
-    createBufferSource() {
-      const node = audioNode();
-      this.cues.push(node);
-      return node;
-    }
-    createOscillator() {
-      const node = audioNode({ frequency: param() });
-      this.oscillators.push(node);
-      return node;
-    }
-  }
-  const window = Object.assign(new EventTarget(), { AudioContext: FakeAudioContext });
-  const document = Object.assign(new EventTarget(), { hidden: false });
-  for (const [key, value] of Object.entries({ window, document, navigator: { userActivation: activation } })) {
-    const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
-    Object.defineProperty(globalThis, key, { configurable: true, value });
-    t.after(() => descriptor ? Object.defineProperty(globalThis, key, descriptor) : Reflect.deleteProperty(globalThis, key));
-  }
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  return { window, document, activation, contexts };
-}
+import reference from './parity.json' with { type: 'json' };
+import { fakeBrowser } from './parity-browser.mjs';
 
 const defaults = { muted: false, volume: 65, feedback: true };
 
@@ -210,36 +146,122 @@ test('Workshop cue filters, debounce, instrument partials and release survive in
   const audio = createBrowserAudio(defaults);
   audio.cue('press');
   const [context] = contexts;
-  context.currentTime = 0.034;
+  context.currentTime = reference.cueSpacing - 0.001;
   audio.cue('switch');
   assert.equal(context.cues.length, 1);
-  context.currentTime = 0.035;
+  context.currentTime = reference.cueSpacing;
   audio.cue('switch');
   context.currentTime = 0.1;
   audio.cue('detent');
   audio.configure({ ...defaults, feedback: false });
   context.currentTime = 1;
   audio.cue('press');
-  assert.deepEqual(context.cues.map(node => node.connection.frequency.value), [1300, 750, 2300]);
+  const master = context.gains[0];
+  const { envelope, feedback, master: mix } = reference;
+  assert.equal(master.connection, context.destination);
+  assert.equal(master.gain.value, defaults.volume / 100 * mix.multiplier);
+  assert.equal(context.cues.length, 3);
+  for (const [i, kind] of ['press', 'switch', 'detent'].entries()) {
+    const { hz, q, peak, decay } = feedback[kind];
+    const cue = context.cues[i];
+    const filter = cue.connection;
+    const gain = filter.connection;
+    const now = [0, reference.cueSpacing, 0.1][i];
+    assert.equal(cue.startTime, now);
+    assert.equal(cue.stopTime, now + reference.cueStop);
+    assert.equal(cue.buffer.channels, 1);
+    assert.equal(cue.buffer.rate, context.sampleRate);
+    assert.equal(cue.buffer.length, Math.ceil(context.sampleRate * reference.noiseDuration));
+    assert.equal(filter.type, 'bandpass');
+    assert.equal(filter.frequency.value, hz);
+    assert.equal(filter.Q.value, q);
+    assert.deepEqual(gain.gain.initial, [peak, now]);
+    assert.deepEqual(gain.gain.ramps, [[envelope.floor, now + decay]]);
+    assert.equal(gain.connection, master);
+  }
 
-  for (const [timbre, weights, decay] of [
-    ['piano', [1, 0.3, 0.09, 0.025], 0.45],
-    ['guitar', [1, 0.45, 0.24, 0.12, 0.05], 0.24],
-  ]) {
+  for (const [timbre, { weights, decay }] of Object.entries(reference.voices)) {
     const start = context.oscillators.length;
     audio.noteOn({ midi: 69, timbre, voiceId: 'A4' });
     const partials = context.oscillators.slice(start);
     assert.deepEqual(partials.map(node => node.frequency.value), weights.map((_, i) => 440 * (i + 1)));
     assert.deepEqual(partials.map(node => node.connection.gain.value), weights);
-    const envelope = partials[0].connection.connection.gain;
     const now = context.currentTime;
-    assert.deepEqual(envelope.ramps.slice(0, 2), [[0.21, now + 0.008], [0.065, now + decay]]);
+    const voice = partials[0].connection.connection;
+    for (const node of partials) {
+      assert.equal(node.type, 'sine');
+      assert.equal(node.startTime, now);
+      assert.equal(node.stopTime, now + envelope.stop);
+      assert.equal(node.connection.connection, voice);
+    }
+    const filter = voice.connection;
+    assert.equal(filter.type, mix.filter);
+    assert.equal(filter.frequency.value, 700 + mix.tone ** 1.5 * 11000);
+    assert.equal(filter.connection.threshold.value, mix.threshold);
+    assert.equal(filter.connection.ratio.value, mix.ratio);
+    assert.equal(filter.connection.connection, master);
+    assert.deepEqual(voice.gain.initial, [envelope.floor, now]);
+    assert.deepEqual(voice.gain.ramps, [
+      [envelope.attack[0], now + envelope.attack[1]], [envelope.sustain, now + decay], [envelope.floor, now + envelope.tail],
+    ]);
     context.currentTime += 0.1;
     audio.noteOff('A4');
-    assert.deepEqual(envelope.ramps.at(-1), [0.0001, context.currentTime + 0.16]);
-    t.mock.timers.tick(200);
+    assert.deepEqual(voice.gain.ramps.at(-1), [envelope.floor, context.currentTime + envelope.release]);
+    t.mock.timers.tick(envelope.disconnect * 1000 - 1);
+    assert(partials.every(node => node.connection));
+    t.mock.timers.tick(1);
     assert(partials.every(node => !node.connection));
   }
+  audio.configure({ ...defaults, volume: 100 });
+  assert.deepEqual(master.gain.target, [mix.multiplier, context.currentTime, mix.volumeTimeConstant]);
+  audio.configure({ ...defaults, volume: 100, muted: true });
+  assert.deepEqual(master.gain.target, [0, context.currentTime, mix.muteTimeConstant]);
   audio.dispose();
   assert(context.cues.every(node => !node.connection));
+});
+
+test('percussion retains delayed accents, pitch sweep and cancellation', t => {
+  const { activation, contexts } = fakeBrowser(t);
+  activation.isActive = true;
+  const audio = createBrowserAudio(defaults);
+  audio.prepare();
+  const [context] = contexts;
+  const { beat, drum, envelope } = reference;
+  audio.beat(true, 0.25);
+  audio.beat(false, 0.5);
+  audio.drum();
+  const [accent, click, strike] = context.oscillators;
+  assert.equal(accent.frequency.value, beat.accentHz);
+  assert.equal(click.frequency.value, beat.hz);
+  assert.deepEqual(strike.frequency.initial, [drum.startHz, 0]);
+  assert.deepEqual(strike.frequency.ramps, [drum.sweep]);
+  for (const [node, start, profile] of [[accent, 0.25, beat], [click, 0.5, beat], [strike, 0, drum]]) {
+    assert.equal(node.startTime, start);
+    assert.equal(node.stopTime, start + profile.stop);
+    assert.equal(node.connection.connection, context.gains[0]);
+    assert.deepEqual(node.connection.gain.initial, [profile.peak, start]);
+    assert.deepEqual(node.connection.gain.ramps, [[envelope.floor, start + profile.decay]]);
+  }
+  audio.stop();
+  assert(context.oscillators.every(node => !node.connection));
+  audio.dispose();
+});
+
+test('exceeding Workshop polyphony releases only the oldest held voice', async t => {
+  const { activation, window, contexts } = fakeBrowser(t);
+  activation.isActive = true;
+  const audio = createBrowserAudio(defaults);
+  const held = Array.from({ length: reference.polyphony }, (_, i) => 48 + i);
+  let sounding;
+  window.addEventListener('nota-audio-notes', ({ detail }) => { sounding = detail.notes; });
+  const play = midi => audio.noteOn({ midi, voiceId: String(midi), timbre: 'piano' });
+  held.forEach(play);
+  await Promise.resolve();
+  assert.deepEqual(sounding, held);
+  play(90);
+  await Promise.resolve();
+  assert.deepEqual(sounding, [...held.slice(1), 90]);
+  t.mock.timers.tick(reference.envelope.disconnect * 1000);
+  assert.equal(contexts[0].oscillators.filter(node => !node.connection).length, reference.voices.piano.weights.length);
+  audio.dispose();
 });

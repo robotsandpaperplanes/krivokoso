@@ -1,6 +1,7 @@
+import { useNotaLocale } from '../locale';
 import { createElement, useCallback, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import '../../../../ui/src/kit-elements.js';
+import '../elements/kit-elements.js';
 
 export interface InstrumentNoteOff {
   midi: number;
@@ -45,6 +46,7 @@ function Instrument({
   onNoteOn,
   onNoteOff,
 }: PianoRollProps & { tag: Tag }) {
+  const locale = useNotaLocale();
   const element = useRef<InstrumentElement | null>(null);
   const callbacks = useRef({ onNoteOn, onNoteOff });
   useLayoutEffect(() => {
@@ -76,6 +78,7 @@ function Instrument({
 
   return createElement(tag, {
     ref: connect,
+    notaLocale: locale,
     labels,
     disabled,
     'shortcut-scope': shortcutScope,

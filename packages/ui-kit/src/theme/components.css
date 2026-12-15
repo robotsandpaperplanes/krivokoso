@@ -10,8 +10,8 @@
   --nota-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23ffffff' opacity='.055' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
 }
 
-/* Map prototype custom properties once. Imported styles keep their source materials. */
-.nota-legacy {
+/* The light-DOM elements and course patterns share these material and size aliases. */
+.nota-components {
   --ink: var(--nota-text);
   --muted: var(--nota-text-muted);
   --faint: var(--nota-text-subtle);
@@ -43,44 +43,44 @@
 }
 
 /* The shared viewport stylesheet is the source of the dimension formula. */
-:where(.nota-legacy) .nk-instrument-viewport {
+:where(.nota-components) .nk-instrument-viewport {
   --nota-instrument-surface: var(--nk-viewport-surface);
   --nota-instrument-scroll-row: var(--nk-viewport-scroll-row);
   --nota-instrument-rail-row: var(--nk-viewport-rail-row);
 }
 
 /* Branded course materials retain their own dark/light identity in either frame theme. */
-:where(.nota-legacy) :is(.course-surface, .workspace-tool) {
+:where(.nota-components) :is(.course-surface, .workspace-tool) {
   --ink: var(--nota-ivory-150);
   --muted: var(--nota-ash-300);
   --nk-focus: var(--nota-amber-100);
 }
 
 /* These controls use dark housings in both themes. */
-:where(.nota-legacy) :is(nota-piano, nota-fretboard, nota-explainer, nota-lesson-display, nota-knob, nota-fader) {
+:where(.nota-components) :is(nota-piano, nota-fretboard, nota-explainer, nota-lesson-display, nota-knob, nota-fader) {
   --nk-focus: var(--nota-amber-100);
 }
 
-:where(.nota-legacy) :is(.nk-hit, .nk-scroll-control input) {
+:where(.nota-components) :is(.nk-hit, .nk-scroll-control input) {
   font-family: var(--sans);
 }
 
-:where(.nota-legacy) :is(.nk-hit, .nk-scroll-control input):focus-visible {
+:where(.nota-components) :is(.nk-hit, .nk-scroll-control input):focus-visible {
   outline: var(--nota-focus-width) solid var(--nk-focus);
   outline-offset: var(--nota-focus-offset);
 }
 
 /* Match the original translated overflow behavior with scoped host placement. */
-:where(.nota-legacy) nota-button {
+:where(.nota-components) nota-button {
   max-inline-size: 100%;
 }
 
-:where(.nota-legacy) .nk-button-label {
+:where(.nota-components) .nk-button-label {
   overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(.nota-legacy) :is(nota-button, nota-toggle, nota-segments, nota-knob, nota-fader, nota-piano, nota-fretboard, nota-explainer, nota-lesson-display, nota-interval-meter, nota-chord-builder, nota-rhythm-pad) :where(*) {
+  :where(.nota-components) :is(nota-button, nota-toggle, nota-segments, nota-knob, nota-fader, nota-piano, nota-fretboard, nota-explainer, nota-lesson-display, nota-interval-meter, nota-chord-builder, nota-rhythm-pad) :where(*) {
     animation-duration: 0ms;
     transition-duration: 0ms;
     scroll-behavior: auto;
@@ -88,17 +88,17 @@
 }
 
 /* These markings sit on the current surface, outside the fixed materials. */
-:where(.nota-legacy) nota-toggle:not([checked]) .nk-switch-copy small,
-:where(.nota-legacy) .nk-knob-output small,
-:where(.nota-legacy) .nk-fader-scale i,
-:where(.nota-legacy) .nk-scroll-control small {
+:where(.nota-components) nota-toggle:not([checked]) .nk-switch-copy small,
+:where(.nota-components) .nk-knob-output small,
+:where(.nota-components) .nk-fader-scale i,
+:where(.nota-components) .nk-scroll-control small {
   color: var(--nota-text-muted);
 }
 
-:where(.nota-legacy[data-nota-theme='light']) .nk-switch-copy strong {
+:where(.nota-components[data-nota-theme='light']) .nk-switch-copy strong {
   color: var(--nota-text);
 }
 
-:where(.nota-legacy[data-nota-theme='light']) nota-toggle[checked] .nk-switch-copy small {
+:where(.nota-components[data-nota-theme='light']) nota-toggle[checked] .nk-switch-copy small {
   color: var(--nota-accent-text);
 }

@@ -110,3 +110,12 @@ body { margin: 0; }
   clip-path: inset(50%);
   overflow: hidden;
 }
+
+.workspace-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--nota-space-5);
+}
+
+.about { max-inline-size: 62ch; }
+.about > h1 { font: var(--nota-type-display); }

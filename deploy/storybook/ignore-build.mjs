@@ -14,7 +14,6 @@ const inputs = [
   'packages/ui-kit',
   'packages/core',
   'packages/platform',
-  'ui/src',
   'curriculum',
   'scripts/check-content.mjs',
   'docs/lesson-examples',

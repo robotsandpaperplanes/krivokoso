@@ -2,29 +2,24 @@
   "name": "nota-learning-app",
   "private": true,
   "engines": {
-    "node": ">=20.11"
+    "node": ">=22.12"
   },
   "scripts": {
-    "dev": "npm --prefix ui run dev --",
+    "dev": "npm --workspace @nota/web run dev --",
     "start": "npm run dev",
-    "check": "node scripts/check-content.mjs && npm --prefix ui run check",
-    "test": "npm --prefix ui test",
-    "build": "node scripts/check-content.mjs && npm --prefix ui run build",
+    "preview": "npm --workspace @nota/web run preview --",
+    "check": "npm run check:boundaries && npm run check:content && npm --workspace @nota/web run check && npm run check:storybook",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:content": "node scripts/check-content.mjs",
+    "validate:lesson": "node scripts/validate-lesson.mjs",
+    "test": "node --experimental-strip-types --test packages/*/test/*.test.mjs curriculum/test/*.test.mjs scripts/*.test.mjs",
+    "test:browser": "node scripts/test-browser.mjs",
+    "build": "npm run check:content && npm --workspace @nota/web run build",
+    "build:vercel": "npm run check:boundaries && npm run build",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "node scripts/check-content.mjs && storybook build -o storybook-static",
     "check:storybook": "tsc --noEmit -p tsconfig.storybook.json",
-    "test:storybook": "node scripts/test-storybook.mjs",
-    "dev:v2": "npm --workspace @nota/web run dev --",
-    "build:v2": "node scripts/check-content.mjs && npm --workspace @nota/web run build --",
-    "check:v2": "npm --workspace @nota/web run check",
-    "preview:v2": "npm --workspace @nota/web run preview --",
-    "build:vercel": "npm run build && npm run build:v2",
-    "test:v2": "node --experimental-strip-types --test packages/core/test/*.test.mjs packages/platform/test/*.test.mjs",
-    "test:v2:browser": "node scripts/test-v2.mjs",
-    "check:content": "node scripts/check-content.mjs"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "2.108.0"
+    "test:storybook": "node scripts/test-storybook.mjs"
   },
   "workspaces": [
     "packages/ui-kit",
@@ -41,11 +36,11 @@
     "@types/react-dom": "19.3.0",
     "axe-core": "4.14.1",
     "playwright": "1.65.2",
-    "postcss": "8.5.34",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "storybook": "10.6.10",
     "typescript": "5.9.3",
     "vite": "8.4.1"
-  }
+  },
+  "type": "module"
 }

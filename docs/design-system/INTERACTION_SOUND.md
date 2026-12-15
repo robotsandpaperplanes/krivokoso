@@ -1,33 +1,47 @@
 # Tactile feedback and the shared Audio Engine
 
-Storybook's **Interaction Sound** example compares the original Workshop controls with the canonical Nota adapters. Both use the same registered Nota custom elements and the same KitAudio instance inside the example. The example uses explicit audio opt-in, independent mute and interface-feedback controls, and 0–100 output volume. A piano shares the opt-in, volume and mute. Settings live in the example and the application continues using its own current settings store. [Interactive comparison](../../packages/ui-kit/src/sound/InteractionSound.stories.tsx) · [Reference Workshop](../../ui/src/kit-app.js)
+[Workshop Comparison](../../packages/ui-kit/src/sound/InteractionSound.stories.tsx) preserves the Workshop's event wiring as archival test evidence. The first column registers listeners directly on the shared Web Components. The second uses the same elements through the public React controls. Both columns and the piano share one audio service for consistent gain and rate limiting. The specimen keeps opt-in, mute, interface feedback and output volume local to the story.
 
-## Existing control and sound contracts
+## Interaction contracts
 
 | Control | Reference behavior | Cue |
 | --- | --- | --- |
-| Button | Inner native button activates by click, Enter or Space. Optional toggle flips selected and aria-pressed. Pressed travel is 2 px with shadow and filter transitions; disabled suppresses activation. | Press on activate. |
-| Switch | Native button exposes switch semantics. The input event is followed by change. Slide arm eases between positions; rocker is a structural variant. | Switch on change. |
-| Segmented control | 2–4 stable values, one selected with roving focus. Arrow keys navigate and wrap, Home/End jump. Re-selecting the active value emits no change. | Switch on change. |
-| Rotary knob | Pointer capture with fine Shift drag. The shared range math snaps and clamps. Rotary sweep spans −135° to 135°. Arrow keys move a step or continuous increment; Page keys multiply by five and Home/End select endpoints. Pointer edits emit input and one final change. The Workshop tone knob groups detents by four value units; pitch detents use the discrete positions. | Detent on changed bucket or discrete value. |
-| Stepped fader | The same range contract and vertical thumb. Click or drag maps the slot coordinate to a snapped value. Keyboard supports arrows, PageUp/Down, Home/End and fine Shift. | Detent on actual input changes. The Workshop's standalone level fader also changes output gain. |
+| Button | Native click, Enter or Space activates. A toggle updates selection and aria-pressed. Disabled suppresses activation. | Press on activate. |
+| Switch | Native button exposes switch semantics. Input precedes change. The slide arm eases between positions. The rocker uses a different housing. | Switch on change. |
+| Segments | Two to four values with roving focus. Arrow keys wrap, Home and End jump. Selecting the active value again emits no change. | Switch on change. |
+| Rotary knob | Pointer capture and Shift for fine drag. Sweep from −135° to 135°. Arrow keys move one increment and Page keys move five. Home and End jump to the endpoints. | The Workshop tone knob groups values into four-unit buckets. Pitch uses a detent per discrete position. |
+| Stepped fader | Click or drag maps the top of the slot to maximum and the bottom to minimum. Keyboard movement follows the knob contract. | Detent on changed input. The comparison's separate Volume field owns master gain. |
 
-[Control markup and gesture handling](../../ui/src/kit-elements.js) · [Range normalization](../../ui/src/kit-model.js) · [Materials and motion](../../ui/src/kit.css)
+[Control elements](../../packages/ui-kit/src/elements/kit-elements.js) emit input as a value moves, then a single change when an edited pointer gesture ends. The [range model](../../packages/ui-kit/src/elements/kit-model.js) computes knob travel as ((0.45 × horizontal travel − vertical travel) ÷ 240) × the configured range. Fine adjustment uses 2400 as the denominator. The range snaps from its minimum to the nearest step, clamps to bounds and rounds floating-point noise. Detent step equals range divided by positions minus one.
 
-KitAudio synthesizes control cues from existing noise through a bandpass into the shared master gain. Press, detent and switch frequencies are 1300, 2300 and 750 Hz. Press and detent peak at 0.1 and decay over about 25 ms. Switch peaks at 0.18 and decays over about 50 ms. Sources stop after 65 ms. The engine allows one cue every 35 ms per instance. The master gain follows output level × 0.55 and mute ramps to zero. Notes use the existing piano and guitar partials, level, voice bookkeeping and release envelopes. The shared scene therefore tests the actual audible implementation and rate limiting on both sides. [KitAudio source](../../ui/src/kit-audio.js)
+The [component CSS](../../packages/ui-kit/src/theme/kit.css) preserves the computed Workshop motion. Chromium at the archive commit reported 140 ms for filter and shadow and 80 ms for the 2 px button travel. The later shared hit-target rule supplies the effective filter and shadow durations. The sliding switch moves over 130 ms. Range and instrument value changes follow input directly. Reduced motion removes transitions, including the switch arm that previously kept moving in the isolated Storybook preview.
 
-## Provider and ownership
+## Audio ownership
 
-InteractionSoundProvider accepts controlled enabled, muted, volume, and feedback preferences. Enabled defaults to false. A host should change it after explicit opt-in. The provider creates its scoped engine lazily on the first permitted user interaction. Controls use useInteractionSound().play with press, switch, or detent. Hosts connect instrument noteOn/noteOff to the same service when they share sound settings. Outside a provider the sound requests are silent. No sound is emitted from hover, focus, initial state, prop synchronization, or disabled/reselected requests.
+Applications and previews use [createBrowserAudio](../../packages/platform/src/audio.ts). The service owns the browser context, settings, scheduling and cleanup. [KitAudio](../../packages/platform/src/kit-audio.js) is its private synthesis implementation. Controls request cues through [useInteractionSound](../../packages/ui-kit/src/sound/InteractionSound.tsx). Hosts with an existing service pass its operations through InteractionSoundScope. Standalone previews use InteractionSoundProvider with [a scoped service](../../packages/ui-kit/src/sound/scopedAudio.ts). Without a provider, cue requests are silent.
 
-On blur, page hide and visibility change the scope stops held voices. Unmount closes the AudioContext and eliminates remaining scheduled playback. The prototype's original event wiring and engine stay available as references. The example's prototype column follows its original cue mapping and compares feedback under a common output volume. Its Level specimen controls its own value. The shared Volume input owns master gain for both columns and the piano. Changing Interface feedback leaves the piano eligible for playback. [Provider](../../packages/ui-kit/src/sound/InteractionSound.tsx) · [Scoped engine owner](../../packages/ui-kit/src/sound/scopedAudio.ts)
+The comparison starts disabled. A user gesture activates the context on the first permitted sound request. Hover, focus, setting a prop, a disabled control or reselecting a segment never triggers a cue. Disabling interface feedback leaves instrument playback available. Mute or zero volume cancels scheduled notes and stops held voices. Blur, page hide and hidden documents also stop playback. Unmount disposes the service and closes its context.
 
-Actual sound depends on browser support and device output. Browser verification can observe context activation, source creation, filter values and gain automation. Listening quality, touch timing and physical device latency require separate validation.
+Hosts pass MIDI, timbre and a distinct voice ID for held notes. Release the matching ID on note-off. Preview durations and onset spacing use milliseconds. Sequential playback defaults to one duration between attacks. Simultaneous playback starts all voices together. Replacing a preview leaves held instrument voices alone. Beat look-ahead uses seconds relative to the audio clock. Hosts must prepare the service on the initiating gesture before scheduling beat events.
 
-## Motion and synthesis reference values
+## Protected sound profile
 
-The knob computes the change as ((0.45 × horizontal travel − vertical travel) ÷ 240) × the configured range. Fine adjustment uses 2400 as the denominator, giving a tenth of normal drag sensitivity. The range snaps from its minimum to the nearest step, clamps to bounds, and rounds floating-point noise. Detents divide the range by positions minus one. The fader maps the vertical slot top to maximum and bottom to minimum, then applies the same snap and clamp. [Interaction math](../../ui/src/kit-model.js)
+| Cue | Bandpass | Q | Initial gain | Exponential decay |
+| --- | ---: | ---: | ---: | ---: |
+| Press | 1300 Hz | 0.7 | 0.1 | 25 ms |
+| Switch | 750 Hz | 0.7 | 0.18 | 50 ms |
+| Detent | 2300 Hz | 1.5 | 0.1 | 25 ms |
 
-Button hover changes brightness over 120 ms. The 2 px press changes position and shadow over 80 ms. The sliding switch moves its arm over 130 ms. These reference transitions use the CSS default ease. Range and instrument value changes follow the pointer or key event directly. The preview removes the transition under reduced motion while preserving the discrete visual state and sound preference. [Control CSS](../../ui/src/kit.css) · [Reduced-motion bridge](../../packages/ui-kit/src/theme/components.css)
+All three use generated mono noise and decay to 0.0001. Sources stop after 65 ms. Cue spacing is at least 35 ms per service. The shared master follows output level divided by 100 × 0.55 with a 20 ms time constant for volume and 15 ms for mute.
 
-There are no recorded cues or samples. The Kit synthesizes piano from sine partial weights 1, 0.30, 0.09 and 0.025, and guitar from 1, 0.45, 0.24, 0.12 and 0.05. Their common attack reaches 0.21 in 8 ms. Guitar falls to 0.065 after 240 ms and piano after 450 ms. The note tails to silence over 7 s unless released earlier. Release ramps for 160 ms, and a 32-voice limit evicts the oldest held voice. Notes pass through low-pass tone shaping and compression before master gain. The 20 ms level and 15 ms mute time constants smooth the gain. Control feedback uses the independent noise envelopes described above. [Shared synthesis](../../ui/src/kit-audio.js)
+Piano uses sine partial weights 1, 0.30, 0.09 and 0.025. Guitar uses 1, 0.45, 0.24, 0.12 and 0.05. Both attack from 0.0001 to 0.21 over 8 ms. Guitar falls to 0.065 after 240 ms and piano after 450 ms. The envelope reaches 0.0001 after 7 s unless released earlier. Release ramps for 160 ms, followed by disconnection at 200 ms from note-off. The 33rd held note releases the oldest voice. Notes pass through low-pass tone shaping and compression before master gain.
+
+## Evidence and acceptance
+
+The reference commit is `archive/nota-v1-final` at `60f1ef61534b6f8c4270804c85b1eca6a5b2a030`. Keeping independent observations protects against changing both comparison columns together.
+
+- [Audio reference](../../packages/platform/test/parity.json) records the Workshop settings. [Service tests](../../packages/platform/test/audio.test.mjs) check the actual Web Audio graph requests, envelopes, filtering, cue spacing, percussion, voice limit and cleanup against that data. Run `npm test`.
+- [Browser reference](../../scripts/parity/workshop.mjs) uses Chromium measurements at 1440 × 900. With a starting value of 60, a 48 px upward drag reaches 80 and repeating it with Shift reaches 82. Clicks 1 px inside the fader ends produce 99 and 1. Run `npm run build:storybook` and `npm run test:storybook` to compare both columns, motion preferences and browser audio activation.
+- [Unpublished prototype settings](../../scripts/parity/prototype.json) preserve the earlier four-lesson demo's different timbres and click profile as archival data alongside Workshop and chord-room timings. The [recovered practice rules](../../packages/core/src/practice.js) retain its 300 ms lead-in, four count-in beats, eight targets and one-to-one tap score. These rules do not change Pilot grading or the Workshop rhythm pad.
+
+Before acceptance, the product owner should compare the reference build and candidate on the same headphones, speakers and touch hardware at matching levels. Check the click balance, piano and guitar decay, release, mute, fine drag, detents, simultaneous touches and perceived latency. Automated graph and browser checks cannot establish listening quality or physical touch acceptance.

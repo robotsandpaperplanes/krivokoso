@@ -1,7 +1,9 @@
-import { kitSemitones, kitText, setKitPreferences } from '../../../ui/src/kit-i18n.js';
+import { kitSemitones, kitText } from '@nota/ui-kit/locale';
 import type { Preferences } from '@nota/platform/learner';
 
 const copy = {
+  about: ['About Nota', 'О Nota', 'Acerca de Nota'],
+  exportStudy: ['Export earlier Pilot data', 'Скачать данные пилотного исследования', 'Exportar datos del piloto anterior'],
   courses: ['Courses', 'Курсы', 'Cursos'],
   backToCourses: ['Back to courses', 'К списку курсов', 'Volver a los cursos'],
   backToCourse: ['Back to course', 'К курсу', 'Volver al curso'],
@@ -61,8 +63,7 @@ const copy = {
 export type MessageId = keyof typeof copy;
 type Values = Readonly<Record<string, string | number>>;
 
-export function initializeLocale({ language, notation }: Preferences) {
-  setKitPreferences({ language, notation });
+export function initializeLocale({ language }: Preferences) {
   document.documentElement.lang = language;
 }
 

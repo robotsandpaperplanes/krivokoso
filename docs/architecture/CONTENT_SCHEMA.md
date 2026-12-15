@@ -1,6 +1,6 @@
-# Nota V2 content schema
+# Nota content schema
 
-The [approved course](../../curriculum/content/pilot.json) contains the original ten schema-v1 lessons, 94 blocks and 35 exercises. It is the only authored copy. The English catalog, its advisory days and all ten lesson revisions match the JavaScript export at `60364e7`. The [authoring workflow](../CONTENT_AUTHORING.md#publishing-a-v2-content-release) covers changes and checks.
+The [approved course](../../curriculum/content/pilot.json) contains the original ten schema-v1 lessons, 94 blocks and 35 exercises. It is the only authored copy. The English catalog, its advisory days and all ten lesson revisions match the JavaScript export at `60364e7`. The [authoring workflow](../CONTENT_AUTHORING.md#publishing-a-content-release) covers changes and checks.
 
 ## Release inputs
 
@@ -21,4 +21,4 @@ The [content entry](../../packages/core/src/content.ts) exposes typed contracts 
 
 The Pilot release requires unlimited retries. Only the existing C-major lesson permits alternate instruments on its pitch-class exercises, through a manifest flag. Demonstrations keep their authored controls. An exact-sequence exercise cannot opt into instrument substitution. There are no hard prerequisites in this release.
 
-The [publication check](../../scripts/check-content.mjs) also checks duplicate JSON properties before their values can be lost, local provenance paths, asset existence and revision hashes. It reports file and property paths such as `curriculum/content/pilot.json:lessons[0].exercises.interval.answer[1]`. It runs in root checks and legacy, V2 and Storybook production builds. Browser validation has no filesystem or storage dependency.
+The [publication check](../../scripts/check-content.mjs) also checks duplicate JSON properties before their values can be lost, local provenance paths, asset existence and revision hashes. It reports file and property paths such as `curriculum/content/pilot.json:lessons[0].exercises.interval.answer[1]`. It runs in root checks and application and Storybook production builds. Browser validation has no filesystem or storage dependency.

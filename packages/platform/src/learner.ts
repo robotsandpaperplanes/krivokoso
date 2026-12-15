@@ -11,6 +11,8 @@ export interface Preferences {
   language: 'en' | 'ru' | 'es';
   notation: 'letters' | 'solfege';
   instrument: 'piano' | 'fretboard';
+  /** Free exploration only. Individual exercises own their label policy. */
+  labels?: boolean;
   sound: boolean;
   volume: number;
   feedback: boolean;
@@ -72,6 +74,7 @@ function normalizePreferences(value?: Readonly<Preferences>): Preferences {
     language: p.language === 'ru' || p.language === 'es' ? p.language : 'en',
     notation: p.notation === 'solfege' ? 'solfege' : 'letters',
     instrument: p.instrument === 'fretboard' ? 'fretboard' : 'piano',
+    ...(typeof p.labels === 'boolean' && { labels: p.labels }),
     sound: typeof p.sound === 'boolean' ? p.sound : defaultPreferences.sound,
     volume: Number.isFinite(p.volume) ? Math.min(100, Math.max(0, p.volume)) : defaultPreferences.volume,
     feedback: typeof p.feedback === 'boolean' ? p.feedback : defaultPreferences.feedback,
@@ -82,7 +85,7 @@ function readDocument(value: unknown): StoredLearnerDocument {
   if (value === undefined) return emptyDocument();
   if (!isRecord(value) || value.stateVersion !== 1 ||
     !isRecord(value.sessions) || !isRecord(value.completions) || !isRecord(value.attempts) || !isRecord(value.revisions)) {
-    throw new LearnerStorageError('Unsupported Nota V2 learner record.');
+    throw new LearnerStorageError('Unsupported Nota learner record.');
   }
   return value as unknown as StoredLearnerDocument;
 }
@@ -163,10 +166,10 @@ export async function openBrowserLearnerRepository(identity: LearnerIdentity): P
       if (blocked) request.result.close();
       else resolve(request.result);
     };
-    request.onerror = () => reject(new LearnerStorageError('Could not open Nota V2 storage.', request.error));
+    request.onerror = () => reject(new LearnerStorageError('Could not open Nota storage.', request.error));
     request.onblocked = () => {
       blocked = true;
-      reject(new LearnerStorageError('Close other Nota V2 windows before reopening learner storage.'));
+      reject(new LearnerStorageError('Close other Nota windows before reopening learner storage.'));
     };
   });
   let disposed = false;
@@ -178,7 +181,7 @@ export async function openBrowserLearnerRepository(identity: LearnerIdentity): P
 
   function transact<T>(mode: IDBTransactionMode, update: (document: StoredLearnerDocument) => T): Promise<T> {
     return new Promise((resolve, reject) => {
-      if (disposed) { reject(new LearnerStorageError('Nota V2 storage is closed.')); return; }
+      if (disposed) { reject(new LearnerStorageError('Nota storage is closed.')); return; }
       const transaction = database.transaction(storeName, mode);
       const store = transaction.objectStore(storeName);
       const request = store.get(learnerKey);

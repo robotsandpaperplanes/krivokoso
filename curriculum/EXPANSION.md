@@ -1,6 +1,6 @@
 # Experimental curriculum expansion
 
-The **Autonomous Curriculum Expansion & Exercise Variability** brief authorizes this runnable experimental collection. The [runtime catalog](../ui/src/expansion-content.js) records each lesson as prototype content. The prerequisite map recommends a study order and every lesson is open for review. The existing ten-lesson [pilot](PILOT_COURSE_PROPOSAL.md) remains a separate approved release with its own fixed assessments and progress.
+The **Autonomous Curriculum Expansion & Exercise Variability** brief authorizes this unpublished experimental collection. The [runtime catalog](unpublished/expansion-content.js) records each lesson as prototype content. The prerequisite map recommends a study order and authors can materialize a lesson with the [CLI](../docs/CONTENT_AUTHORING.md). The existing ten-lesson [pilot](PILOT_COURSE_PROPOSAL.md) remains a separate approved release with its own fixed assessments and progress.
 
 There are 35 lessons across seven courses. Estimates assume a learner reads the explanation, tries the examples and completes the exercises. Listening repetitions and retries can increase the time.
 

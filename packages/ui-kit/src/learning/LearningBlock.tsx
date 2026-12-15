@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { applyExerciseAction, canSubmit, createExerciseState } from '@nota/core/lesson';
 import type { Attempt, BlockAction, BlockState, CopyConfig, Exercise, LearningBlock as BlockDefinition } from '@nota/core/contracts';
-import { kitNote, kitText } from '../../../../ui/src/kit-i18n.js';
+import { useNotaLocale } from '../locale';
 import { GuitarFretboard, InstrumentViewport, PianoRoll, type InstrumentNoteOn, type InstrumentNoteOff } from '../instruments';
 import { Button, RotaryKnob, SegmentedControl } from '../primitives';
 import { TheoryExplainer } from '../theory';
@@ -39,9 +39,10 @@ function Copy({ config, text, lang }: { config: CopyConfig; text: LearningBlockT
 }
 
 function BlockContent({
-  block, exercises, interaction, inLesson, text = kitText, contentLanguage, instrumentPreference,
+  block, exercises, interaction, inLesson, text, contentLanguage, instrumentPreference,
   onPlay, onStartPlayback, onStopPlayback, onNoteOn, onNoteOff, onAttempt, onComplete,
-}: LearningBlockProps) {
+}: LearningBlockProps & { text: LearningBlockText }) {
+  const { note } = useNotaLocale();
   const [local, setLocal] = useState<BlockState>({});
   const stop = useRef(onStopPlayback);
   useLayoutEffect(() => { stop.current = onStopPlayback; }, [onStopPlayback]);
@@ -86,7 +87,7 @@ function BlockContent({
       : text('Selected ({count}/{total}): {notes}', {
         count: Array.isArray(current.answer) ? current.answer.length : 0,
         total: exercise.interaction.count,
-        notes: Array.isArray(current.answer) && current.answer.length ? current.answer.map(midi => kitNote(midi)).join(' · ') : '—',
+        notes: Array.isArray(current.answer) && current.answer.length ? current.answer.map(midi => note(midi)).join(' · ') : '—',
       });
     const exhausted = locked && !current.correct;
     let response;
@@ -172,12 +173,13 @@ function Listen({ text, request, onPlay, onInteraction }: { text: string; reques
 
 /** Storybook and application render the same presentation and instrument controls. */
 export function LearningBlock({ inLesson = false, ...props }: LearningBlockProps) {
-  const { block, text = kitText, contentLanguage } = props;
+  const locale = useNotaLocale();
+  const { block, text = locale.text, contentLanguage } = props;
   return <div className={styles.host}>
     <section className="learning-block" data-block-id={block.id} data-block-type={block.type} data-tone={block.type === 'feedback' ? block.config.tone : undefined}>
       {!inLesson && <p className="kit-eyebrow">{text(block.type.replaceAll('-', ' '))}</p>}
       <h2 lang={contentLanguage}>{block.title}</h2>
-      <BlockContent key={JSON.stringify([block.id, block.type])} {...props} inLesson={inLesson} />
+      <BlockContent key={JSON.stringify([block.id, block.type])} {...props} text={text} inLesson={inLesson} />
     </section>
   </div>;
 }

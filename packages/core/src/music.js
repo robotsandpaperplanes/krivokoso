@@ -22,3 +22,15 @@ export function identifyChord(notes) {
   }
   return null;
 }
+
+export const TUNING = [64, 59, 55, 50, 45, 40];
+export function fretMidi(string, fret) {
+  return TUNING[string] + fret;
+}
+
+export function rhythmHit(elapsed, period, count=8) {
+  const index=Math.round(elapsed/period),delta=elapsed-index*period;
+  if(index<0||index>=count||Math.abs(delta)>period*.45)return null;
+  const tolerance=Math.min(65,period*.12);
+  return {index,delta,judgment:Math.abs(delta)<=tolerance?'on-time':delta<0?'early':'late'};
+}

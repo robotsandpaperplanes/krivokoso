@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import dmSansNotice from '../../../../ui/src/course-fonts-LICENSE.txt?url';
-import loraNotice from '../../../../ui/src/fonts/lora-OFL.txt?url';
-import musicNotice from '../../../../ui/src/fonts/noto-music-OFL.txt?url';
+import dmSansNotice from '../theme/fonts/course-fonts-LICENSE.txt?url';
+import loraNotice from '../theme/fonts/lora-OFL.txt?url';
+import musicNotice from '../theme/fonts/noto-music-OFL.txt?url';
 import { Sheet } from './Sheet';
 import styles from './Foundation.module.css';
 

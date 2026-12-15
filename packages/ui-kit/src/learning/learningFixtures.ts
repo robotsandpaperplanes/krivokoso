@@ -1,6 +1,6 @@
-import { catalogLesson } from '../../../../ui/src/lesson-content.js';
-import { pilotLessons } from '../../../../ui/src/pilot-content.js';
-import type { LessonDefinition, NoteExercise } from '../../../../ui/src/learning-contracts.js';
+import { catalogLesson } from '../../../../curriculum/unpublished/lesson-content.js';
+import { pilotLessons } from '../../../../curriculum/content/pilot.js';
+import type { LessonDefinition, NoteExercise } from '@nota/core/contracts';
 import type { BlockType, LearningBlockDefinition } from './index';
 
 const pilot = pilotLessons as unknown as readonly LessonDefinition[];

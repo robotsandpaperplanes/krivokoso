@@ -1,7 +1,8 @@
+import { assertWorkshopTravel } from './parity/workshop.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, resolve, sep } from 'node:path';
@@ -210,6 +211,7 @@ async function verifyStoryIndex(_page, context) {
     });
   });
   const errors = [];
+  const renderedTags = new Set();
   for (const id of ids) {
     const storyPage = await context.newPage();
     storyPage.setDefaultTimeout(timeout);
@@ -219,6 +221,8 @@ async function verifyStoryIndex(_page, context) {
       await open(storyPage, id);
       await storyPage.waitForFunction(storyId => window.notaQaStoryResult?.storyId === storyId, id);
       const result = await storyPage.evaluate(() => ({
+        tags: [...new Set(Array.from(document.querySelectorAll('#storybook-root *'), node => node.localName)
+          .filter(name => name.startsWith('nota-')))],
         status: window.notaQaStoryResult.status,
         reports: window.notaQaStoryResult.reporters.map(report => ({
           type: report.type,
@@ -228,6 +232,7 @@ async function verifyStoryIndex(_page, context) {
         playError: window.notaQaStoryPlayError,
         description: document.querySelector('#error-message')?.textContent,
       }));
+      result.tags.forEach(tag => renderedTags.add(tag));
       if (result.status !== 'success' || result.playError || pageErrors.length) {
         errors.push({ storyId: id, ...result, pageErrors });
       }
@@ -238,6 +243,19 @@ async function verifyStoryIndex(_page, context) {
     }
   }
   assert.deepEqual(errors, [], 'Storybook index rendering and play results');
+  // Preserve the old catalog coverage test against actual rendered specimens.
+  const registrations = new Set();
+  const elements = resolve(root, 'packages/ui-kit/src/elements');
+  for (const file of await readdir(elements)) {
+    if (!file.endsWith('.js')) continue;
+    const source = await readFile(resolve(elements, file), 'utf8');
+    for (const [, tag] of source.matchAll(/['"](nota-[\w-]+)['"]\s*[:,]\s*Nota/g)) {
+      assert(!registrations.has(tag), 'Duplicate element ' + tag);
+      registrations.add(tag);
+      assert(renderedTags.has(tag), 'No rendered example of ' + tag);
+    }
+  }
+  assert(registrations.size >= 12);
   console.log('Rendered ' + ids.length + ' stories and checked their play results.');
 }
 
@@ -333,7 +351,7 @@ try {
 
     await check('canonical CSS is isolated from unrelated preview markup', async page => {
       await open(page, stories.buttonVariants);
-      const sample = page.locator('.nota-legacy .nk-button').first();
+      const sample = page.locator('.nota-components .nk-button').first();
       await sample.waitFor();
       const styles = await sample.evaluate(element => {
         const read = target => {
@@ -355,7 +373,7 @@ try {
 
     await check('Storybook label control drives the actual Button', async page => {
       const canvas = await open(page, stories.button, { manager: true });
-      const button = canvas.locator('.nota-legacy nota-button button').first();
+      const button = canvas.locator('.nota-components nota-button button').first();
       await button.waitFor();
       await page.getByRole('tab', { name: /controls/i }).click();
       const input = page.locator('#control-label');
@@ -570,6 +588,7 @@ try {
         results.push({ initial, moved, fine, upper, lower });
       }
       assert.deepEqual(results[0], results[1]);
+      await assertWorkshopTravel(results, page);
     });
 
     await check('workshop and canonical control cues share the user-activated sound behavior', async page => {

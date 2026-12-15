@@ -19,7 +19,7 @@ function edition(ids) {
   };
   const locales = structuredClone(translations);
   for (const id of Object.keys(locales.ru.lessons)) if (!ids.includes(id)) delete locales.ru.lessons[id];
-  const errors = validateRelease(manifest, course, locales, ['ui/src/course-triads.webp']);
+  const errors = validateRelease(manifest, course, locales, ['curriculum/content/assets/course-triads.webp']);
   if (errors.length || ids.length !== course.lessons.length) throw new Error(errors.join('\n') || 'Unexpected test membership');
   return { release: manifest, pilot: course, locales };
 }

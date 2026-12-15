@@ -1,10 +1,11 @@
+@import './controls.css';
 @import './primitives.css';
 @import './semantic.css';
 @import './components.css';
 
 @font-face {
   font-family: Lora;
-  src: url('../../../../ui/src/fonts/lora-variable.ttf') format('truetype');
+  src: url('./fonts/lora-variable.ttf') format('truetype');
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -12,7 +13,7 @@
 
 @font-face {
   font-family: 'Nota DM Sans';
-  src: url('../../../../ui/src/course-dm-sans.woff2') format('woff2');
+  src: url('./fonts/course-dm-sans.woff2') format('woff2');
   font-style: normal;
   font-weight: 100 1000;
   font-display: swap;
@@ -20,7 +21,7 @@
 
 @font-face {
   font-family: 'Noto Music';
-  src: url('../../../../ui/src/fonts/noto-music-regular.ttf') format('truetype');
+  src: url('./fonts/noto-music-regular.ttf') format('truetype');
   font-style: normal;
   font-weight: 400;
   font-display: swap;

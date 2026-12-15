@@ -3,7 +3,14 @@ import { KitAudio } from './kit-audio.js';
 export type AudioCue = 'press' | 'switch' | 'detent';
 export type Timbre = 'piano' | 'guitar';
 export interface AudioSettings { muted: boolean; volume: number; feedback: boolean; }
-export interface PlaybackRequest { notes: readonly number[]; pattern: 'sequence' | 'together'; durationMs: number; }
+export interface PlaybackRequest {
+  notes: readonly number[];
+  pattern: 'sequence' | 'together';
+  durationMs: number;
+  /** Time between attacks, independent of how long each note rings. */
+  spacingMs?: number;
+  timbre?: Timbre;
+}
 export interface VoiceRequest { midi: number; timbre: Timbre; voiceId: string; }
 
 export interface AudioService {
@@ -14,6 +21,7 @@ export interface AudioService {
   noteOn(note: VoiceRequest): void;
   noteOff(voiceId: string): void;
   play(request: PlaybackRequest): void;
+  stopPreview(): void;
   stop(): void;
   dispose(): void;
 }
@@ -58,6 +66,11 @@ export function createBrowserAudio(initial: AudioSettings): BrowserAudioService 
     scheduled.clear();
   }
 
+  function stopPreview() {
+    clearSchedule();
+    engine?.stopPreviews();
+  }
+
   function stop() {
     clearSchedule();
     engine?.stopAll();
@@ -76,18 +89,18 @@ export function createBrowserAudio(initial: AudioSettings): BrowserAudioService 
     cue(cue) { if (settings.feedback) activate()?.effect(cue); },
     noteOn({ midi, timbre, voiceId }) { activate()?.startNote(midi, timbre, voiceId); },
     noteOff(voiceId) { engine?.endNote(voiceId); },
-    play({ notes, pattern, durationMs }) {
-      clearSchedule();
-      engine?.stopPreviews();
+    stopPreview,
+    play({ notes, pattern, durationMs, spacingMs = durationMs, timbre = 'piano' }) {
+      stopPreview();
       const audio = activate();
       if (!audio?.ensure()) return;
       notes.forEach((midi, index) => {
-        const delay = pattern === 'sequence' ? durationMs * index : 0;
-        if (delay === 0) audio.note(midi, 'piano', durationMs);
+        const delay = pattern === 'sequence' ? spacingMs * index : 0;
+        if (delay === 0) audio.note(midi, timbre, durationMs);
         else {
           const timer = setTimeout(() => {
             scheduled.delete(timer);
-            audio.note(midi, 'piano', durationMs);
+            audio.note(midi, timbre, durationMs);
           }, delay);
           scheduled.add(timer);
         }

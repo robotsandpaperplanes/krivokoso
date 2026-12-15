@@ -1,0 +1,42 @@
+/* The same material travels from each catalog tile to its expanded workspace. */
+:where(.nota-components) .course-surface[data-workspace-item='major-minor-triads-pilot'] {
+  --workspace-surface: radial-gradient(ellipse at 18% 28%, #2d3e4a, var(--ash) 77%);
+}
+
+:where(.nota-components) .course-surface[data-workspace-item='intervals'] {
+  --workspace-surface: radial-gradient(ellipse at 20% 28%, #293846, #212e38 78%);
+}
+
+:where(.nota-components) .course-surface[data-workspace-item='notes'] {
+  --workspace-base: color-mix(in srgb, var(--nk-display-muted) 56%, var(--ivory));
+  --workspace-title: var(--ash);
+  --workspace-copy: color-mix(in srgb, var(--ash) 90%, var(--nk-panel-border));
+  --workspace-progress: color-mix(in srgb, var(--amber) 34%, var(--ash));
+  --workspace-focus: var(--ash);
+}
+
+:where(.nota-components) .course-surface[data-workspace-item='chords'] {
+  --workspace-base: color-mix(in srgb, var(--ash) 82%, var(--amber));
+  --workspace-surface: linear-gradient(145deg, var(--workspace-base), var(--ash) 92%);
+}
+
+:where(.nota-components) .course-surface[data-workspace-item='rhythm'] {
+  --workspace-base: color-mix(in srgb, var(--ash) 78%, var(--nk-display-muted));
+}
+
+:where(.nota-components) .workspace-tool[data-workspace-item='piano-roll'] {
+  --workspace-base: var(--ivory);
+  --workspace-title: var(--ash);
+  --workspace-copy: color-mix(in srgb, var(--ash) 80%, var(--nk-panel-border));
+  --workspace-focus: var(--ash);
+}
+
+:where(.nota-components) .workspace-tool[data-workspace-item='guitar-fretboard'] {
+  --workspace-base: color-mix(in srgb, var(--ash) 75%, var(--amber));
+  --workspace-surface: radial-gradient(ellipse at 24% 16%, var(--workspace-base), var(--ash) 90%);
+}
+
+:where(.nota-components) .workspace-tool[data-workspace-item='rhythm'] {
+  --workspace-base: color-mix(in srgb, var(--ash) 72%, var(--nk-display-muted));
+  --workspace-surface: linear-gradient(145deg, var(--workspace-base), var(--ash) 92%);
+}
