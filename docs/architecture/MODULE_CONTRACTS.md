@@ -16,3 +16,12 @@ The web application composes `@nota/core`, `@nota/platform`, and `@nota/ui-kit`.
 Core depends on the authored data contract and pure code. Platform depends on core and owns environment-specific I/O. UI Kit may use core for models and Storybook fixture interactions. The Storybook audio host uses the platform transport. The application sound scope is supplied by the app so control cues and lesson playback share the same service. The [retirement inventory](MIGRATION_PLAN.md) records replacements and exclusions.
 
 The web adapter owns browser history and Web Audio. Desktop composition can provide its own audio transport, identity, persistence and host navigation against these contracts. The lesson and progress engines need no DOM or hosted services.
+
+## Package entry points (F10)
+
+Use declared exports even when a relative path resolves to the same module. This includes the Storybook host and CSS. Components, stories and fixtures inside one workspace may use its own source. [Boundary checks](../../scripts/check-boundaries.mjs) restrict private access across workspaces to the following cases.
+
+- Package and curriculum unit tests under `test/*.test.mjs` exercise internal behavior and archived formats.
+- The unpublished student and expansion fixtures and the inactive expansion recovery module use the listed historical JS contracts for validation, session state, exercises and spelling. They remain outside the application graph.
+- The offline lesson validator and release and fixture checks use the listed JS schema and materialization files so plain Node 22.12 commands work without TypeScript loading.
+- The web document links the UI Kit's plain-text font licenses for distribution.

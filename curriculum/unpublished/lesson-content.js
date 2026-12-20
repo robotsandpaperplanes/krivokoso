@@ -1,7 +1,7 @@
 // Recovered teaching copy stays in its source. These compositions are validation
 // fixtures, not a curriculum catalog or new placement decision.
 import { lessons } from './prototype.js';
-import { KIT_NOTES } from '../../packages/core/src/music.js';
+import { KIT_NOTES } from '@nota/core/music';
 function block(id,type,title,config,optional=false){return {id,type,title,optional,completion:['guided-practice','independent-practice','knowledge-check'].includes(type)?'correct':['interactive-demonstration','audio-example','comparison'].includes(type)?'interaction':'acknowledge',config};}
 function base(id,title,description,status='prototype'){return {schemaVersion:1,contentVersion:'1.0.0',id,title,description,track:null,chapter:null,objectives:[],estimatedDurationMinutes:null,prerequisites:[],provenance:{status,sources:['ui/src/music.js','curriculum/content/README.md']},blocks:[],exercises:{},completion:{requiredBlockIds:[]}};}
 function done(l){l.completion.requiredBlockIds=l.blocks.filter(b=>!b.optional).map(b=>b.id);return l;}

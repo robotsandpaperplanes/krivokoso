@@ -1,4 +1,4 @@
-import { kitFrequency } from '../../core/src/music.js';
+import { kitFrequency } from '@nota/core/music';
 
 export class KitAudio {
   context = null;
