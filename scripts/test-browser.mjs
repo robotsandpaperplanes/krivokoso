@@ -378,6 +378,8 @@ async function switchInstrument(page, label) {
   await control(page, 'Preferences').click();
   await selectPreference(page, 'Instrument', label);
   await control(page, 'Close').click();
+  // F09 Wait for native dialog dismissal and focus return before testing note navigation.
+  await control(page, 'Preferences').and(page.locator(':focus')).waitFor();
 }
 
 async function goToGuidedPractice(page) {
