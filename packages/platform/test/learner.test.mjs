@@ -124,3 +124,117 @@ test('a stale revision or rewritten attempt leaves the previous save intact', as
   await assert.rejects(repository.saveLesson(active, 1, completedAt), LearnerStorageError);
   assert.deepEqual(await repository.read(), original);
 });
+
+function fixture() {
+  const { attempts, ...cursor } = session();
+  const entry = attempt(cursor.runId, 1, [60, 64, 67], true);
+  const { lessonId, contentVersion, runId } = cursor;
+  return {
+    stateVersion: 1, preferences: {}, revisions: { [key]: 1 },
+    sessions: { [key]: { ...cursor, attemptIds: [entry.attemptId] } },
+    completions: { [key]: { lessonId, contentVersion, runId, completedAt } },
+    attempts: { [entry.attemptId]: { ...entry, lessonId, contentVersion } },
+  };
+}
+
+test('F01 invalid revisions cannot concatenate, overflow or replace committed evidence', async () => {
+  for (const revision of ['1', null, -1, 0.1, NaN, Number.MAX_SAFE_INTEGER + 1, Number.MAX_SAFE_INTEGER]) {
+    const raw = fixture();
+    raw.revisions[key] = revision;
+    const repository = createMemoryLearnerRepository(raw);
+    await assert.rejects(repository.saveLesson(session('next'), revision), LearnerStorageError);
+    const saved = await repository.read();
+    assert.equal(saved.revisions[key], revision === Number.MAX_SAFE_INTEGER ? revision : undefined);
+  }
+  await assert.rejects(createMemoryLearnerRepository().saveLesson(session(), '0'), LearnerStorageError);
+});
+
+test('F01 null, misidentified and malformed completion records never grant credit', async () => {
+  const credit = fixture().completions[key];
+  for (const bad of [null, {}, ...[{ lessonId: 'other' }, { contentVersion: '1.1.0' }, { runId: ' ' },
+    { runId: 'unrelated' }, { completedAt: '2026-02-31T12:00:00.000Z' }, { completedAt: 123 }]
+    .map(patch => ({ ...credit, ...patch }))]) {
+    const raw = fixture();
+    raw.completions[key] = bad;
+    const repository = createMemoryLearnerRepository(raw);
+    assert.notEqual(pilotLearningPolicy.lessonStatus(lesson, await repository.read()), 'completed');
+    await assert.rejects(repository.saveLesson(session('next'), 1, completedAt), LearnerStorageError);
+  }
+  assert.equal(pilotLearningPolicy.lessonStatus(lesson, { sessions: {}, completions: { [key]: null } }), 'available');
+});
+
+test('F01 isolate dangling references and invalid cursors without blocking independent writes', async () => {
+  const healthy = new LessonEngine(pilotLessons[0], { runId: 'healthy' }).serialize();
+  const healthyKey = lessonVersionKey(pilotLessons[0]);
+  const id = Object.keys(fixture().attempts)[0];
+  for (const corrupt of [
+    doc => delete doc.attempts[id], doc => delete doc.revisions[key], doc => delete doc.sessions[key],
+    doc => { doc.sessions[key] = null; },
+    doc => { doc.sessions[key].states = new Array(1); },
+    doc => { doc.attempts[id].answer = new Array(3); },
+    doc => { doc.sessions[key].completedBlockIds = new Array(1); },
+    ...[{ stateVersion: 2 }, { schemaVersion: 2 }, { lessonId: 'other' }, { contentVersion: '2' },
+      { runId: '' }, { index: -1 }, { currentBlockId: null }, { states: [{}] }, { attemptIds: [id, id] },
+      { attemptIds: [] }, { completedBlockIds: [null] }].map(patch => doc => Object.assign(doc.sessions[key], patch)),
+    ...[{ attemptId: 'other' }, { lessonId: 'other' }, { contentVersion: '2' }, { runId: 'other' },
+      { attempt: 2 }, { exerciseId: '' }, { correct: 1 }, { hintsUsed: -1 }, { answer: [128] }]
+      .map(patch => doc => Object.assign(doc.attempts[id], patch)),
+  ]) {
+    const raw = fixture();
+    corrupt(raw);
+    const repository = createMemoryLearnerRepository(raw);
+    await repository.saveLesson(healthy, 0);
+    await repository.savePreferences({ notation: 'solfege' });
+    const document = await repository.read();
+    assert.deepEqual(document.invalidLessonKeys, [key]);
+    assert.deepEqual(document.sessions, { [healthyKey]: healthy });
+    assert.equal(document.preferences.notation, 'solfege');
+    assert.equal(document.completions[key], undefined);
+    await assert.rejects(repository.saveLesson(session('next'), 1), LearnerStorageError);
+  }
+});
+
+test('F01 validate new evidence before an atomic save and refuse unsupported documents', async () => {
+  const repository = createMemoryLearnerRepository(undefined, pilotLessons);
+  const state = new LessonEngine(pilotLessons[0], { runId: 'fresh' }).serialize();
+  await assert.rejects(repository.saveLesson(state, 0, completedAt), LearnerStorageError);
+  await assert.rejects(repository.saveLesson(state, 0, ''), LearnerStorageError);
+  await assert.rejects(repository.saveLesson({ ...state, currentBlockId: 'other' }, 0), LearnerStorageError);
+  await assert.rejects(repository.saveLesson({ ...state, schemaVersion: 0 }, 0), LearnerStorageError);
+  assert.deepEqual((await repository.read()).sessions, {});
+  const unsupported = createMemoryLearnerRepository({ ...fixture(), stateVersion: 2 });
+  await assert.rejects(unsupported.read(), LearnerStorageError);
+  await assert.rejects(unsupported.savePreferences({ language: 'es' }), LearnerStorageError);
+  await assert.rejects(unsupported.saveLesson(state, 0), LearnerStorageError);
+});
+
+test('F01 a repeat preserves first credit only with matching historical submissions', async () => {
+  const pitch = pilotLessons[1];
+  const engine = new LessonEngine(pitch, { runId: 'original' });
+  for (const block of pitch.blocks) {
+    if (block.completion === 'acknowledge') engine.act({ type: 'acknowledge' });
+    else if (block.completion === 'interaction') engine.act({ type: 'interact' });
+    else {
+      const exercise = pitch.exercises[block.config.exerciseId];
+      if (exercise.type === 'choice') engine.act({ type: 'choice', value: exercise.answer });
+      else for (const midi of exercise.answer) engine.act({ type: 'note', midi });
+      engine.act({ type: 'submit' });
+    }
+    engine.act({ type: 'next' });
+  }
+  const repository = createMemoryLearnerRepository(undefined, pilotLessons);
+  await repository.saveLesson(engine.serialize(), 0, completedAt);
+  const repeat = new LessonEngine(pitch, { runId: 'repeat' }).serialize();
+  await repository.saveLesson(repeat, 1);
+  const pitchKey = lessonVersionKey(pitch);
+  const { sessions, attempts, completions, revisions } = await repository.read();
+  assert.equal(completions[pitchKey].runId, 'original');
+  assert.deepEqual(sessions[pitchKey], repeat);
+  const { attempts: current, ...cursor } = repeat;
+  const raw = { stateVersion: 1, attempts, completions, revisions, sessions: { [pitchKey]: { ...cursor, attemptIds: current.map(item => item.attemptId) } } };
+  const entry = Object.values(attempts)[0];
+  entry.answer = [];
+  const forged = await createMemoryLearnerRepository(raw, pilotLessons).read();
+  assert.deepEqual(forged.invalidLessonKeys, [pitchKey]);
+  assert.equal(forged.completions[pitchKey], undefined);
+});

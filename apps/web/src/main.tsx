@@ -49,7 +49,7 @@ function Bootstrap() {
     let audio: AudioService | undefined;
     async function initialize() {
       try {
-        repository = await openBrowserLearnerRepository(await localGuest.current());
+        repository = await openBrowserLearnerRepository(await localGuest.current(), course.lessons);
         if (disposed) { repository.dispose(); return; }
         const document = await repository.read();
         if (disposed) return;

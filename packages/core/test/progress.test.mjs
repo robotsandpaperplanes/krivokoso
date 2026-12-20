@@ -66,3 +66,29 @@ for (const lesson of pilotLessons) {
     assert.deepEqual(engine.progress.attempts.map(attempt => attempt.blockId), exercises.map(block => block.id));
   });
 }
+
+test('F07 Back cannot hide missing prerequisites of later interaction, submission or credit', () => {
+  const lesson = pilotLessons[0];
+  const engine = new LessonEngine(lesson, { runId: 'back' });
+  for (const type of ['acknowledge', 'next', 'interact', 'next']) engine.act({ type });
+  function checkBack() {
+    const back = new LessonEngine(lesson, { saved: engine.serialize() });
+    back.act({ type: 'previous' });
+    back.act({ type: 'previous' });
+    const saved = back.serialize();
+    assert.equal(saved.index, 0);
+    assert.deepEqual(new LessonEngine(lesson, { saved }).serialize(), saved);
+    for (const id of ['intro', 'controls']) {
+      const completedBlockIds = saved.completedBlockIds.filter(item => item !== id);
+      assert.throws(() => new LessonEngine(lesson, { saved: { ...saved, completedBlockIds } }), /required block/);
+    }
+  }
+  engine.act({ type: 'note', midi: 61 });
+  checkBack();
+  engine.act({ type: 'submit' });
+  checkBack();
+  engine.act({ type: 'note', midi: 60 });
+  engine.act({ type: 'submit' });
+  assert.equal(engine.canAdvance, true);
+  checkBack();
+});
