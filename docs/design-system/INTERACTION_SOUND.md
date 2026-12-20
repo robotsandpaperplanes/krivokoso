@@ -24,6 +24,14 @@ The comparison starts disabled. A user gesture activates the context on the firs
 
 Hosts pass MIDI, timbre and a distinct voice ID for held notes. Release the matching ID on note-off. Preview durations and onset spacing use milliseconds. Sequential playback defaults to one duration between attacks. Simultaneous playback starts all voices together. Replacing a preview leaves held instrument voices alone. Beat look-ahead uses seconds relative to the audio clock. Hosts must prepare the service on the initiating gesture before scheduling beat events.
 
+### Activation and note ownership
+
+The browser service exposes `getState()` and `subscribe()`. A gesture can change `idle` to `requested`. Only `running` makes `prepare()` return true. A direct lesson or instrument link offers **Enable audio** when sound and volume permit playback. A browser may first grant activation on touch release. That release can unlock the next note but cannot replay the released voice. The header offers retry after `interrupted` or `failed` and clears it on recovery.
+
+The service defers preview timers until the context runs. Replacement drops the previous preview. Stop, route exit, mute, page hiding and disposal invalidate outstanding playback. A held key can start on resume only if its owner still holds it. Running instruments still attack synchronously.
+
+Click-only note selection owns a distinct voice with a 120 ms hold and earlier release on cancellation. Pointer and keyboard holds retain their existing duration. Keyboard release uses the physical code when present and falls back to the logical shortcut, including shifted punctuation.
+
 ## Protected sound profile
 
 | Cue | Bandpass | Q | Initial gain | Exponential decay |
