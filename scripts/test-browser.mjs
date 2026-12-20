@@ -238,9 +238,15 @@ async function checkExamples(page) {
   await page.waitForFunction(() => window.notaQa.notes.at(-1)?.length === 0);
 }
 
+async function assertLegacyRecords(page) {
+  assert.deepEqual(await page.evaluate(() => Object.fromEntries(Object.entries(localStorage))), legacyRecords,
+    'F08 legacy storage must remain intact');
+}
+
 async function checkCourseJourney(page) {
   await open(page, '/');
   await step(page, 'Courses');
+  await assertLegacyRecords(page);
   await shot(page, '01-courses');
   await page.getByRole('link', { name: new RegExp(courseTitle) }).click();
   await step(page, courseTitle);
@@ -249,6 +255,7 @@ async function checkCourseJourney(page) {
   await auditAccessibility(page);
   await page.getByRole('link', { name: new RegExp(lessonTitle) }).click();
   await step(page, 'Three notes together');
+  await assertLegacyRecords(page);
   await shot(page, '03-lesson-intro');
   await next(page, 'The C-major pattern');
   await next(page, 'Predict the missing note');
@@ -267,8 +274,10 @@ async function checkCourseJourney(page) {
   await waitSaved(page);
   await shot(page, '06-configured-hint');
 
+  await assertLegacyRecords(page);
   await page.reload();
   await step(page, 'Build with labels');
+  await assertLegacyRecords(page);
   await page.getByText(/From C, the third is four semitones above/).waitFor();
   await page.getByText(/Choose one C, one E and one G/).waitFor();
   await page.locator('.block-answer').filter({ hasText: /3\/3/ }).waitFor();
@@ -298,8 +307,10 @@ async function checkCourseJourney(page) {
   await page.getByRole('link', { name: /Return to course/ }).click();
   await step(page, courseTitle);
   await page.getByRole('progressbar', { name: 'Course progress' }).and(page.locator('[value="1"]')).waitFor();
+  await assertLegacyRecords(page);
   await page.reload();
   await page.getByRole('progressbar', { name: 'Course progress' }).and(page.locator('[value="1"]')).waitFor();
+  await assertLegacyRecords(page);
   await shot(page, '10-restored-course-progress');
   await page.getByRole('link', { name: new RegExp(lessonTitle) }).click();
   await step(page, 'Lesson complete');
@@ -325,7 +336,7 @@ async function checkCourseJourney(page) {
   const completion = Object.values(record.completions)[0];
   assert.equal(completion.lessonId, 'pilot-04-major-triad');
   assert.equal(completion.runId, session.runId);
-  assert.deepEqual(await page.evaluate(() => Object.fromEntries(Object.entries(localStorage))), legacyRecords);
+  await assertLegacyRecords(page);
 }
 
 async function checkMatchViewport(page) {
@@ -562,14 +573,26 @@ async function run(name, callback, options) {
 }
 
 try {
-  await run('Pilot C-major journey persists first answer, retry and completion without touching legacy data', async (page, context) => {
-    await context.addInitScript(records => {
-      for (const [key, value] of Object.entries(records)) {
-        if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
-      }
-    }, legacyRecords);
-    await checkCourseJourney(page);
-  });
+  // F08. Populate each disposable context once, before the application can read it.
+  const legacyContext = {
+    storageState: {
+      cookies: [],
+      origins: [{ origin, localStorage: Object.entries(legacyRecords).map(([name, value]) => ({ name, value })) }],
+    },
+  };
+
+  await run('F08 isolation detects a missing study record across reload', async page => {
+    await open(page, '/');
+    await step(page, 'Courses');
+    await assertLegacyRecords(page);
+    await page.evaluate(() => localStorage.removeItem('nota-pilot-course-v1'));
+    await page.reload();
+    await step(page, 'Courses');
+    await assert.rejects(() => assertLegacyRecords(page), /F08 legacy storage must remain intact/);
+    assert.equal(await page.evaluate(() => localStorage.getItem('nota-pilot-course-v1')), null);
+  }, legacyContext);
+
+  await run('Pilot C-major journey persists first answer, retry and completion without touching legacy data', checkCourseJourney, legacyContext);
 
   await run('Direct learner entry and mobile touch geometry', async page => {
     await open(page, lessonPath);
