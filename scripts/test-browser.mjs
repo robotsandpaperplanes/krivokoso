@@ -11,10 +11,15 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { extname, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
+import { testEvidence } from './test-evidence.mjs';
+import { testPersistence } from './test-persistence.mjs';
+import { testAudio } from './test-audio.mjs';
+import { testInput } from './test-input.mjs';
 
 const { values } = parseArgs({ options: {
   url: { type: 'string' },
+  engine: { type: 'string', default: 'chromium' },
   'previous-dist': { type: 'string' },
   'screenshots-dir': { type: 'string' },
 } });
@@ -79,11 +84,14 @@ async function serveBuild(fixtureBuild) {
   return server;
 }
 
+const engine = { chromium, firefox, webkit }[values.engine];
+assert([chromium, firefox, webkit].includes(engine), 'Expected chromium, firefox or webkit');
+assert(!values.url || engine === chromium, 'Focused engine checks require a local build');
 const server = values.url ? undefined : await serveBuild();
 const origin = new URL(values.url ?? `http://127.0.0.1:${server.address().port}`).origin;
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ??
   (existsSync(chromium.executablePath()) ? undefined : '/usr/bin/chromium');
-const browser = await chromium.launch({ executablePath }).catch(error => {
+const browser = await engine.launch(engine === chromium ? { executablePath } : {}).catch(error => {
   server?.close();
   throw error;
 });
@@ -572,7 +580,7 @@ async function run(name, callback, options) {
   }
 }
 
-try {
+async function checkApplication() {
   // F08. Populate each disposable context once, before the application can read it.
   const legacyContext = {
     storageState: {
@@ -646,6 +654,18 @@ try {
     }
   }
   await checkPilot({ run, open, readLearner, shot });
+}
+
+try {
+  if (engine === chromium) await checkApplication();
+  // Inject damaged data and storage failures only in disposable local contexts.
+  if (!values.url) {
+    await testEvidence(browser, origin);
+    await testPersistence(browser, origin);
+    await testAudio(browser, origin);
+    await testInput(browser, origin);
+    console.log('PASS F03 F06 click-only, pointer and shortcut input');
+  }
 } finally {
   await browser.close();
   server?.close();
