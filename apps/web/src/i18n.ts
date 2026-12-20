@@ -61,7 +61,9 @@ const copy = {
   piano: ['Piano'],
   guitar: ['Guitar'],
   outputLevel: ['Output level'],
-  audioUnavailable: ['Audio is unavailable in this browser. The visual controls still work.'],
+  enableAudio: ['Enable audio', 'Включить звук', 'Activar audio'],
+  startingAudio: ['Starting audio…', 'Включаем звук…', 'Activando audio…'],
+  retryAudio: ['Retry audio', 'Повторить запуск звука', 'Reintentar audio'],
 } satisfies Record<string, [string, string?, string?]>;
 
 export type MessageId = keyof typeof copy;

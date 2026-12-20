@@ -1,8 +1,8 @@
-import { Component, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { lessonVersionKey } from '@nota/core/content';
 import { pilotLearningPolicy } from '@nota/core/learning';
-import { createBrowserAudio, type AudioService } from '@nota/platform/audio';
+import { createBrowserAudio, type BrowserAudioService } from '@nota/platform/audio';
 import {
   defaultPreferences, localGuest, openBrowserLearnerRepository,
   type LearnerDocument, type LearnerRepository, type Preferences,
@@ -34,7 +34,7 @@ class PageBoundary extends Component<{ children: ReactNode; text: typeof initial
   }
 }
 
-interface Services { repository: LearnerRepository; audio: AudioService; document: LearnerDocument; }
+interface Services { repository: LearnerRepository; audio: BrowserAudioService; document: LearnerDocument; }
 
 function audioSettings(preferences: Preferences) {
   return { muted: !preferences.sound, volume: preferences.volume, feedback: preferences.feedback };
@@ -47,7 +47,7 @@ function Bootstrap() {
   useEffect(() => {
     let disposed = false;
     let repository: LearnerRepository | undefined;
-    let audio: AudioService | undefined;
+    let audio: BrowserAudioService | undefined;
     async function initialize() {
       try {
         repository = await openBrowserLearnerRepository(await localGuest.current(), course.lessons);
@@ -75,12 +75,27 @@ function Bootstrap() {
   </main></div>;
 }
 
+// F02/F05 Keep the unlock action in the header so readiness never moves a held key.
+function AudioStatus({ audio, preferences, playable }: Pick<Services, 'audio'> & { preferences: Preferences; playable: boolean }) {
+  const state = useSyncExternalStore(audio.subscribe, audio.getState);
+  const text = translator(preferences.language);
+  const retry = state === 'failed' || state === 'interrupted';
+  if (!preferences.sound || !preferences.volume || (!playable && !retry)) return null;
+  return <div data-audio-state={state} role="status">
+    {state !== 'running' && <Button
+      label={text(retry ? 'retryAudio' : state === 'requested' ? 'startingAudio' : 'enableAudio')}
+      onActivate={() => {
+        // With feedback enabled the button's press cue already requests activation.
+        if (!preferences.feedback) audio.prepare();
+      }} />}
+  </div>;
+}
+
 function Workspace({ services }: { services: Services }) {
   const [learner, setLearner] = useState(services.document);
   const [writer] = useState(() => createLessonWriter(services.repository));
   const [preferencesOpen, openPreferences] = useState(false);
   const [preferencesError, setPreferencesError] = useState(false);
-  const [audioError, setAudioError] = useState(false);
   const route = useRoute();
   const main = useRef<HTMLElement>(null);
   const initialRoute = useRef(true);
@@ -104,12 +119,6 @@ function Workspace({ services }: { services: Services }) {
     initialRoute.current = false;
     return () => audio.stop();
   }, [route.page, tool, lessonId, audio]);
-
-  useEffect(() => {
-    const unavailable = () => setAudioError(true);
-    window.addEventListener('nota-audio-error', unavailable);
-    return () => window.removeEventListener('nota-audio-error', unavailable);
-  }, []);
 
   function updatePreferences(patch: Partial<Preferences>, persist = true) {
     const next = { ...preferences, ...patch };
@@ -144,6 +153,8 @@ function Workspace({ services }: { services: Services }) {
     const href = link?.getAttribute('href');
     if (!href?.startsWith('/') || href.startsWith('//') || link?.hasAttribute('target') || link?.hasAttribute('download')) return;
     event.preventDefault();
+    if (href.startsWith(courseUrl + '/lessons/') || href === '/student/playground/piano-roll' ||
+      href === '/student/playground/guitar-fretboard') audio.prepare();
     followLink(href);
   }
 
@@ -171,6 +182,8 @@ function Workspace({ services }: { services: Services }) {
         <header className="app-header">
           <div className="app-header-inner">
             <a className="wordmark" href={coursesUrl} aria-label={`Nota · ${text('courses')}`}>Nota<span aria-hidden="true">.</span></a>
+            <AudioStatus audio={audio} preferences={preferences}
+              playable={!!lesson || tool === 'piano-roll' || tool === 'guitar-fretboard'} />
             <Button label={text('preferences')} tone="dark" onActivate={() => openPreferences(true)} />
           </div>
         </header>
@@ -206,7 +219,6 @@ function Workspace({ services }: { services: Services }) {
             {lesson && <LessonPage key={lesson.id} lesson={lesson} document={learner} writer={writer} instrument={alternateInstruments.has(lesson.id) ? preferences.instrument : undefined} audio={audio} language={preferences.language} text={text} onSaved={onSaved} />}
             {route.page === 'missing' && <><h1 tabIndex={-1}>{text('pageUnavailable')}</h1><a className="back-link" href={coursesUrl}>{text('backToCourses')}</a></>}
           </PageBoundary>
-          {audioError && <p role="status">{text('audioUnavailable')}</p>}
         </main>
         <Dialog open={preferencesOpen} title={text('preferences')} onOpenChange={openPreferences}>
           <div className="preferences-fields">
