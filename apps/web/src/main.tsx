@@ -13,6 +13,7 @@ import { InteractionSoundScope } from '@nota/ui-kit/sound';
 import { alternateInstruments, course, locales } from './catalog';
 import { initializeLocale, translator } from './i18n';
 import { createLessonWriter } from './lesson-writer';
+import { SaveStatus } from './save-status';
 import { LessonPage, type LessonPageProps } from './lesson-page';
 import { coursesUrl, courseUrl, followLink, lessonUrl, normalizeEntry, useRoute } from './routes';
 import { NotaLocaleProvider } from '@nota/ui-kit/locale';
@@ -174,6 +175,7 @@ function Workspace({ services }: { services: Services }) {
           </div>
         </header>
         <main className="workspace" id="main" tabIndex={-1} ref={main}>
+          <SaveStatus activeLesson={lesson} writer={writer} text={text} onSaved={onSaved} />
           <PageBoundary key={`${route.page}:${lessonId ?? tool ?? ''}`} text={text}>
             {route.page === 'courses' && <><h1 tabIndex={-1}>{text('courses')}</h1>
               <div className="course-grid"><CourseTile contentLanguage="en" course={courseModel} locale={preferences.language} href={courseUrl} /></div>
