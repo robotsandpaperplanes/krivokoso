@@ -11,10 +11,15 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { extname, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
+import { testEvidence } from './test-evidence.mjs';
+import { testPersistence } from './test-persistence.mjs';
+import { testAudio } from './test-audio.mjs';
+import { testInput } from './test-input.mjs';
 
 const { values } = parseArgs({ options: {
   url: { type: 'string' },
+  engine: { type: 'string', default: 'chromium' },
   'previous-dist': { type: 'string' },
   'screenshots-dir': { type: 'string' },
 } });
@@ -79,11 +84,14 @@ async function serveBuild(fixtureBuild) {
   return server;
 }
 
+const engine = { chromium, firefox, webkit }[values.engine];
+assert([chromium, firefox, webkit].includes(engine), 'Expected chromium, firefox or webkit');
+assert(!values.url || engine === chromium, 'Focused engine checks require a local build');
 const server = values.url ? undefined : await serveBuild();
 const origin = new URL(values.url ?? `http://127.0.0.1:${server.address().port}`).origin;
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ??
   (existsSync(chromium.executablePath()) ? undefined : '/usr/bin/chromium');
-const browser = await chromium.launch({ executablePath }).catch(error => {
+const browser = await engine.launch(engine === chromium ? { executablePath } : {}).catch(error => {
   server?.close();
   throw error;
 });
@@ -238,9 +246,15 @@ async function checkExamples(page) {
   await page.waitForFunction(() => window.notaQa.notes.at(-1)?.length === 0);
 }
 
+async function assertLegacyRecords(page) {
+  assert.deepEqual(await page.evaluate(() => Object.fromEntries(Object.entries(localStorage))), legacyRecords,
+    'F08 legacy storage must remain intact');
+}
+
 async function checkCourseJourney(page) {
   await open(page, '/');
   await step(page, 'Courses');
+  await assertLegacyRecords(page);
   await shot(page, '01-courses');
   await page.getByRole('link', { name: new RegExp(courseTitle) }).click();
   await step(page, courseTitle);
@@ -249,6 +263,7 @@ async function checkCourseJourney(page) {
   await auditAccessibility(page);
   await page.getByRole('link', { name: new RegExp(lessonTitle) }).click();
   await step(page, 'Three notes together');
+  await assertLegacyRecords(page);
   await shot(page, '03-lesson-intro');
   await next(page, 'The C-major pattern');
   await next(page, 'Predict the missing note');
@@ -267,8 +282,10 @@ async function checkCourseJourney(page) {
   await waitSaved(page);
   await shot(page, '06-configured-hint');
 
+  await assertLegacyRecords(page);
   await page.reload();
   await step(page, 'Build with labels');
+  await assertLegacyRecords(page);
   await page.getByText(/From C, the third is four semitones above/).waitFor();
   await page.getByText(/Choose one C, one E and one G/).waitFor();
   await page.locator('.block-answer').filter({ hasText: /3\/3/ }).waitFor();
@@ -298,8 +315,10 @@ async function checkCourseJourney(page) {
   await page.getByRole('link', { name: /Return to course/ }).click();
   await step(page, courseTitle);
   await page.getByRole('progressbar', { name: 'Course progress' }).and(page.locator('[value="1"]')).waitFor();
+  await assertLegacyRecords(page);
   await page.reload();
   await page.getByRole('progressbar', { name: 'Course progress' }).and(page.locator('[value="1"]')).waitFor();
+  await assertLegacyRecords(page);
   await shot(page, '10-restored-course-progress');
   await page.getByRole('link', { name: new RegExp(lessonTitle) }).click();
   await step(page, 'Lesson complete');
@@ -325,7 +344,7 @@ async function checkCourseJourney(page) {
   const completion = Object.values(record.completions)[0];
   assert.equal(completion.lessonId, 'pilot-04-major-triad');
   assert.equal(completion.runId, session.runId);
-  assert.deepEqual(await page.evaluate(() => Object.fromEntries(Object.entries(localStorage))), legacyRecords);
+  await assertLegacyRecords(page);
 }
 
 async function checkMatchViewport(page) {
@@ -359,6 +378,8 @@ async function switchInstrument(page, label) {
   await control(page, 'Preferences').click();
   await selectPreference(page, 'Instrument', label);
   await control(page, 'Close').click();
+  // F09 Wait for native dialog dismissal and focus return before testing note navigation.
+  await control(page, 'Preferences').and(page.locator(':focus')).waitFor();
 }
 
 async function goToGuidedPractice(page) {
@@ -561,15 +582,27 @@ async function run(name, callback, options) {
   }
 }
 
-try {
-  await run('Pilot C-major journey persists first answer, retry and completion without touching legacy data', async (page, context) => {
-    await context.addInitScript(records => {
-      for (const [key, value] of Object.entries(records)) {
-        if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
-      }
-    }, legacyRecords);
-    await checkCourseJourney(page);
-  });
+async function checkApplication() {
+  // F08. Populate each disposable context once, before the application can read it.
+  const legacyContext = {
+    storageState: {
+      cookies: [],
+      origins: [{ origin, localStorage: Object.entries(legacyRecords).map(([name, value]) => ({ name, value })) }],
+    },
+  };
+
+  await run('F08 isolation detects a missing study record across reload', async page => {
+    await open(page, '/');
+    await step(page, 'Courses');
+    await assertLegacyRecords(page);
+    await page.evaluate(() => localStorage.removeItem('nota-pilot-course-v1'));
+    await page.reload();
+    await step(page, 'Courses');
+    await assert.rejects(() => assertLegacyRecords(page), /F08 legacy storage must remain intact/);
+    assert.equal(await page.evaluate(() => localStorage.getItem('nota-pilot-course-v1')), null);
+  }, legacyContext);
+
+  await run('Pilot C-major journey persists first answer, retry and completion without touching legacy data', checkCourseJourney, legacyContext);
 
   await run('Direct learner entry and mobile touch geometry', async page => {
     await open(page, lessonPath);
@@ -623,6 +656,18 @@ try {
     }
   }
   await checkPilot({ run, open, readLearner, shot });
+}
+
+try {
+  if (engine === chromium) await checkApplication();
+  // Inject damaged data and storage failures only in disposable local contexts.
+  if (!values.url) {
+    await testEvidence(browser, origin);
+    await testPersistence(browser, origin);
+    await testAudio(browser, origin);
+    await testInput(browser, origin);
+    console.log('PASS F03 F06 click-only, pointer and shortcut input');
+  }
 } finally {
   await browser.close();
   server?.close();

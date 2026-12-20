@@ -10,6 +10,16 @@ export interface CompletionRecord {
   completedAt: string;
 }
 
+// F01 Storage writes UTC timestamps with Date.toISOString(). Round-trip to reject impossible dates.
+export function isCompletion(lesson: LessonReference, record: unknown): record is CompletionRecord {
+  if (!record || typeof record !== 'object') return false;
+  const { lessonId, contentVersion, runId, completedAt } = record as Partial<CompletionRecord>;
+  if (lessonId !== lesson.id || contentVersion !== lesson.contentVersion ||
+    typeof runId !== 'string' || !runId.trim() || typeof completedAt !== 'string') return false;
+  const time = Date.parse(completedAt);
+  return Number.isFinite(time) && new Date(time).toISOString() === completedAt;
+}
+
 export interface CourseProgressEvidence {
   sessions: Readonly<Record<string, LessonState>>;
   completions: Readonly<Record<string, CompletionRecord>>;
@@ -23,7 +33,7 @@ export interface LearningPolicy {
 export const pilotLearningPolicy: LearningPolicy = {
   lessonStatus(lesson, { sessions, completions }) {
     const key = lessonVersionKey(lesson);
-    if (Object.hasOwn(completions, key)) return 'completed';
+    if (Object.hasOwn(completions, key) && isCompletion(lesson, completions[key])) return 'completed';
     return Object.hasOwn(sessions, key) ? 'in-progress' : 'available';
   },
 };

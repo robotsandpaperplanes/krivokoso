@@ -145,6 +145,10 @@ function contrast(foreground, background) {
 async function scan(page, id, globals) {
   await open(page, id, { globals });
   await page.addScriptTag({ path: axeScript });
+  await scanPreview(page, id, globals);
+}
+
+async function scanPreview(page, id, globals = 'default dark') {
   const violations = await page.evaluate(async () => {
     await document.fonts.ready;
     const options = { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } };
@@ -160,8 +164,7 @@ async function scan(page, id, globals) {
       }
     }
   });
-  accessibilityReports.push({ id, globals: globals ?? 'default dark', violations });
-  return violations;
+  accessibilityReports.push({ id, globals, violations });
 }
 
 async function inspectFonts(page, context) {
@@ -660,16 +663,24 @@ try {
       await screenshot(page, 'interaction-sound-comparison');
     });
 
-    await check('axe WCAG checks on representative previews', async page => {
-      const nativeScans = [
-        await scan(page, stories.select),
-        await scan(page, stories.select, 'theme:light'),
-        await scan(page, stories.course),
-      ];
+    await check('F09 axe WCAG checks on representative previews and keyboard retry', async page => {
+      await scan(page, stories.select);
+      await scan(page, stories.select, 'theme:light');
+      await scan(page, stories.course);
       await scan(page, stories.buttonVariants);
       await scan(page, stories.piano);
       await scan(page, stories.lesson);
-      assert.deepEqual(nativeScans.flat(), [], 'New field and composite scenarios must have zero detected WCAG A/AA violations');
+
+      const checkAnswer = page.getByRole('button', { name: 'Check answer', exact: true });
+      await checkAnswer.press('Enter');
+      await page.locator('.block-result[data-tone=retry]').waitFor();
+      const visibleFocus = await checkAnswer.evaluate(button =>
+        button.matches(':focus-visible') && getComputedStyle(button).outlineStyle !== 'none');
+      assert(visibleFocus, 'Check answer should retain visible keyboard focus after an incorrect submission');
+      await scanPreview(page, stories.lesson, 'keyboard retry');
+
+      const violations = accessibilityReports.filter(report => report.violations.length);
+      assert.deepEqual(violations, [], 'F09 WCAG A/AA violations by story, rule and target');
     });
   }
 } finally {

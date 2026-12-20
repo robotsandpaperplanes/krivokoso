@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { Preview } from '@storybook/react-vite';
 import { themes } from 'storybook/theming';
 import { NotaLocaleProvider, type NotaLocale } from '@nota/ui-kit/locale';
-import '../packages/ui-kit/src/theme/index.css';
+import '@nota/ui-kit/theme.css';
 
 type ThemeName = 'dark' | 'light';
 

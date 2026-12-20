@@ -179,7 +179,16 @@ class NotaFader extends NotaRange {
   bind() {const update=e=>{const r=this.querySelector('.nk-fader-slot').getBoundingClientRect();this.setFromInput(faderValue(e.clientY,r.top,r.height,this.min,this.max),'pointer');};this.bindRange(update,update);}
 }
 
+// F06 · Release the same physical key even when Shift changes its character.
+// Code-less input can report the shifted forms of our punctuation shortcuts.
+function keyboardToken(event) {
+  const { code, key } = event;
+  if (code && code !== 'Unidentified') return `key-${code}`;
+  return 'key-logical-' + (key === ':' ? ';' : key === '"' ? "'" : key.toLowerCase());
+}
+
 class NotaInstrument extends NotaControl {
+  clickSequence = 0;
   static observedAttributes=[...NotaControl.observedAttributes,'labels','disabled','hidden'];
   constructor(){super();this.active=new Map();this.highlightedPitches=new Set();}
   get labels(){return this.hasAttribute('labels');}
@@ -211,10 +220,22 @@ class NotaInstrument extends NotaControl {
     if(!element||this.disabled||this.hidden||this.active.get(token)?.element===element)return;
     this.noteStop(token);
     const midi=Number(element.dataset.midi),voiceId=`${this.uid}-${token}`;
-    this.active.set(token,{element,midi,voiceId});element.classList.add('is-playing');
+    const note = { element, midi, voiceId };
+    // F03 · A click-only action has no corresponding up event. Give each
+    // activation its own short hold, cancellable like any other voice.
+    if (source === 'click') note.timer = setTimeout(() => this.noteStop(token), 120);
+    this.active.set(token, note);
+    element.classList.add('is-playing');
     this.emit('noteon',{midi,voiceId,timbre:this.timbre,source});
   }
-  noteStop(token){const note=this.active.get(token);if(!note)return;this.active.delete(token);if(![...this.active.values()].some(n=>n.element===note.element))note.element.classList.remove('is-playing');this.emit('noteoff',{...note,element:undefined});}
+  noteStop(token) {
+    const note = this.active.get(token);
+    if (!note) return;
+    this.active.delete(token);
+    if (note.timer !== undefined) clearTimeout(note.timer);
+    if (![...this.active.values()].some(n => n.element === note.element)) note.element.classList.remove('is-playing');
+    this.emit('noteoff', { midi: note.midi, voiceId: note.voiceId });
+  }
   allNotesOff(){for(const token of [...this.active.keys()])this.noteStop(token);}
   rove(button,focus=false){this.querySelectorAll('[data-midi]').forEach(el=>el.tabIndex=el===button?0:-1);if(focus)button.focus({preventScroll:true});}
   bind(){
@@ -225,9 +246,16 @@ class NotaInstrument extends NotaControl {
       if(key&&this.contains(key))this.noteStart(`pointer-${e.pointerId}`,key,'pointer');else this.noteStop(`pointer-${e.pointerId}`);
     });
     ['pointerup','pointercancel','lostpointercapture'].forEach(name=>this.on(this,name,e=>{this.noteStop(`pointer-${e.pointerId}`);if(name!=='lostpointercapture'&&this.hasPointerCapture(e.pointerId))this.releasePointerCapture(e.pointerId);}));
+    this.on(this, 'click', event => {
+      // Pointer-generated clicks carry a click count. Space and Enter
+      // suppress their native button activation in the key handler below.
+      if (event.detail !== 0 || event.defaultPrevented) return;
+      const key = event.target.closest('button[data-midi]');
+      if (key && !key.disabled) this.noteStart(`click-${++this.clickSequence}`, key, 'click');
+    });
     this.on(this,'keydown',e=>{
       const key=e.target.closest('[data-midi]');if(!key)return;
-      if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)this.noteStart(`key-${e.code}`,key,'keyboard');return;}
+      if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)this.noteStart(keyboardToken(e),key,'keyboard');return;}
       const all=[...this.querySelectorAll('[data-midi]')];
       let target;
       if(this.timbre==='piano'){
@@ -243,12 +271,18 @@ class NotaInstrument extends NotaControl {
       }
       if(target){e.preventDefault();this.rove(target,true);target.scrollIntoView({block:'nearest',inline:'nearest'});}
     });
-    this.on(document,'keyup',e=>{this.noteStop(`key-${e.code}`);this.noteStop(`shortcut-${e.key.toLowerCase()}`);});
+    this.on(document, 'keyup', event => this.noteStop(keyboardToken(event)));
+    this.on(this, 'focusout', event => {
+      if (this.contains(event.relatedTarget)) return;
+      for (const token of this.active.keys()) {
+        if (token.startsWith('key-')) this.noteStop(token);
+      }
+    });
     if(this.timbre==='piano')this.on(document,'keydown',e=>{
       if(this.disabled||this.hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[role=slider],[role=radio],nota-fretboard,nota-rhythm-pad,nota-chord-builder,nota-interval-meter,[contenteditable=true]'))return;
       if(this.getAttribute('shortcut-scope')==='focused'&&!this.contains(document.activeElement))return;
       const midi=KIT_SHORTCUTS[e.key.toLowerCase()];if(midi===undefined)return;
-      const button=this.querySelector(`[data-midi="${midi}"]`);if(button){e.preventDefault();this.noteStart(`shortcut-${e.key.toLowerCase()}`,button,'keyboard');}
+      const button=this.querySelector(`[data-midi="${midi}"]`);if(button){e.preventDefault();this.noteStart(keyboardToken(e),button,'keyboard');}
     });
     this.on(window,'blur',()=>this.allNotesOff());
     this.on(document,'visibilitychange',()=>{if(document.hidden)this.allNotesOff();});

@@ -265,3 +265,145 @@ test('exceeding Workshop polyphony releases only the oldest held voice', async t
   assert.equal(contexts[0].oscillators.filter(node => !node.connection).length, reference.voices.piano.weights.length);
   audio.dispose();
 });
+
+const demo = { notes: [60, 64, 67], pattern: 'sequence', durationMs: 450 };
+const held = { midi: 69, timbre: 'guitar', voiceId: 'string:1' };
+
+function pendingBrowser(t) {
+  t.after(() => audio.dispose());
+  const { window, document, activation, contexts } = fakeBrowser(t);
+  activation.isActive = true;
+  const resume = Promise.withResolvers();
+  let requests = 0;
+  window.AudioContext.prototype.resume = function () {
+    requests++;
+    return resume.promise;
+  };
+  const audio = createBrowserAudio(defaults);
+  return {
+    audio, contexts, document, window, resume,
+    async finish() {
+      assert.equal(requests, 1);
+      const [context] = contexts;
+      if (context.state !== 'closed') context.state = 'running';
+      resume.resolve();
+      await resume.promise;
+      return context;
+    },
+  };
+}
+
+test('F02 blocked touch prepares at eligible release without replay, even with feedback off', t => {
+  const { activation, contexts } = fakeBrowser(t);
+  const audio = createBrowserAudio({ ...defaults, feedback: false });
+  audio.noteOn(held);
+  assert.equal(contexts.length, 0);
+  activation.isActive = true;
+  audio.noteOff(held.voiceId);
+  assert.equal(contexts.length, 1);
+  activation.isActive = false;
+  assert.equal(contexts[0].oscillators.length, 0);
+  audio.noteOn(held);
+  assert.equal(contexts[0].oscillators.length, 5);
+  audio.dispose();
+});
+
+test('F05 pending preparation is not ready and sequence duration starts at resume', async t => {
+  const { audio, contexts, finish } = pendingBrowser(t);
+  assert.equal(audio.prepare(), false);
+  audio.play(demo);
+  for (let i = 0; i < 20; i++) t.mock.timers.tick(100);
+  assert.equal(contexts[0].oscillators.length, 0);
+  assert.equal(audio.getState(), 'requested');
+  const { oscillators } = await finish();
+  assert.equal(audio.getState(), 'running');
+  assert.equal(oscillators.length, 4);
+  t.mock.timers.tick(449);
+  assert.equal(oscillators.length, 4);
+  t.mock.timers.tick(1);
+  assert.equal(oscillators.length, 8);
+  t.mock.timers.tick(450);
+  assert.equal(oscillators.length, 12);
+});
+
+test('F02/F05 late resume plays only the replacement clip and still held notes', async t => {
+  const { audio, finish } = pendingBrowser(t);
+  audio.play(demo);
+  audio.noteOn(held);
+  audio.noteOn({ ...held, voiceId: 'released' });
+  audio.noteOff('released');
+  audio.play({ ...demo, notes: [69] });
+  const { oscillators } = await finish();
+  t.mock.timers.tick(450);
+  t.mock.timers.tick(2000);
+  assert.equal(oscillators.length, 9);
+  assert.equal(oscillators.filter(node => node.connection).length, 5);
+});
+
+for (const [name, cancel] of Object.entries({
+  stop: ({ audio }) => audio.stop(),
+  mute: ({ audio }) => audio.configure({ ...defaults, muted: true }),
+  silence: ({ audio }) => audio.configure({ ...defaults, volume: 0 }),
+  hide: ({ document }) => { document.hidden = true; document.dispatchEvent(new Event('visibilitychange')); },
+  pagehide: ({ window }) => window.dispatchEvent(new Event('pagehide')),
+  dispose: ({ audio }) => audio.dispose(),
+})) {
+  test('F05 cancel pending preview and held notes on ' + name, async t => {
+    const browser = pendingBrowser(t);
+    browser.audio.play(demo);
+    browser.audio.noteOn(held);
+    cancel(browser);
+    browser.audio.configure(defaults);
+    const { oscillators } = await browser.finish();
+    t.mock.timers.tick(2000);
+    assert.deepEqual(oscillators, []);
+  });
+}
+
+test('F05 rejection drops pending clip and retry clears the error, including after interruption', async t => {
+  const { audio, contexts, resume } = pendingBrowser(t);
+  const states = [];
+  const unsubscribe = audio.subscribe(() => states.push(audio.getState()));
+  audio.play(demo);
+  resume.reject(new Error('Unavailable'));
+  await resume.promise.catch(() => {});
+  const [context] = contexts;
+  assert.equal(audio.getState(), 'failed');
+  context.resume = async () => { context.state = 'running'; };
+  assert(audio.prepare());
+  context.state = 'interrupted';
+  context.onstatechange();
+  assert(audio.prepare());
+  unsubscribe();
+  assert.deepEqual(states, ['requested', 'failed', 'running', 'interrupted', 'running']);
+  assert.deepEqual(context.oscillators, []);
+});
+
+test('F05 stopping a pending preview preserves the held instrument voice', async t => {
+  const { audio, finish } = pendingBrowser(t);
+  audio.noteOn(held);
+  audio.play(demo);
+  audio.stopPreview();
+  const { oscillators } = await finish();
+  t.mock.timers.tick(2000);
+  assert.equal(oscillators.length, 5);
+  assert(oscillators.every(node => node.connection));
+});
+
+test('F02/F05 interrupted touch waits for an eligible gesture even with an existing context', t => {
+  const { activation, contexts } = fakeBrowser(t);
+  const audio = createBrowserAudio(defaults);
+  activation.isActive = true;
+  assert(audio.prepare());
+  const [context] = contexts;
+  context.state = 'interrupted';
+  context.onstatechange();
+  activation.isActive = false;
+  audio.noteOn(held);
+  assert.equal(audio.getState(), 'interrupted');
+  activation.isActive = true;
+  audio.noteOff(held.voiceId);
+  assert.equal(audio.getState(), 'running');
+  assert.equal(context.oscillators.length, 0);
+  audio.dispose();
+});

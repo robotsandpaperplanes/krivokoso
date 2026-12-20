@@ -39,6 +39,10 @@ const copy = {
   lessonComplete: ['Lesson complete', 'Урок завершён', 'Lección completada'],
   progressSaved: ['Progress saved', 'Прогресс сохранён', 'Progreso guardado'],
   saving: ['Saving…', 'Сохраняется…', 'Guardando…'],
+  progressQuota: ['Storage is full. Free up space and try again.', 'Хранилище заполнено. Освободите место и повторите попытку.', 'El almacenamiento está lleno. Libera espacio y vuelve a intentarlo.'],
+  storageUnavailable: ['Storage is unavailable. Reload to return to saved progress.', 'Хранилище недоступно. Перезагрузите страницу, чтобы вернуться к сохранённому прогрессу.', 'El almacenamiento no está disponible. Recarga para volver al progreso guardado.'],
+  unsavedWarning: ['Unsaved changes in this tab will be lost on reload.', 'При перезагрузке несохранённые изменения в этой вкладке пропадут.', 'Se perderán los cambios sin guardar en esta pestaña al recargar.'],
+  damagedLesson: ['This lesson could not be restored. Your stored data was left unchanged.', 'Не удалось восстановить урок. Сохранённые данные остались без изменений.', 'No se pudo restaurar esta lección. Los datos guardados no se han modificado.'],
   progressSaveError: ['Could not save your progress.', 'Не удалось сохранить прогресс.', 'No se pudo guardar tu progreso.'],
   progressConflict: ['This lesson changed in another tab. Reload to continue from its saved progress.',
     'Урок изменился в другой вкладке. Перезагрузите страницу, чтобы продолжить с сохранённого места.',
@@ -57,7 +61,9 @@ const copy = {
   piano: ['Piano'],
   guitar: ['Guitar'],
   outputLevel: ['Output level'],
-  audioUnavailable: ['Audio is unavailable in this browser. The visual controls still work.'],
+  enableAudio: ['Enable audio', 'Включить звук', 'Activar audio'],
+  startingAudio: ['Starting audio…', 'Включаем звук…', 'Activando audio…'],
+  retryAudio: ['Retry audio', 'Повторить запуск звука', 'Reintentar audio'],
 } satisfies Record<string, [string, string?, string?]>;
 
 export type MessageId = keyof typeof copy;

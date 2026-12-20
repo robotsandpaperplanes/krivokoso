@@ -24,6 +24,25 @@ function identifyAttempt(runId: LessonRunId, attempt: Attempt): LessonAttempt {
   return { ...attempt, runId, attemptId: JSON.stringify([runId, attempt.blockId, attempt.attempt]) };
 }
 
+/** F01 A repeat retains the original submissions but no longer has the first run's cursor. */
+export function supportsCompletion(lesson: LessonDefinition, attempts: readonly LessonAttempt[]) {
+  const passed = new Set<string>();
+  const latest = new Map<string, LessonAttempt>();
+  for (const attempt of attempts) {
+    const block = lesson.blocks.find(item => item.id === attempt.blockId);
+    if (!block || !('exerciseId' in block.config) || block.config.exerciseId !== attempt.exerciseId) return false;
+    const exercise = lesson.exercises[attempt.exerciseId];
+    const previous = latest.get(block.id);
+    if (previous?.correct || attempt.attempt !== (previous?.attempt ?? 0) + 1 ||
+      attempt.hintsUsed < (previous?.hintsUsed ?? 0) || attempt.hintsUsed > exercise.hints.length ||
+      validateAnswer(exercise, attempt.answer) !== attempt.correct) return false;
+    latest.set(block.id, attempt);
+    if (attempt.correct) passed.add(block.id);
+  }
+  return lesson.blocks.every(block => block.completion !== 'correct' ||
+    !lesson.completion.requiredBlockIds.includes(block.id) || passed.has(block.id));
+}
+
 /** Check restored progress against the same navigation and interaction rules as act(). */
 function validateHistory(lesson: LessonDefinition, state: SessionSnapshot, stored: unknown[], runId: LessonRunId) {
   const latest = new Map<string, Attempt>();
@@ -44,9 +63,14 @@ function validateHistory(lesson: LessonDefinition, state: SessionSnapshot, store
     latest.set(attempt.blockId, attempt);
   }
 
+  // F07 Back moves the cursor but cannot erase evidence of having reached a later block.
+  let furthest = state.index;
+  for (const [index, { id }] of lesson.blocks.entries()) {
+    if (completed.has(id) || interaction.has(id) || latest.has(id)) furthest = Math.max(furthest, index);
+  }
   for (const [index, block] of lesson.blocks.entries()) {
     const { id } = block;
-    if (index < state.index && required.has(id) && !completed.has(id)) {
+    if (index < furthest && required.has(id) && !completed.has(id)) {
       throw new Error('Saved lesson cursor skips a required block');
     }
     if (block.type === 'comparison' && completed.has(id) !== (interaction.get(id)?.seen?.length === block.config.examples.length)) {

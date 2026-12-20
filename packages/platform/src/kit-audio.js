@@ -1,4 +1,4 @@
-import { kitFrequency } from '../../core/src/music.js';
+import { kitFrequency } from '@nota/core/music';
 
 export class KitAudio {
   context = null;
@@ -15,10 +15,15 @@ export class KitAudio {
   serial = 0;
   lastEffect = -Infinity;
 
+  constructor(onState) {
+    this.onState = onState;
+  }
+
   ensure() {
+    if (this.context?.state === 'closed') this.close();
     if (!this.context) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) { this.unavailable(); return false; }
+      if (!AudioContext) { this.onState('failed'); return false; }
       let context;
       try {
         context = new AudioContext({ latencyHint: 'interactive' });
@@ -35,30 +40,48 @@ export class KitAudio {
         const samples = this.noise.getChannelData(0);
         for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
         this.context = context;
+        context.onstatechange = () => {
+          if (context.state === 'running') {
+            this.resumePending = null;
+            this.onState('running');
+          } else if (context.state === 'closed') {
+            this.resumePending = null;
+            this.onState('failed');
+          } else if (!this.resumePending) this.onState('interrupted');
+        };
       } catch {
         void context?.close().catch(() => undefined);
-        this.unavailable();
+        this.onState('failed');
         return false;
       }
     }
     const context = this.context;
-    if (context.state === 'closed') return false;
-    if ((context.state === 'suspended' || context.state === 'interrupted') && !this.resumePending) {
-      const resume = context.resume().catch(() => {
-        if (this.context === context) this.unavailable();
-      });
-      this.resumePending = resume;
-      void resume.finally(() => {
-        if (this.resumePending === resume) this.resumePending = null;
-      });
+    if (context.state !== 'running' && !this.resumePending) {
+      let request;
+      try {
+        request = context.resume();
+      } catch {
+        this.onState('failed');
+        return false;
+      }
+      if (context.state !== 'running') {
+        this.resumePending = request;
+        this.onState('requested');
+        const settle = state => {
+          if (this.resumePending !== request) return;
+          this.resumePending = null;
+          this.onState(state);
+        };
+        request.then(
+          () => settle(context.state === 'running' ? 'running' : 'interrupted'),
+          () => settle('failed'),
+        );
+      } else void request.catch(() => undefined);
     }
+    if (context.state !== 'running') return false;
+    this.resumePending = null;
+    this.onState('running');
     return true;
-  }
-
-  unavailable() {
-    if (this.reported) return;
-    this.reported = true;
-    window.dispatchEvent(new CustomEvent('nota-audio-error'));
   }
 
   setLevel(value) {
@@ -78,7 +101,7 @@ export class KitAudio {
   }
 
   startNote(midi, timbre, id) {
-    if (this.muted || !this.ensure()) return;
+    if (this.muted || this.context?.state !== 'running') return;
     this.endNote(id);
     if (this.voices.size >= 32) this.endNote(this.voices.keys().next().value);
     const c = this.context, now = c.currentTime;
@@ -150,7 +173,7 @@ export class KitAudio {
   }
 
   effect(kind = 'press') {
-    if (this.muted || !this.feedback || !this.ensure()) return;
+    if (this.muted || !this.feedback || this.context?.state !== 'running') return;
     const c = this.context, now = c.currentTime;
     if (now - this.lastEffect < 0.035) return;
     this.lastEffect = now;
@@ -225,6 +248,7 @@ export class KitAudio {
     for (const cancel of this.effects) cancel();
     const context = this.context;
     if (!context) return;
+    context.onstatechange = null;
     this.context = null;
     this.resumePending = null;
     this.lastEffect = -Infinity;

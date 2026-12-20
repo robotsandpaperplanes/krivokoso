@@ -119,3 +119,8 @@ body { margin: 0; }
 
 .about { max-inline-size: 62ch; }
 .about > h1 { font: var(--nota-type-display); }
+
+.app-header-inner [data-audio-state] { min-inline-size: 0; }
+@media (max-width: 25rem) {
+  .app-header-inner { gap: var(--nota-space-2); }
+}

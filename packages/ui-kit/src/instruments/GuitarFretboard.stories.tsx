@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { GuitarFretboard, InstrumentViewport } from './Instrument';
 import type { InstrumentProps } from './Instrument';
 import { getInstrumentCopy, useStoryAudio } from './fixtures';
@@ -35,7 +35,7 @@ const meta = {
     matchPitchClass: { description: 'Mark the same pitch classes across strings and octaves.' },
     feedback: { description: 'Host-defined success or retry, announced through a status region.' },
     sound: { description: 'Story host audio only. GuitarFretboard emits events and has no implicit audio.', control: 'boolean' },
-    onNoteOn: { control: false, description: 'Reports MIDI pitch, voice ID, timbre and input source.' },
+    onNoteOn: { control: false, description: 'Reports MIDI pitch, voice ID, timbre and input source. Click-only activation plays a short note with its own release.' },
     onNoteOff: { control: false, description: 'Releases a voice by its ID; also reports its MIDI pitch.' },
   },
   parameters: {
@@ -68,6 +68,15 @@ export const Default: Story = {
     await userEvent.keyboard('{/Enter}');
     await expect(target).not.toHaveClass('is-playing');
     await expect(args.onNoteOff).toHaveBeenLastCalledWith({ midi: 60, voiceId: expect.any(String) });
+
+    // F03 · Click-only activation has no keyup or pointerup to end the note.
+    open.click();
+    await expect(args.onNoteOn).toHaveBeenCalledTimes(2);
+    await expect(args.onNoteOn).toHaveBeenLastCalledWith({
+      midi: 64, timbre: 'guitar', source: 'click', voiceId: expect.any(String),
+    });
+    await waitFor(() => expect(args.onNoteOff).toHaveBeenCalledTimes(2));
+    await expect(open).not.toHaveClass('is-playing');
   },
 };
 

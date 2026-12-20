@@ -1,6 +1,6 @@
 import { NotaLocaleProvider } from '../locale';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { InstrumentViewport, PianoRoll } from './Instrument';
 import type { PianoRollProps } from './Instrument';
 import { getInstrumentCopy, useStoryAudio } from './fixtures';
@@ -45,7 +45,7 @@ const meta = {
     feedback: { description: 'Host-defined success or retry, announced through a status region.' },
     shortcutScope: { control: 'radio', options: ['focused', 'page'] },
     sound: { description: 'Story host audio only. PianoRoll emits events and has no implicit audio.', control: 'boolean' },
-    onNoteOn: { control: false, description: 'Reports MIDI pitch, voice ID, timbre and input source.' },
+    onNoteOn: { control: false, description: 'Reports MIDI pitch, voice ID, timbre and input source. Click-only activation plays a short note with its own release.' },
     onNoteOff: { control: false, description: 'Releases a voice by its ID; also reports its MIDI pitch.' },
   },
   parameters: {
@@ -78,6 +78,15 @@ export const Default: Story = {
     await userEvent.keyboard('{/Enter}');
     await expect(second).not.toHaveClass('is-playing');
     await expect(args.onNoteOff).toHaveBeenLastCalledWith({ midi: 61, voiceId: expect.any(String) });
+
+    // F03 · Click-only activation has no keyup or pointerup to end the note.
+    first.click();
+    await expect(args.onNoteOn).toHaveBeenCalledTimes(2);
+    await expect(args.onNoteOn).toHaveBeenLastCalledWith({
+      midi: 60, timbre: 'piano', source: 'click', voiceId: expect.any(String),
+    });
+    await waitFor(() => expect(args.onNoteOff).toHaveBeenCalledTimes(2));
+    await expect(first).not.toHaveClass('is-playing');
   },
 };
 

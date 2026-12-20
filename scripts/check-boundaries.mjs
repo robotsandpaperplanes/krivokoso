@@ -25,6 +25,27 @@ function owner(file) {
   return 'tools';
 }
 
+// F10. Only these offline consumers need the private JS contracts.
+const privateCoreFiles = new Map([
+  ['packages/platform/src/integrations/expansion-progress.js', ['curriculum-exercises.js', 'exercise-engine.js', 'lesson-session.js']],
+  ['curriculum/unpublished/student-session.js', ['lesson-schema.js', 'lesson-session.js']],
+  ['curriculum/unpublished/expansion-content.js', ['curriculum-music.js']],
+  ['scripts/validate-lesson.mjs', ['lesson-schema.js', 'curriculum-exercises.js']],
+  ['scripts/check-content.mjs', ['release-schema.js']],
+  ['scripts/build-test-catalog.mjs', ['release-schema.js']],
+]);
+
+function packageName(file) {
+  return /^packages\/([^/]+)\//.exec(file)?.[1];
+}
+
+function privateImportAllowed(file, target) {
+  if (packageName(file) === packageName(target)) return true;
+  if (/^(packages\/[^/]+|curriculum)\/test\/.*\.test\.mjs$/.test(file)) return true;
+  if (file === 'apps/web/index.html' && /^packages\/ui-kit\/src\/theme\/fonts\/[^/]+\.txt$/.test(target)) return true;
+  return privateCoreFiles.get(file)?.some(name => target === 'packages/core/src/' + name);
+}
+
 const owners = new Map([
   ['LessonEngine', 'packages/core/src/session.ts'],
   ['LessonSession', 'packages/core/src/lesson-session.js'],
@@ -59,6 +80,7 @@ function dependencies(file, source, layer) {
       if (!ts.isStringLiteralLike(node.arguments[0])) throw Error(file + ': use a literal module path');
       imports.add(node.arguments[0].text);
     }
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) imports.add(node.argument.literal.text);
     if (ts.isIdentifier(node)) {
       const name = node.text;
       if ((layer === 'core' && /^(window|document|navigator|HTMLElement|AudioContext|fetch)$/.test(name)) ||
@@ -115,6 +137,9 @@ export function checkBoundaries(root) {
           (to === 'platform' && layer === 'web' && !spec.startsWith('@nota/platform/')) ||
           (to === 'platform' && resolved.includes('/integrations/') && !file.includes('/integrations/') && file !== 'apps/web/research.html'))) {
         throw Error(file + ': forbidden dependency ' + resolved);
+      }
+      if (packageName(resolved) && !spec.startsWith('@nota/') && !privateImportAllowed(file, resolved)) {
+        throw Error(file + ': use a public package entry for ' + resolved);
       }
       if (/\.(?:[cm]?[jt]sx?|css|mdx|html)$/.test(resolved)) {
         edges.push(resolved);
