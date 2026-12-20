@@ -10,7 +10,7 @@ export interface InstrumentNoteOff {
 
 export interface InstrumentNoteOn extends InstrumentNoteOff {
   timbre: 'piano' | 'guitar';
-  source: 'pointer' | 'keyboard';
+  source: 'pointer' | 'keyboard' | 'click';
 }
 
 export interface InstrumentProps {
