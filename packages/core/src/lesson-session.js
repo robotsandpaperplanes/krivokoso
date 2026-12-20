@@ -1,7 +1,7 @@
 import { validateLesson } from './lesson-schema.js';
 const sessionRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const sessionInteger = value => Number.isInteger(value) && value >= 0;
-const sessionSameIds = (values, valid) => Array.isArray(values) && values.every(id => typeof id === 'string' && valid.has(id)) && new Set(values).size === values.length;
+const sessionSameIds = (values, valid) => Array.isArray(values) && Array.from(values).every(id => typeof id === 'string' && valid.has(id)) && new Set(values).size === values.length;
 
 /** Local session only: no storage, unlock, cooldown or mastery policy. */
 export class LessonSession {
@@ -39,10 +39,10 @@ export class LessonSession {
         if(!e||!sessionRecord(x)||!sessionInteger(x.attempts)||typeof x.correct!=='boolean'||!sessionInteger(x.hintsUsed)||x.hintsUsed>e.hints.length||typeof x.checked!=='boolean'||(e.retry.maxAttempts!==null&&x.attempts>e.retry.maxAttempts))throw new Error('Saved exercise state is invalid');
         if(e.type==='choice'){
           if(x.answer!==null&&!e.interaction.options.some(option=>option.value===x.answer))throw new Error('Saved choice is invalid');
-        }else if(!Array.isArray(x.answer)||x.answer.length>e.interaction.count||!x.answer.every(n=>Number.isInteger(n)&&n>=0&&n<=127))throw new Error('Saved note answer is invalid');
+        }else if(!Array.isArray(x.answer)||x.answer.length>e.interaction.count||!Array.from(x.answer).every(n=>Number.isInteger(n)&&n>=0&&n<=127))throw new Error('Saved note answer is invalid');
         clean.exercise={answer:Array.isArray(x.answer)?[...x.answer]:x.answer,attempts:x.attempts,correct:x.correct,hintsUsed:x.hintsUsed,checked:x.checked};
       }
-      if(state.seen!==undefined){if(block.type!=='comparison'||!Array.isArray(state.seen)||!state.seen.every(n=>n===0||n===1)||new Set(state.seen).size!==state.seen.length)throw new Error('Saved comparison state is invalid');clean.seen=[...state.seen];}
+      if(state.seen!==undefined){if(block.type!=='comparison'||!Array.isArray(state.seen)||!Array.from(state.seen).every(n=>n===0||n===1)||new Set(state.seen).size!==state.seen.length)throw new Error('Saved comparison state is invalid');clean.seen=[...state.seen];}
       if(state.value!==undefined){if(block.type!=='interactive-demonstration'||block.config.component!=='interval'||!sessionInteger(state.value)||state.value>12)throw new Error('Saved demonstration state is invalid');clean.value=state.value;}
       restoredStates.set(id,clean);
     }
@@ -52,7 +52,7 @@ export class LessonSession {
       if(!e||attempt.exerciseId!==e.id||!sessionInteger(attempt.attempt)||attempt.attempt<1||typeof attempt.correct!=='boolean'||!sessionInteger(attempt.hintsUsed)||attempt.hintsUsed>e.hints.length)throw new Error('Saved attempt is invalid');
       if(e.type==='choice'){
         if(attempt.answer!==null&&!e.interaction.options.some(option=>option.value===attempt.answer))throw new Error('Saved attempt answer is invalid');
-      }else if(!Array.isArray(attempt.answer)||attempt.answer.length>e.interaction.count||!attempt.answer.every(n=>Number.isInteger(n)&&n>=0&&n<=127))throw new Error('Saved attempt answer is invalid');
+      }else if(!Array.isArray(attempt.answer)||attempt.answer.length>e.interaction.count||!Array.from(attempt.answer).every(n=>Number.isInteger(n)&&n>=0&&n<=127))throw new Error('Saved attempt answer is invalid');
       restoredAttempts.push({blockId:attempt.blockId,exerciseId:e.id,attempt:attempt.attempt,correct:attempt.correct,answer:Array.isArray(attempt.answer)?[...attempt.answer]:attempt.answer,hintsUsed:attempt.hintsUsed});
     }
     session.index=s.index;session.completed=new Set(s.completedBlockIds);session.states=restoredStates;session.attempts=restoredAttempts;

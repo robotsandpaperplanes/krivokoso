@@ -92,3 +92,21 @@ test('F07 Back cannot hide missing prerequisites of later interaction, submissio
   assert.equal(engine.canAdvance, true);
   checkBack();
 });
+
+test('F01 F07 sparse entries cannot grant comparison credit or restore missing notes', () => {
+  for (const lesson of [pilotLessons[2], pilotLessons[1]]) {
+    const engine = new LessonEngine(lesson, { runId: 'sparse' });
+    engine.act({ type: 'acknowledge' });
+    engine.act({ type: 'next' });
+    const comparison = engine.block.type === 'comparison';
+    if (comparison) {
+      engine.act({ type: 'interact', example: 0 });
+      engine.act({ type: 'interact', example: 1 });
+    } else engine.act({ type: 'note', midi: 60 });
+    const saved = engine.serialize();
+    const interaction = saved.states[0][1];
+    if (comparison) delete interaction.seen[1];
+    else delete interaction.exercise.answer[0];
+    assert.throws(() => new LessonEngine(lesson, { saved }), /invalid/);
+  }
+});
