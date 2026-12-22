@@ -7,12 +7,12 @@ import type { LearnerDocument, Preferences } from '@nota/platform/learner';
 import { Button, ProgressIndicator } from '@nota/ui-kit/primitives';
 import { LearningBlock } from '@nota/ui-kit/learning';
 import { blockTranslator, type translator } from './i18n';
-import { courseUrl } from './routes';
 import { SaveNotice } from './save-status';
 import type { LessonWrite, LessonWriter } from './lesson-writer';
 
 export interface LessonPageProps {
   lesson: LessonDefinition;
+  courseUrl: string;
   document: LearnerDocument;
   writer: LessonWriter;
   instrument?: Preferences['instrument'];
@@ -44,7 +44,6 @@ export function LessonPage(props: LessonPageProps) {
   }
 
   if (props.document.invalidLessonKeys.includes(key)) return <>
-    <a className="back-link" href={courseUrl}>← {props.text('backToCourse')}</a>
     <h1 lang="en" tabIndex={-1}>{props.lesson.title}</h1>
     <p role="alert">{props.text('damagedLesson')}</p>
   </>;
@@ -59,7 +58,7 @@ export function LessonPage(props: LessonPageProps) {
     hasCredit={Boolean(props.document.completions[key])} write={write} />;
 }
 
-function LessonJourney({ engine, restart, initialRevision, hasCredit, write, writer, instrument, audio, language, text, onSaved }: LessonPageProps & {
+function LessonJourney({ courseUrl, engine, restart, initialRevision, hasCredit, write, writer, instrument, audio, language, text, onSaved }: LessonPageProps & {
   engine: LessonEngine; restart: () => void; initialRevision: number; hasCredit: boolean; write?: LessonWrite;
 }) {
   const [, redraw] = useState(0);
@@ -104,7 +103,6 @@ function LessonJourney({ engine, restart, initialRevision, hasCredit, write, wri
   }
 
   return <>
-    <a className="back-link" href={courseUrl}>← {text('backToCourse')}</a>
     <h1 lang="en" tabIndex={-1}>{lesson.title}</h1>
     {finished ? <section className="completion" ref={heading} tabIndex={-1} aria-labelledby="completed-heading">
       <h2 id="completed-heading">{text('lessonComplete')}</h2>

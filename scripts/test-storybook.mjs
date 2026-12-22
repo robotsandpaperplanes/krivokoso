@@ -35,6 +35,10 @@ const stories = {
   lesson: '06-learning-blocks-guided-practice--default',
   lessonRussian: '06-learning-blocks-guided-practice--russian',
   course: '07-composite-patterns-course-tile--states',
+  catalog: '07-composite-patterns-course-catalog--six-courses',
+  detail: '07-composite-patterns-student-workspace--details',
+  navigation: '07-composite-patterns-student-workspace--compact',
+  tools: '07-composite-patterns-playground--catalog',
   sound: '08-integration-examples-interaction-sound--workshop-comparison',
 };
 
@@ -548,6 +552,19 @@ try {
       await screenshot(page, 'course-tile-states');
     });
 
+    await check('Workspace catalog reflows six courses without horizontal scrolling', async page => {
+      await open(page, stories.catalog);
+      const cards = page.locator('.course-catalog').getByRole('link');
+      await cards.last().waitFor();
+      assert.equal(await cards.count(), 6);
+      for (const [width, columns] of [[1440, 3], [820, 2], [390, 1]]) {
+        await page.setViewportSize({ width, height: 900 });
+        const rows = await cards.evaluateAll(links => links.map(link => link.getBoundingClientRect().top));
+        assert.equal(rows.filter(top => top === rows[0]).length, columns);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
+    });
+
     await check('rotary fine drag and fader pointer behavior match the workshop reference', async page => {
       await open(page, stories.sound);
       const read = async slider => Number(await slider.getAttribute('aria-valuenow'));
@@ -667,6 +684,10 @@ try {
       await scan(page, stories.select);
       await scan(page, stories.select, 'theme:light');
       await scan(page, stories.course);
+      await scan(page, stories.catalog);
+      await scan(page, stories.detail, 'theme:light;language:ru');
+      await scan(page, stories.navigation);
+      await scan(page, stories.tools);
       await scan(page, stories.buttonVariants);
       await scan(page, stories.piano);
       await scan(page, stories.lesson);

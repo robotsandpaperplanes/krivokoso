@@ -52,3 +52,18 @@ export const FourOptions: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true } };
+
+export const NarrowLabels: Story = {
+  render: () => <div style={{ container: 'responsive-segments / inline-size', maxInlineSize: 260 }}>
+    <SegmentedControl label="Chord type" value="major" options={[
+      { value: 'major', label: 'Major' }, { value: 'minor', label: 'Minor' },
+      { value: 'diminished', label: 'Diminished' }, { value: 'augmented', label: 'Augmented' },
+    ]} />
+  </div>,
+  play: async ({ canvas }) => {
+    const [major, minor, diminished] = canvas.getAllByRole('radio').map(node => node.getBoundingClientRect());
+    await expect(minor.top).toBe(major.top);
+    await expect(diminished.top).toBeGreaterThan(major.top);
+    await expect(diminished.left).toBe(major.left);
+  },
+};

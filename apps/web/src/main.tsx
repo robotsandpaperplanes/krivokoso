@@ -1,23 +1,23 @@
 import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { lessonVersionKey } from '@nota/core/content';
-import { pilotLearningPolicy } from '@nota/core/learning';
 import { createBrowserAudio, type BrowserAudioService } from '@nota/platform/audio';
 import {
   defaultPreferences, localGuest, openBrowserLearnerRepository,
   type LearnerDocument, type LearnerRepository, type Preferences,
 } from '@nota/platform/learner';
 import { Button, Dialog, Select, SteppedFader, Switch } from '@nota/ui-kit/primitives';
-import { CourseDetails, CourseTile } from '@nota/ui-kit/patterns';
+import { CourseCatalog, CourseDetails, WorkspaceNavigation } from '@nota/ui-kit/patterns';
 import { InteractionSoundScope } from '@nota/ui-kit/sound';
-import { alternateInstruments, course, locales } from './catalog';
+import { publications, publishedLessons } from './catalog';
+import { courseAction, courseModel } from './course-model';
 import { initializeLocale, translator } from './i18n';
 import { createLessonWriter } from './lesson-writer';
 import { SaveStatus } from './save-status';
 import { LessonPage, type LessonPageProps } from './lesson-page';
-import { coursesUrl, courseUrl, followLink, lessonUrl, normalizeEntry, useRoute } from './routes';
+import { coursesUrl, courseUrl, followLink, normalizeEntry, useRoute } from './routes';
 import { NotaLocaleProvider } from '@nota/ui-kit/locale';
-import { Playground, playgroundTitle } from './playground';
+import { Playground, playgroundBackLabel, playgroundTitle, playgroundUrl } from './playground';
 import '@nota/ui-kit/theme.css';
 import './shell.css';
 
@@ -50,7 +50,7 @@ function Bootstrap() {
     let audio: BrowserAudioService | undefined;
     async function initialize() {
       try {
-        repository = await openBrowserLearnerRepository(await localGuest.current(), course.lessons);
+        repository = await openBrowserLearnerRepository(await localGuest.current(), publishedLessons);
         if (disposed) { repository.dispose(); return; }
         const document = await repository.read();
         if (disposed) return;
@@ -104,12 +104,26 @@ function Workspace({ services }: { services: Services }) {
   const lesson = route.page === 'lesson' ? route.lesson : undefined;
   const lessonId = lesson?.id;
   const tool = route.page === 'playground' ? route.id : undefined;
-  const courseTitle = preferences.language === 'ru' ? locales.ru.title : course.title;
+  const publication = route.page === 'course' || route.page === 'lesson' ? route.publication : undefined;
+  const detail = route.page === 'course' ? courseModel(route.publication, learner) : undefined;
+  const courseTitle = preferences.language === 'ru' ? detail?.title.ru : detail?.title.en;
+  const playable = tool === 'piano-roll' || tool === 'guitar-fretboard';
+  // Keep the same control tree and focus when only the instrument changes.
+  const destination = playable ? 'instrument' : lessonId ?? tool;
+  const backLabel = lesson ? text('backToCourse') : detail ? text('backToCourses')
+    : tool ? playgroundBackLabel(preferences.language) : undefined;
+  const currentId = route.page === 'playground' ? 'playground'
+    : route.page === 'courses' || publication ? 'courses' : undefined;
+  const links = [
+    { id: 'courses', label: text('courses'),
+      href: lesson && publication ? courseUrl(publication.course.id) : coursesUrl },
+    { id: 'playground', label: playgroundTitle(undefined, preferences.language), href: playgroundUrl },
+  ];
   const { audio, repository } = services;
 
   useLayoutEffect(() => {
     const title = route.page === 'playground' ? playgroundTitle(tool, preferences.language)
-      : route.page === 'about' ? 'About Nota' : lesson?.title ?? (route.page === 'course' ? courseTitle : translator(preferences.language)('courses'));
+      : route.page === 'about' ? 'About Nota' : route.page === 'missing' ? text('pageUnavailable') : lesson?.title ?? courseTitle ?? text('courses');
     document.title = `${title} · Nota`;
   }, [route.page, tool, lesson, preferences.language, courseTitle]);
 
@@ -117,8 +131,9 @@ function Workspace({ services }: { services: Services }) {
     window.scrollTo(0, 0);
     if (!initialRoute.current) main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
     initialRoute.current = false;
-    return () => audio.stop();
-  }, [route.page, tool, lessonId, audio]);
+  }, [route.page, destination, publication]);
+
+  useLayoutEffect(() => () => audio.stop(), [route.page, tool, lessonId, audio]);
 
   function updatePreferences(patch: Partial<Preferences>, persist = true) {
     const next = { ...preferences, ...patch };
@@ -153,52 +168,32 @@ function Workspace({ services }: { services: Services }) {
     const href = link?.getAttribute('href');
     if (!href?.startsWith('/') || href.startsWith('//') || link?.hasAttribute('target') || link?.hasAttribute('download')) return;
     event.preventDefault();
-    if (href.startsWith(courseUrl + '/lessons/') || href === '/student/playground/piano-roll' ||
-      href === '/student/playground/guitar-fretboard') audio.prepare();
+    if ((href.startsWith(coursesUrl + '/') && href.includes('/lessons/')) ||
+      href === playgroundUrl + '/piano-roll' || href === playgroundUrl + '/guitar-fretboard') audio.prepare();
     followLink(href);
   }
-
-  const lessons = course.lessons.map(item => ({
-    id: item.id,
-    title: { en: item.title, ru: locales.ru.lessons[item.id] },
-    state: pilotLearningPolicy.lessonStatus(item, learner),
-    href: lessonUrl(item.id),
-  }));
-  const resume = lessons.find(item => item.state === 'in-progress');
-  const courseModel = {
-    ...course,
-    title: { en: course.title, ru: locales.ru.title },
-    description: { en: course.description, ru: locales.ru.description },
-    introduction: locales.introduction,
-    lessons,
-    completed: lessons.filter(item => item.state === 'completed').length,
-    total: lessons.length,
-  };
 
   return <NotaLocaleProvider value={{ language: preferences.language, notation: preferences.notation }}>
     <InteractionSoundScope sound={{ play: audio.cue, noteOn: audio.noteOn, noteOff: ({ voiceId }) => audio.noteOff(voiceId) }}>
       <div className="nota-theme nota-components application" data-nota-theme={preferences.theme} lang={preferences.language} onClick={navigate}>
         <a className="skip-link" href="#main">{text('skipToContent')}</a>
-        <header className="app-header">
-          <div className="app-header-inner">
-            <a className="wordmark" href={coursesUrl} aria-label={`Nota · ${text('courses')}`}>Nota<span aria-hidden="true">.</span></a>
-            <AudioStatus audio={audio} preferences={preferences}
-              playable={!!lesson || tool === 'piano-roll' || tool === 'guitar-fretboard'} />
+        <WorkspaceNavigation label={text('workspace')} homeHref={coursesUrl} links={links}
+          currentId={currentId} backLabel={backLabel} actions={<>
+            <AudioStatus audio={audio} preferences={preferences} playable={!!lesson || playable} />
             <Button label={text('preferences')} tone="dark" onActivate={() => openPreferences(true)} />
-          </div>
-        </header>
-        <main className="workspace" id="main" tabIndex={-1} ref={main}>
+          </>} />
+        <main className="workspace" data-page={route.page} id="main" tabIndex={-1} ref={main}>
           <SaveStatus activeLesson={lesson} writer={writer} text={text} onSaved={onSaved} />
-          <PageBoundary key={`${route.page}:${lessonId ?? tool ?? ''}`} text={text}>
-            {route.page === 'courses' && <><h1 tabIndex={-1}>{text('courses')}</h1>
-              <div className="course-grid"><CourseTile contentLanguage="en" course={courseModel} locale={preferences.language} href={courseUrl} /></div>
-              <nav className="workspace-links">
-                <a className="back-link" href="/student/playground">{playgroundTitle(undefined, preferences.language)}</a>
+          <PageBoundary key={`${route.page}:${destination ?? publication?.course.id ?? ''}`} text={text}>
+            {route.page === 'courses' && <>
+              <h1 className="workspace-heading" tabIndex={-1}>{text('courses')}</h1>
+              <CourseCatalog contentLanguage="en" courses={publications.map(entry => courseModel(entry, learner))} />
+              <footer className="workspace-links">
                 <a className="back-link" href="/about">{text('about')}</a>
                 <a className="back-link" href="/research.html" target="_self">{text('exportStudy')}</a>
-              </nav>
+              </footer>
             </>}
-            {route.page === 'playground' && <Playground key={tool} id={tool} preferences={preferences} audio={audio}
+            {route.page === 'playground' && <Playground id={tool} preferences={preferences} audio={audio}
               onLabelsChange={labels => updatePreferences({ labels })} />}
             {route.page === 'about' && <section className="about" lang="en">
               <h1 tabIndex={-1}>About Nota</h1>
@@ -206,17 +201,11 @@ function Workspace({ services }: { services: Services }) {
               <p>Nota is a non-profit project. There are no ads, and I don’t sell your data.</p>
               <p>I built it for fun. If it saves you a headache the next time you’re trying to work out an interval or build a chord, that’s plenty.</p>
             </section>}
-            {route.page === 'course' && <>
-              <div className="lesson-actions">
-                <a className="back-link" href={coursesUrl}>← {text('backToCourses')}</a>
-                {resume && <a className="back-link" href={resume.href}>
-                  <span>{text('resumeLesson')} · {preferences.language === 'ru' && resume.title.ru
-                    ? resume.title.ru : <span lang="en">{resume.title.en}</span>} →</span>
-                </a>}
-              </div>
-              <CourseDetails embedded contentLanguage="en" course={courseModel} locale={preferences.language} />
-            </>}
-            {lesson && <LessonPage key={lesson.id} lesson={lesson} document={learner} writer={writer} instrument={alternateInstruments.has(lesson.id) ? preferences.instrument : undefined} audio={audio} language={preferences.language} text={text} onSaved={onSaved} />}
+            {detail && <CourseDetails embedded contentLanguage="en" course={detail} action={courseAction(detail, text)} />}
+            {lesson && publication && <LessonPage key={lesson.id} lesson={lesson} courseUrl={courseUrl(publication.course.id)}
+              document={learner} writer={writer} audio={audio} language={preferences.language} text={text} onSaved={onSaved}
+              instrument={publication.manifest.lessons.find(item => item.id === lesson.id)?.alternateInstrument
+                ? preferences.instrument : undefined} />}
             {route.page === 'missing' && <><h1 tabIndex={-1}>{text('pageUnavailable')}</h1><a className="back-link" href={coursesUrl}>{text('backToCourses')}</a></>}
           </PageBoundary>
         </main>

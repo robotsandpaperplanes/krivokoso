@@ -21,6 +21,7 @@ const { values } = parseArgs({ options: {
   url: { type: 'string' },
   engine: { type: 'string', default: 'chromium' },
   'previous-dist': { type: 'string' },
+  'previous-app': { type: 'string' },
   'screenshots-dir': { type: 'string' },
 } });
 const root = resolve(import.meta.dirname, '..');
@@ -249,6 +250,43 @@ async function checkExamples(page) {
 async function assertLegacyRecords(page) {
   assert.deepEqual(await page.evaluate(() => Object.fromEntries(Object.entries(localStorage))), legacyRecords,
     'F08 legacy storage must remain intact');
+}
+
+async function checkWorkspace(page) {
+  const link = name => page.getByRole('link', { name, exact: true });
+  const active = page.locator('header nav [aria-current]');
+  await open(page, '/');
+  await step(page, 'Courses');
+  assert.equal(await active.getAttribute('aria-current'), 'page');
+  assert.equal(await page.locator('main a[href^="/courses/"]').count(), 1);
+  await auditAccessibility(page);
+  await link('Playground').press('Enter');
+  await page.locator('h1:focus').filter({ hasText: 'Playground' }).waitFor();
+  await auditAccessibility(page);
+  await shot(page, 'workspace-tablet-playground');
+  await page.reload();
+  await step(page, 'Playground');
+  assert.equal(await active.innerText(), 'Playground');
+  await page.goBack();
+  await step(page, 'Courses');
+  await page.getByRole('link', { name: new RegExp(courseTitle) }).press('Enter');
+  await step(page, courseTitle);
+  assert.equal(await active.getAttribute('aria-current'), 'location');
+  await link('Start course').press('Enter');
+  await page.locator('h1:focus').waitFor();
+  await control(page, 'Next').click();
+  await waitSaved(page);
+  const saved = await readLearner(page);
+  await link('Back to course').click();
+  await link('Resume lesson').waitFor();
+  await page.reload();
+  await link('Resume lesson').click();
+  await page.getByText('Step 2 of 8', { exact: true }).waitFor();
+  assert.deepEqual(await readLearner(page), saved);
+  await link('Back to course').click();
+  await link('Back to courses').click();
+  await step(page, 'Courses');
+  assert.equal(await page.getByRole('progressbar').getAttribute('value'), '0');
 }
 
 async function checkCourseJourney(page) {
@@ -512,18 +550,22 @@ async function checkCutover(page) {
   }
 
   // Optional cross-build check on one origin. Only this browser context initially
-  // receives the tagged app's old entry and hashed assets.
-  if (values['previous-dist']) {
-    const dir = resolve(values['previous-dist']);
-    await page.route(origin + '/v2/**', async route => {
-      const name = new URL(route.request().url()).pathname.slice('/v2/'.length);
+  // receives the old entry and hashed assets. The archived learner was
+  // mounted under /v2, while the consolidated app serves assets from /.
+  const baseline = values['previous-app'] ?? values['previous-dist'];
+  if (baseline) {
+    const dir = resolve(baseline);
+    const prefix = values['previous-app'] ? '' : '/v2';
+    const match = origin + prefix + '/**';
+    await page.route(match, async route => {
+      const name = new URL(route.request().url()).pathname.slice(prefix.length + 1);
       const path = resolve(dir, name.startsWith('assets/') ? name : 'index.html');
       assert(path.startsWith(dir + sep));
       await route.fulfill({ path, contentType: types[extname(path)] });
     });
-    await open(page, '/v2' + lessonPath);
+    await open(page, prefix + lessonPath);
     await step(page, 'Three notes together');
-    await page.unroute(origin + '/v2/**');
+    await page.unroute(match);
   } else {
     await open(page, lessonPath);
   }
@@ -601,6 +643,9 @@ async function checkApplication() {
     await assert.rejects(() => assertLegacyRecords(page), /F08 legacy storage must remain intact/);
     assert.equal(await page.evaluate(() => localStorage.getItem('nota-pilot-course-v1')), null);
   }, legacyContext);
+
+  await run('Workspace destinations, keyboard navigation and resume after refresh', checkWorkspace,
+    { viewport: { width: 820, height: 1100 }, hasTouch: true, reducedMotion: 'reduce' });
 
   await run('Pilot C-major journey persists first answer, retry and completion without touching legacy data', checkCourseJourney, legacyContext);
 

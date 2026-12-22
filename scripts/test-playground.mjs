@@ -7,6 +7,11 @@ export async function checkPlayground(page, open) {
   const highlights = () => page.locator('[data-nk-highlighted]').evaluateAll(keys =>
     keys.map(key => Number(key.dataset.midi)).sort((a, b) => a - b));
   const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  const geometry = () => page.evaluate(() =>
+    ['header', 'header nav', 'main nav', '[role="group"]', '.nk-instrument-viewport'].map(selector => {
+      const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
+      return [x, y + scrollY, width, height];
+    }));
   await open(page, '/student/playground');
   await heading('Playground');
   await fits();
@@ -27,6 +32,27 @@ export async function checkPlayground(page, open) {
   await page.locator('nota-piano:not([labels])').waitFor();
   await role('button', 'Listen').click();
   await page.waitForFunction(() => window.notaQa.notes.some(notes => notes[0] === 60));
+  // A real URL change switches the mounted instrument. Both the selected
+  // pattern and its controls stay in place while the old playback stops.
+  await page.evaluate(() => document.fonts.ready);
+  const piano = await geometry();
+  const guitar = role('link', 'Guitar Fretboard');
+  await guitar.press('Enter');
+  await page.locator('nota-fretboard:not([labels])').waitFor();
+  assert.equal(new URL(page.url()).pathname, '/student/playground/guitar-fretboard');
+  assert.equal(await guitar.getAttribute('aria-current'), 'page');
+  assert(await guitar.evaluate(link => link === document.activeElement));
+  assert.deepEqual(await geometry(), piano);
+  await page.getByText('C3 · D3 · D♯3 · F3 · G3 · G♯3 · A♯3 · C4', { exact: true }).waitFor();
+  await page.waitForFunction(() => window.notaQa.notes.at(-1)?.length === 0);
+  await page.goBack();
+  await page.locator('nota-piano:not([labels])').waitFor();
+  assert.equal(await role('radio', 'Natural minor').getAttribute('aria-checked'), 'true');
+  await page.goForward();
+  await page.locator('nota-fretboard:not([labels])').waitFor();
+  await role('link', 'Piano Roll').click();
+  await page.locator('nota-piano:not([labels])').waitFor();
+  assert.deepEqual(await geometry(), piano);
   await page.getByRole('link', { name: /Back to Playground/ }).click();
   await heading('Playground');
   await page.waitForFunction(() => window.notaQa.notes.at(-1)?.length === 0);
@@ -45,7 +71,9 @@ export async function checkPlayground(page, open) {
   assert.deepEqual(await highlights(), []);
   await page.goBack();
   await heading('Playground');
-  await page.getByRole('link', { name: /Rhythm/ }).click();
+  assert.equal(await page.getByRole('link', { name: /Rhythm/ }).count(), 0);
+  await page.getByRole('article').getByText('In development').waitFor();
+  await open(page, '/student/playground/rhythm');
   await heading('Rhythm tools are in development.');
   await fits();
 }

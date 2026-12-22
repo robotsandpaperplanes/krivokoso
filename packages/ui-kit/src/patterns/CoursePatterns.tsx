@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { useNotaLocale } from '../locale';
 
 type Locale = 'en' | 'ru' | 'es';
@@ -33,30 +32,24 @@ export interface WorkspaceItem {
 
 const courseCopy = {
   en: {
-    path: 'Learning path', progress: 'Course progress',
+    open: 'Open course', path: 'Learning path', progress: 'Course progress',
     completed: 'Completed', 'in-progress': 'In progress',
     available: 'Available', locked: 'Locked',
-    count: (completed: number, total: number) => `${completed} of ${total} lessons complete`,
+    count: (completed: number, total: number) => `${completed} of ${total} ${total === 1 ? 'lesson' : 'lessons'} complete`,
   },
   ru: {
-    path: 'Порядок уроков', progress: 'Прогресс по курсу',
+    open: 'Открыть курс', path: 'Порядок уроков', progress: 'Прогресс по курсу',
     completed: 'Пройдено', 'in-progress': 'В процессе',
     available: 'Доступно', locked: 'Недоступно',
     count: (completed: number, total: number) => `Пройдено уроков: ${completed} из ${total}`,
   },
   es: {
-    path: 'Ruta de aprendizaje', progress: 'Progreso del curso',
+    open: 'Abrir curso', path: 'Ruta de aprendizaje', progress: 'Progreso del curso',
     completed: 'Completada', 'in-progress': 'En curso',
     available: 'Disponible', locked: 'Bloqueada',
-    count: (completed: number, total: number) => `${completed} de ${total} lecciones completadas`,
+    count: (completed: number, total: number) => `${completed} de ${total} ${total === 1 ? 'lección completada' : 'lecciones completadas'}`,
   },
 };
-
-export interface WorkspaceLink {
-  id: string;
-  href: string;
-  label: string;
-}
 
 function localized(value: LocalizedText, locale: Locale) {
   return typeof value === 'string' ? value : value[locale] ?? value.en;
@@ -73,8 +66,13 @@ interface CourseProps {
   contentLanguage?: string;
 }
 
-function CoursePresentation({ course, locale, contentLanguage, tile, embedded }: CourseProps & {
-  locale: Locale; tile?: boolean; embedded?: boolean;
+interface CourseAction {
+  href: string;
+  label: string;
+}
+
+function CoursePresentation({ course, locale, contentLanguage, tile, action }: CourseProps & {
+  locale: Locale; tile?: boolean; action?: CourseAction;
 }) {
   const Heading = tile ? 'h2' : 'h1';
   const copy = courseCopy[locale];
@@ -87,9 +85,13 @@ function CoursePresentation({ course, locale, contentLanguage, tile, embedded }:
         lang={copyLanguage(title, locale, contentLanguage)}>{localized(title, locale)}</Heading>
       <p className="course-description" data-workspace-shared="description"
         lang={copyLanguage(description, locale, contentLanguage)}>{localized(description, locale)}</p>
-      <progress className="course-progress" data-workspace-shared="progress" max={course.total || 1}
-        value={course.completed} aria-label={copy.progress} aria-valuetext={count} />
-      {embedded && <p className="course-description" aria-hidden="true">{count}</p>}
+      <div className="course-completion">
+        <span aria-hidden="true">{count}</span>
+        <progress className="course-progress" data-workspace-shared="progress" max={course.total || 1}
+          value={course.completed} aria-label={copy.progress} aria-valuetext={count} />
+      </div>
+      {tile && <span className="course-open">{copy.open} <span aria-hidden="true">→</span></span>}
+      {action && <a className="course-action" href={action.href}>{action.label} <span aria-hidden="true">→</span></a>}
       {!tile && introduction && <p className="course-introduction"
         lang={copyLanguage(introduction, locale, contentLanguage)}>{localized(introduction, locale)}</p>}
     </div>
@@ -100,7 +102,7 @@ function CoursePresentation({ course, locale, contentLanguage, tile, embedded }:
 
 export function CourseTile({ course, locale, href, contentLanguage }: CourseProps & { href: string }) {
   const { language } = useNotaLocale();
-  return <div>
+  return <div className="course-cell">
     <a className="course-surface course-tile" data-workspace-item={course.id} href={href}
       data-course-illustration={course.illustration?.src ? '' : undefined}>
       <CoursePresentation tile course={course} locale={locale ?? language} contentLanguage={contentLanguage} />
@@ -108,8 +110,19 @@ export function CourseTile({ course, locale, href, contentLanguage }: CourseProp
   </div>;
 }
 
-export function CourseDetails({ course, locale, embedded = false, contentLanguage }: {
-  course: CourseDetailsModel; locale?: Locale; embedded?: boolean; contentLanguage?: string;
+export function CourseCatalog({ courses, contentLanguage }: {
+  courses: readonly (CourseSummary & { href: string })[]; contentLanguage?: string;
+}) {
+  return <div className="workspace-catalog">
+    <div className="workspace-grid course-catalog">
+      {courses.map(course => <CourseTile key={course.id} course={course} href={course.href}
+        contentLanguage={contentLanguage} />)}
+    </div>
+  </div>;
+}
+
+export function CourseDetails({ course, locale, embedded = false, contentLanguage, action }: {
+  course: CourseDetailsModel; locale?: Locale; embedded?: boolean; contentLanguage?: string; action?: CourseAction;
 }) {
   const { language } = useNotaLocale();
   const Surface = embedded ? 'div' : 'main';
@@ -117,7 +130,7 @@ export function CourseDetails({ course, locale, embedded = false, contentLanguag
     <Surface className="course-main course-surface course-details" data-workspace-item={course.id}
       data-course-illustration={course.illustration?.src ? '' : undefined}>
       <section className="course-hero">
-        <CoursePresentation course={course} locale={locale ?? language} embedded={embedded} contentLanguage={contentLanguage} />
+        <CoursePresentation course={course} locale={locale ?? language} action={action} contentLanguage={contentLanguage} />
       </section>
       <LessonPath lessons={course.lessons} locale={locale ?? language} contentLanguage={contentLanguage} />
     </Surface>
@@ -133,11 +146,12 @@ interface ListProps {
 function LessonPath({ lessons, locale, contentLanguage }: ListProps & { locale: Locale }) {
   const copy = courseCopy[locale];
   return <ol className="course-path" role="list" aria-label={copy.path}>
-    {lessons.map(({ id, title, state = 'available', href }) => {
+    {lessons.map(({ id, title, state = 'available', href }, index) => {
       const locked = state === 'locked';
       const name = <>
-        <span className="course-path-mark" aria-hidden="true" />
+        <span className="course-path-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <span className="course-path-title" lang={copyLanguage(title, locale, contentLanguage)}>{localized(title, locale)}</span>
+        <span className="course-path-mark" aria-hidden="true" />
         <span className="course-sr-only">, {copy[state]}</span>
       </>;
       return <li key={id} className="course-path-row" data-status={state}>
@@ -152,56 +166,4 @@ function LessonPath({ lessons, locale, contentLanguage }: ListProps & { locale: 
 export function LessonList(props: ListProps) {
   const { language } = useNotaLocale();
   return <div><LessonPath {...props} locale={props.locale ?? language} /></div>;
-}
-
-interface ToolProps {
-  tool: WorkspaceItem;
-  locale?: Locale;
-}
-
-function ToolIntroduction({ tool, locale, tile }: ToolProps & { tile?: boolean }) {
-  const { language } = useNotaLocale();
-  const Heading = tile ? 'h2' : 'h1';
-  return <div className={tile ? 'course-surface-content' : 'workspace-tool-intro'}>
-    <Heading className="course-title" tabIndex={tile ? undefined : -1} data-workspace-shared="title">
-      {localized(tool.title, locale ?? language)}
-    </Heading>
-    <p className="course-description" data-workspace-shared="description">{localized(tool.description, locale ?? language)}</p>
-  </div>;
-}
-
-export function PlaygroundTile({ tool, locale, href }: ToolProps & { href: string }) {
-  return <div>
-    <a className="workspace-tool workspace-tool--tile" data-workspace-item={tool.id} href={href}>
-      <ToolIntroduction tile tool={tool} locale={locale} />
-    </a>
-  </div>;
-}
-
-export function PlaygroundDetails({ tool, locale, children }: ToolProps & { children: ReactNode }) {
-  return <section className="workspace-tool workspace-tool--expanded" data-workspace-item={tool.id}>
-    <ToolIntroduction tool={tool} locale={locale} />
-    <div className="workspace-instrument-host">{children}</div>
-  </section>;
-}
-
-export function WorkspaceNavigation({ links, currentId, label, backLabel }: {
-  links: readonly WorkspaceLink[]; currentId: string; label: string; backLabel?: string;
-}) {
-  return <div>
-    <header className={backLabel ? 'workspace-header workspace-header--compact' : 'workspace-header'}>
-      <nav className="workspace-navigation" aria-label={label}>
-        {links.map(link => {
-          const current = link.id === currentId;
-          const back = current && backLabel;
-          return <a key={link.id} className="workspace-destination" href={link.href}
-            data-workspace-destination={link.id} aria-current={current ? 'page' : undefined}
-            data-workspace-back={back ? '' : undefined} aria-label={back || undefined}>
-            {back && <span className="workspace-back-arrow" aria-hidden="true">←</span>}
-            <span className="workspace-nav-label">{link.label}</span>
-          </a>;
-        })}
-      </nav>
-    </header>
-  </div>;
 }
