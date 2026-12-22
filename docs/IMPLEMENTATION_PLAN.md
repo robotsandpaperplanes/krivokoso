@@ -1,6 +1,6 @@
 # Release decisions and remaining work
 
-The engineering cutover is on the consolidation branch. See [verification](architecture/VERIFICATION.md) and the [retirement inventory](architecture/MIGRATION_PLAN.md).
+The [Student Workspace](student-workspace/README.md) builds on the consolidated application. See [verification](architecture/VERIFICATION.md) and the [retirement inventory](architecture/MIGRATION_PLAN.md).
 
 ## Before approving production
 
@@ -11,4 +11,4 @@ The engineering cutover is on the consolidation branch. See [verification](archi
 
 ## Deferred scope
 
-Account enablement and imports need identity mapping and conflict decisions. Experimental course publication, additional translations, hard prerequisites, mastery, spaced review, a rhythm sequencer, desktop packaging and a broader workspace redesign require separate approval. The archived studio metronome and fixed challenges remain references. Existing practice and timing rules are available without extending Pilot policy.
+Account enablement and imports need identity mapping and conflict decisions. Experimental course publication, additional translations, hard prerequisites, mastery, spaced review, a rhythm sequencer and desktop packaging require separate approval. The archived studio metronome and fixed challenges remain references. Existing practice and timing rules are available without extending Pilot policy.
