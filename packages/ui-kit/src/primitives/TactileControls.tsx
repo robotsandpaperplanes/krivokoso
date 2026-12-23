@@ -121,24 +121,27 @@ export interface RotaryKnobProps extends ControlProps {
   baseNote?: number;
   /** Optional interval, in value units, between continuous-control audio cues. */
   detentInterval?: number;
+  /** Prominent, theme-aware numeric display for instrument panels. */
+  readout?: 'large';
   onValueInput?: (change: RangeChange) => void;
   onValueChange?: (change: RangeChange) => void;
 }
 
 function Range({
   tag, min = 0, max = 100, step = 0.1, positions, value, defaultValue, unit,
-  format, baseNote, detentInterval, onValueInput, onValueChange, ...props
-}: RotaryKnobProps & { tag: 'nota-knob' | 'nota-fader' }) {
+  format, baseNote, detentInterval, readout, variant, positionLabels, onValueInput, onValueChange, ...props
+}: SteppedFaderProps & { tag: 'nota-knob' | 'nota-fader' }) {
   const initial = useRef(defaultValue);
   const restore = useRestoreModel('value', value);
   const sound = useInteractionSound();
   const lastCueBucket = useRef<number | null>(null);
   useLayoutEffect(() => { lastCueBucket.current = null; }, [min, max, positions, detentInterval]);
   return <ControlElement
-    key={JSON.stringify([min, max, step, positions, unit, format, baseNote])}
+    key={JSON.stringify([min, max, step, positions, unit, format, baseNote, variant])}
     tag={tag}
     attributes={{
-      ...commonAttributes(props), min, max, step, positions, unit, format,
+      ...commonAttributes(props), min, max, step, positions, unit, format, readout, variant,
+      'position-labels': positionLabels && JSON.stringify(positionLabels),
       'base-note': baseNote, value: value ?? initial.current,
     }}
     events={{
@@ -168,7 +171,15 @@ export function RotaryKnob(props: RotaryKnobProps) {
   return <Range tag="nota-knob" {...props} />;
 }
 
-/** A vertical range control with the same value contract as RotaryKnob. */
-export function SteppedFader(props: RotaryKnobProps) {
-  return <Range tag="nota-fader" {...props} />;
+export interface SteppedFaderProps extends RotaryKnobProps {
+  /** The accent face uses a fixed four-detent 0–3 scale. */
+  variant?: 'accent';
+  /** Spoken names for the accent detents, ordered from 0 to 3. */
+  positionLabels?: readonly string[];
+}
+
+/** A vertical range control with the same event contract as RotaryKnob. */
+export function SteppedFader({ variant, ...props }: SteppedFaderProps) {
+  return <Range tag="nota-fader" {...props} variant={variant}
+    {...(variant === 'accent' ? { min: 0, max: 3, positions: 4, unit: '' } : {})} />;
 }

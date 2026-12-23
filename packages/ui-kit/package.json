@@ -6,6 +6,7 @@
   "exports": {
     "./primitives": "./src/primitives/index.ts",
     "./instruments": "./src/instruments/index.ts",
+    "./instruments/rhythm": "./src/instruments/rhythm/index.ts",
     "./learning": "./src/learning/index.ts",
     "./theory": "./src/theory/index.ts",
     "./sound": "./src/sound/index.ts",

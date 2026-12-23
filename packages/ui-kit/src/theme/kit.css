@@ -1255,3 +1255,48 @@
   :where(.nota-components) .nk-screen-topline { gap: 12px; flex-wrap: wrap; }
   :where(.nota-components) .nk-note-plate small { text-align: center; overflow-wrap: anywhere; }
 }
+
+:where(.nota-components) nota-knob[readout='large'] .nk-knob-output {
+  margin-block-start: 2px;
+}
+
+:where(.nota-components) nota-knob[readout='large'] .nk-knob-output small {
+  display: none;
+}
+
+:where(.nota-components) nota-knob[readout='large'] .nk-value {
+  color: var(--nota-text);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+}
+
+:where(.nota-components) nota-fader[variant='accent'] .nk-fader {
+  inline-size: max(56px, var(--nk-hit));
+  block-size: 104px;
+}
+
+:where(.nota-components) nota-fader[variant='accent'] .nk-fader-scale {
+  inset: 12px auto 12px 3px;
+  line-height: 0;
+  justify-content: space-between;
+}
+
+:where(.nota-components) nota-fader[variant='accent'] .nk-fader-scale i {
+  color: var(--nota-text-muted);
+  font: 0.6875rem/0 var(--nota-font-mono);
+}
+
+:where(.nota-components) nota-fader[variant='accent'] .nk-fader-scale i::after {
+  inset: 0 auto auto 12px;
+  background: var(--nota-text-subtle);
+}
+
+:where(.nota-components) nota-fader[variant='accent'] .nk-fader-slot {
+  inset: 12px auto 12px 65%;
+  block-size: auto;
+}
+
+:where(.nota-components) nota-fader[variant='accent'] .nk-fader-thumb {
+  inline-size: 27px;
+  block-size: 20px;
+  bottom: calc(var(--nk-fill) - 10px);
+}
