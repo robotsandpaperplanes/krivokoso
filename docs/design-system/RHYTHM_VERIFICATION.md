@@ -26,6 +26,9 @@ The screenshots are full page, so their saved heights may exceed the viewport he
 - Root type, dependency and content checks passed. All 148 unit tests passed.
 - The Vercel learner build and learner browser suite passed, including Pilot completion, mobile touch, practice inputs and persistence.
 - The static Storybook build and all nine focused Rhythm browser scenarios passed.
+- The focused Storybook browser suite and full 106-story catalog passed against the built site. An isolated rerun cleared the concurrent run's manager startup timeout and Select keyboard assertion.
+- WCAG A/AA axe scans found no violations in the four sampled Rhythm layouts, including Russian at 320 px. Desktop, tablet and phone captures matched after the Student Workspace update.
+- The canonical dark knob, fader, unified viewport and Workshop comparison screenshots matched the initial reference build pixel for pixel.
 
 ## Reproduce
 
