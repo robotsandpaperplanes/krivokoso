@@ -43,7 +43,7 @@ Paths below are relative to the archived checkout. The archive contains every or
 | `ui/kit.html`, `ui/library.html`, `ui/playground.html` | Retired host | Storybook component stories, Lesson Playground and scripts/validate-lesson.mjs |
 | `ui/student.html`, `ui/experimental-courses.html` | Retired host | Unpublished data and authoring fixtures only |
 | `ui/.gitignore`, `ui/package.json`, `ui/scripts/build.mjs`, `ui/scripts/check.mjs`, `ui/scripts/serve.mjs` | Obsolete toolchain | Root npm scripts, Vite workspace and vercel.json |
-| `ui/scripts/account-config.mjs` | Deferred integration | packages/platform/src/integrations/account-config.mjs |
+| `ui/scripts/account-config.mjs` | Reused build validation | packages/platform/src/account/config.mjs |
 | `ui/favicon.svg` | Preserved asset | apps/web/public/favicon.svg |
 | `ui/src/account-runtime.js`, `ui/src/learner-merge.js`, `ui/src/learner-storage.js` | Deferred integration | packages/platform/src/integrations, original security and merge contracts |
 | `ui/src/account-startup.js`, `ui/src/account-ui.js`, `ui/src/account.css` | Retired startup and presentation | Dormant account-messages.js and account-runtime.js in platform integrations |

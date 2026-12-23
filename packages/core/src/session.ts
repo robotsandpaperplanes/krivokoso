@@ -1,14 +1,14 @@
 import { applyExerciseAction, createExerciseState, validateAnswer } from './exercise-engine.js';
 import { LessonSession } from './lesson-session.js';
 import type {
-  Attempt, BlockAction, BlockState, LessonAttempt, LessonDefinition, LessonProgress, LessonRunId, LessonState,
+  Attempt, AttemptId, BlockAction, BlockState, LessonAttempt, LessonDefinition, LessonProgress, LessonRunId, LessonState,
 } from './learning-contracts.js';
 
 export { applyExerciseAction, canSubmit, createExerciseState } from './exercise-engine.js';
 export type { BlockAction, BlockState, LessonAttempt, LessonState } from './learning-contracts.js';
 
 export type LessonAction = BlockAction | { type: 'acknowledge' } | { type: 'next' } | { type: 'previous' };
-export type LessonRun = { runId: LessonRunId } | { saved: unknown };
+export type LessonRun = ({ runId: LessonRunId } | { saved: unknown }) & { newSubmissionId?: () => string };
 
 type SessionSnapshot = Omit<LessonState, 'schemaVersion' | 'runId' | 'currentBlockId' | 'attempts'> & { attempts: Attempt[] };
 
@@ -20,8 +20,19 @@ function isRunId(value: unknown): value is LessonRunId {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-function identifyAttempt(runId: LessonRunId, attempt: Attempt): LessonAttempt {
-  return { ...attempt, runId, attemptId: JSON.stringify([runId, attempt.blockId, attempt.attempt]) };
+const submissionUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+function isSubmissionUuid(value: unknown): value is string {
+  return typeof value === 'string' && value.length === 36 && submissionUuid.test(value);
+}
+
+/** Lesson history accepts both original identities and account submissions made from a shared cursor. */
+export function validLessonAttemptId({ attemptId, runId, blockId, attempt }: Pick<LessonAttempt, 'attemptId' | 'runId' | 'blockId' | 'attempt'>): boolean {
+  if (typeof attemptId !== 'string' || !isRunId(runId) || !isRunId(blockId) || !Number.isSafeInteger(attempt) || attempt < 1) return false;
+  const original = JSON.stringify([runId, blockId, attempt]);
+  if (attemptId === original) return true;
+  const prefix = original.slice(0, -1) + ',"';
+  return attemptId.startsWith(prefix) && attemptId.endsWith('"]') && isSubmissionUuid(attemptId.slice(prefix.length, -2));
 }
 
 /** F01 A repeat retains the original submissions but no longer has the first run's cursor. */
@@ -49,18 +60,20 @@ function validateHistory(lesson: LessonDefinition, state: SessionSnapshot, store
   const completed = new Set(state.completedBlockIds);
   const required = new Set(lesson.completion.requiredBlockIds);
   const interaction = new Map(state.states);
+  const attemptIds: AttemptId[] = [];
 
   for (const [index, attempt] of state.attempts.entries()) {
     const record = stored[index];
     const last = latest.get(attempt.blockId);
-    const { attemptId } = identifyAttempt(runId, attempt);
     const exercise = lesson.exercises[attempt.exerciseId];
-    if (!isRecord(record) || record.runId !== runId || record.attemptId !== attemptId ||
+    if (!isRecord(record) || record.runId !== runId || typeof record.attemptId !== 'string' ||
+      !validLessonAttemptId({ ...attempt, runId, attemptId: record.attemptId }) ||
       attempt.attempt !== (last?.attempt ?? 0) + 1 || last?.correct || attempt.hintsUsed < (last?.hintsUsed ?? 0) ||
       validateAnswer(exercise, attempt.answer) !== attempt.correct) {
       throw new Error('Saved exercise history is invalid');
     }
     latest.set(attempt.blockId, attempt);
+    attemptIds.push(record.attemptId);
   }
 
   // F07 Back moves the cursor but cannot erase evidence of having reached a later block.
@@ -88,15 +101,19 @@ function validateHistory(lesson: LessonDefinition, state: SessionSnapshot, store
       throw new Error('Saved exercise state does not match the recorded attempts');
     }
   }
+  return attemptIds;
 }
 
 /** Drives the shared schema-v1 session without a renderer or a storage dependency. */
 export class LessonEngine {
   readonly #session: LessonSession;
+  readonly #attemptIds: AttemptId[];
+  readonly #newSubmissionId?: () => string;
   readonly lesson: LessonDefinition;
   readonly runId: LessonRunId;
 
   constructor(lesson: LessonDefinition, run: LessonRun) {
+    this.#newSubmissionId = run.newSubmissionId;
     if ('saved' in run) {
       const { saved } = run;
       if (!isRecord(saved) || !isRunId(saved.runId) || saved.schemaVersion !== lesson.schemaVersion || !Array.isArray(saved.attempts)) {
@@ -107,21 +124,25 @@ export class LessonEngine {
         throw new Error('Saved lesson cursor does not match this revision');
       }
       this.runId = saved.runId;
-      validateHistory(lesson, this.#sessionSnapshot(), saved.attempts, this.runId);
+      this.#attemptIds = validateHistory(lesson, this.#sessionSnapshot(), saved.attempts, this.runId);
     } else {
       if (!isRunId(run.runId)) throw new Error('A lesson run ID is required');
       this.runId = run.runId;
       this.#session = new LessonSession(lesson);
+      this.#attemptIds = [];
     }
     this.lesson = this.#session.lesson as LessonDefinition;
   }
 
   #sessionSnapshot(): SessionSnapshot { return this.#session.exportState() as SessionSnapshot; }
+  #identifiedAttempts(attempts: readonly Attempt[]): LessonAttempt[] {
+    return attempts.map((attempt, index) => ({ ...attempt, runId: this.runId, attemptId: this.#attemptIds[index] }));
+  }
   get block() { return this.lesson.blocks[this.#session.index]; }
   get blockState(): BlockState { return structuredClone(this.#session.states.get(this.block.id) ?? {}); }
   get progress(): Omit<LessonProgress, 'attempts'> & { currentBlockIndex: number; currentBlockId: string; attempts: LessonAttempt[] } {
     const { attempts, ...progress } = this.#session.snapshot();
-    return { ...progress, attempts: attempts.map(attempt => identifyAttempt(this.runId, attempt)) };
+    return { ...progress, attempts: this.#identifiedAttempts(attempts) };
   }
   get canAdvance() {
     return !this.lesson.completion.requiredBlockIds.includes(this.block.id) || this.#session.completed.has(this.block.id);
@@ -129,7 +150,7 @@ export class LessonEngine {
   serialize(): LessonState {
     const { attempts, ...state } = this.#sessionSnapshot();
     return { ...state, schemaVersion: this.lesson.schemaVersion, runId: this.runId, currentBlockId: this.block.id,
-      attempts: attempts.map(attempt => identifyAttempt(this.runId, attempt)) };
+      attempts: this.#identifiedAttempts(attempts) };
   }
 
   act(action: LessonAction) {
@@ -169,8 +190,17 @@ export class LessonEngine {
       const state = this.blockState;
       state.exercise ??= createExerciseState(exercise);
       const attempt = applyExerciseAction(exercise, state.exercise, action, block.type !== 'independent-practice');
+      if (attempt) {
+        const identity = [this.runId, block.id, attempt.attempt];
+        if (this.#newSubmissionId) {
+          const submissionId = this.#newSubmissionId();
+          if (!isSubmissionUuid(submissionId)) throw new Error('A valid submission UUID is required.');
+          identity.push(submissionId);
+        }
+        session.recordAttempt(block.id, attempt);
+        this.#attemptIds.push(JSON.stringify(identity));
+      }
       session.states.set(block.id, state);
-      if (attempt) session.recordAttempt(block.id, attempt);
     }
   }
 }

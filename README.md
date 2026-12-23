@@ -19,7 +19,7 @@ npm run dev
 | [About](http://localhost:5173/about) | The author's note |
 | [Earlier Pilot export](http://localhost:5173/research.html) | Recover the original study record on its original origin and browser profile |
 
-Learning and preferences use local IndexedDB. The guest app does not sign in, sync, or import previous account and study data. See [data continuity](docs/ACCOUNT_PERSISTENCE.md) and [research recovery](docs/RESEARCH.md) before changing deployments.
+Learning and preferences use local IndexedDB. Optional learner accounts can sync canonical progress and preferences when enabled for a deployment. See [account setup and data continuity](docs/ACCOUNT_PERSISTENCE.md) and [research recovery](docs/RESEARCH.md).
 
 ## Develop and verify
 

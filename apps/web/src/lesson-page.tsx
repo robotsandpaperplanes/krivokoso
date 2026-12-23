@@ -19,23 +19,35 @@ export interface LessonPageProps {
   audio: AudioService;
   text: ReturnType<typeof translator>;
   language: Preferences['language'];
+  account?: boolean;
   onSaved: (state: LessonState, revision: number, completedAt?: string) => void;
 }
 
 export function LessonPage(props: LessonPageProps) {
   const key = lessonVersionKey(props.lesson);
   const write = useSyncExternalStore(props.writer.subscribe, props.writer.snapshot).get(key);
-  const saved = write?.session ?? props.document.sessions[key];
+  const saved = write && write.status !== 'saved' ? write.session : props.document.sessions[key] ?? write?.session;
+  const newSubmissionId = props.account ? () => crypto.randomUUID() : undefined;
+  const touched = useRef(false);
   const [restored, setRestored] = useState(() => {
-    try { return new LessonEngine(props.lesson, saved ? { saved } : { runId: crypto.randomUUID() }); }
+    try { return new LessonEngine(props.lesson, saved ? { saved, newSubmissionId } : { runId: crypto.randomUUID(), newSubmissionId }); }
     catch (error) {
       if (saved === undefined) throw error;
       return null;
     }
   });
+
+  useLayoutEffect(() => {
+    if (!props.account || touched.current || !saved ||
+      JSON.stringify(restored?.serialize()) === JSON.stringify(saved)) return;
+    try { setRestored(new LessonEngine(props.lesson, { saved, newSubmissionId })); }
+    catch { setRestored(null); }
+  }, [props.account, props.lesson, saved]);
+
   function restart() {
+    touched.current = true;
     props.audio.stop();
-    const engine = new LessonEngine(props.lesson, { runId: crypto.randomUUID() });
+    const engine = new LessonEngine(props.lesson, { runId: crypto.randomUUID(), newSubmissionId });
     const state = engine.serialize();
     // Persist the new cursor immediately, even when the learner exits before the first action.
     void props.writer.save(state, props.document.revisions[key] ?? 0)
@@ -55,11 +67,12 @@ export function LessonPage(props: LessonPageProps) {
   </>;
 
   return <LessonJourney key={restored.runId} {...props} restart={restart} engine={restored} initialRevision={props.document.revisions[key] ?? 0}
+    startEditing={() => { touched.current = true; }}
     hasCredit={Boolean(props.document.completions[key])} write={write} />;
 }
 
-function LessonJourney({ courseUrl, engine, restart, initialRevision, hasCredit, write, writer, instrument, audio, language, text, onSaved }: LessonPageProps & {
-  engine: LessonEngine; restart: () => void; initialRevision: number; hasCredit: boolean; write?: LessonWrite;
+function LessonJourney({ courseUrl, engine, restart, initialRevision, hasCredit, write, writer, instrument, audio, language, text, onSaved, startEditing }: LessonPageProps & {
+  engine: LessonEngine; restart: () => void; startEditing: () => void; initialRevision: number; hasCredit: boolean; write?: LessonWrite;
 }) {
   const [, redraw] = useState(0);
   // First credit survives repeats, but this run must commit its own Finish.
@@ -80,6 +93,7 @@ function LessonJourney({ courseUrl, engine, restart, initialRevision, hasCredit,
   }, [block.id, finished]);
 
   function save(completion?: string) {
+    startEditing();
     const state = engine.serialize();
     void writer.save(state, initialRevision, completion)
       .then(revision => onSaved(state, revision, completion), () => { /* Published by the writer. */ });

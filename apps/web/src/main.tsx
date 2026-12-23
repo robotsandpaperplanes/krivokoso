@@ -1,13 +1,14 @@
 import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { lessonVersionKey } from '@nota/core/content';
+import type { AccountAuth, AccountConfiguration, AccountLearnerRepository, AuthState } from '@nota/platform/accounts';
 import { createBrowserAudio, type BrowserAudioService } from '@nota/platform/audio';
 import {
   defaultPreferences, localGuest, openBrowserLearnerRepository,
   type LearnerDocument, type LearnerRepository, type Preferences,
 } from '@nota/platform/learner';
 import { Button, Dialog, Select, SteppedFader, Switch } from '@nota/ui-kit/primitives';
-import { CourseCatalog, CourseDetails, WorkspaceNavigation } from '@nota/ui-kit/patterns';
+import { AccountPanel, CourseCatalog, CourseDetails, WorkspaceNavigation } from '@nota/ui-kit/patterns';
 import { InteractionSoundScope } from '@nota/ui-kit/sound';
 import { publications, publishedLessons } from './catalog';
 import { courseAction, courseModel } from './course-model';
@@ -22,6 +23,13 @@ import '@nota/ui-kit/theme.css';
 import './shell.css';
 
 const initialText = translator(defaultPreferences.language);
+declare const __NOTA_ACCOUNT_CONFIG__: AccountConfiguration | null;
+const accountConfig = __NOTA_ACCOUNT_CONFIG__;
+type AccountModule = typeof import('@nota/platform/accounts');
+const guestAuth: AuthState = { phase: 'guest' };
+const loadingAuth: AuthState = { phase: 'loading' };
+const unavailableAuth: AuthState = { phase: 'unavailable' };
+const subscribeInactive = () => () => {};
 
 class PageBoundary extends Component<{ children: ReactNode; text: typeof initialText }, { failed: boolean }> {
   state = { failed: false };
@@ -34,7 +42,20 @@ class PageBoundary extends Component<{ children: ReactNode; text: typeof initial
   }
 }
 
-interface Services { repository: LearnerRepository; audio: BrowserAudioService; document: LearnerDocument; }
+interface Services {
+  identity: string;
+  repository: LearnerRepository;
+  audio: BrowserAudioService;
+  document: LearnerDocument;
+  account?: AccountLearnerRepository;
+  guest?: LearnerRepository;
+  guestImportAvailable?: boolean;
+}
+
+function hasGuestData(document: LearnerDocument) {
+  return Object.keys(document.sessions).length > 0 || Object.keys(document.attempts).length > 0 ||
+    Object.entries(document.preferences).some(([field, value]) => defaultPreferences[field as keyof Preferences] !== value);
+}
 
 function audioSettings(preferences: Preferences) {
   return { muted: !preferences.sound, volume: preferences.volume, feedback: preferences.feedback };
@@ -42,35 +63,80 @@ function audioSettings(preferences: Preferences) {
 
 function Bootstrap() {
   const [services, setServices] = useState<Services>();
-  const [failed, setFailed] = useState(false);
+  const [connection, setConnection] = useState<{ auth: AccountAuth; module: AccountModule }>();
+  const [authFailed, setAuthFailed] = useState(false);
+  const [failed, setFailed] = useState<string>();
   const [retry, setRetry] = useState(0);
+  const [preferencesOpen, openPreferences] = useState(false);
+  const auth = connection?.auth;
+  const authState = useSyncExternalStore(auth?.subscribe ?? subscribeInactive, auth?.getSnapshot ??
+    (() => accountConfig ? authFailed ? unavailableAuth : loadingAuth : guestAuth));
+  const identity = authState.userId ?? 'guest';
+
   useEffect(() => {
+    if (!accountConfig) return;
+    let disposed = false;
+    let controller: AccountAuth | undefined;
+    void import('@nota/platform/accounts').then(module => {
+      if (disposed) return;
+      controller = module.createAccountAuth(accountConfig);
+      setConnection({ auth: controller, module });
+    }).catch(() => { if (!disposed) setAuthFailed(true); });
+    return () => { disposed = true; controller?.dispose(); };
+  }, []);
+
+  useEffect(() => {
+    if (authState.phase === 'loading') return;
     let disposed = false;
     let repository: LearnerRepository | undefined;
+    let guest: LearnerRepository | undefined;
     let audio: BrowserAudioService | undefined;
+    setServices(undefined);
+    setFailed(undefined);
     async function initialize() {
       try {
-        repository = await openBrowserLearnerRepository(await localGuest.current(), publishedLessons);
+        let account: AccountLearnerRepository | undefined;
+        if (authState.userId && connection && accountConfig) {
+          account = await connection.module.openAccountLearnerRepository(accountConfig.url, authState.userId,
+            publishedLessons, connection.auth.transport(authState.userId));
+        }
+        repository = account ?? await openBrowserLearnerRepository(await localGuest.current(), publishedLessons);
         if (disposed) { repository.dispose(); return; }
+        let guestImportAvailable = false;
+        if (account && !account.getStatus().importDecided) {
+          try {
+            guest = await openBrowserLearnerRepository(await localGuest.current(), publishedLessons);
+            if (disposed) { guest.dispose(); return; }
+            guestImportAvailable = hasGuestData(await guest.read());
+          } catch { /* The account can open when guest storage is unavailable. */ }
+        }
         const document = await repository.read();
         if (disposed) return;
         initializeLocale(document.preferences);
         audio = createBrowserAudio(audioSettings(document.preferences));
-        setServices({ repository, audio, document });
+        setServices({ identity, repository, audio, document, account, guest, guestImportAvailable });
       } catch (error) {
         repository?.dispose();
-        if (!disposed) { console.error(error); setFailed(true); }
+        if (!disposed) {
+          if (!authState.userId) console.error(error);
+          setFailed(identity);
+        }
       }
     }
     void initialize();
-    return () => { disposed = true; audio?.dispose(); repository?.dispose(); };
-  }, [retry]);
+    return () => { disposed = true; audio?.dispose(); repository?.dispose(); guest?.dispose(); };
+  }, [authState.userId, authState.phase === 'loading', connection, identity, retry]);
 
-  if (services) return <Workspace services={services} />;
+  if (services?.identity === identity && authState.phase !== 'loading') return <Workspace
+    key={identity} services={services} auth={auth} authState={authState}
+    preferencesOpen={preferencesOpen} openPreferences={openPreferences} />;
   return <div className="nota-theme nota-components application" data-nota-theme="dark"><main className="workspace">
-    {failed ? <><h1>{initialText('pageUnavailable')}</h1>
+    {failed === identity ? <><h1>{initialText('pageUnavailable')}</h1>
       <p role="alert">{initialText('pageLoadError')}</p>
-      <Button label={initialText('tryAgain')} onActivate={() => { setFailed(false); setRetry(current => current + 1); }} />
+      <Button label={initialText('tryAgain')} onActivate={() => setRetry(current => current + 1)} />
+      {authState.userId && auth && <Button label={initialText('accountSignOut')} onActivate={() => {
+        void auth.signOut(authState.userId!).catch(() => setFailed(identity));
+      }} />}
     </> : <p role="status">{initialText('loadingNota')}</p>}
   </main></div>;
 }
@@ -91,10 +157,15 @@ function AudioStatus({ audio, preferences, playable }: Pick<Services, 'audio'> &
   </div>;
 }
 
-function Workspace({ services }: { services: Services }) {
+function Workspace({ services, auth, authState, preferencesOpen, openPreferences }: {
+  services: Services;
+  auth?: AccountAuth;
+  authState: AuthState;
+  preferencesOpen: boolean;
+  openPreferences(open: boolean): void;
+}) {
   const [learner, setLearner] = useState(services.document);
   const [writer] = useState(() => createLessonWriter(services.repository));
-  const [preferencesOpen, openPreferences] = useState(false);
   const [preferencesError, setPreferencesError] = useState(false);
   const route = useRoute();
   const main = useRef<HTMLElement>(null);
@@ -119,7 +190,26 @@ function Workspace({ services }: { services: Services }) {
       href: lesson && publication ? courseUrl(publication.course.id) : coursesUrl },
     { id: 'playground', label: playgroundTitle(undefined, preferences.language), href: playgroundUrl },
   ];
-  const { audio, repository } = services;
+  const { audio, repository, account } = services;
+  const accountSync = useSyncExternalStore(account?.subscribe ?? subscribeInactive, account?.getStatus ?? (() => undefined));
+
+  useEffect(() => {
+    if (!account) return;
+    let request = 0;
+    let disposed = false;
+    function refresh() {
+      const current = ++request;
+      void account!.read().then(document => {
+        if (disposed || current !== request) return;
+        initializeLocale(document.preferences);
+        audio.configure(audioSettings(document.preferences));
+        setLearner(document);
+      }, () => {});
+    }
+    const unsubscribe = account.subscribeDocument(refresh);
+    refresh();
+    return () => { disposed = true; unsubscribe(); };
+  }, [account, audio]);
 
   useLayoutEffect(() => {
     const title = route.page === 'playground' ? playgroundTitle(tool, preferences.language)
@@ -147,6 +237,7 @@ function Workspace({ services }: { services: Services }) {
   }
 
   const onSaved: LessonPageProps['onSaved'] = (session, revision, completedAt) => {
+    if (account) return;
     const key = lessonVersionKey({ id: session.lessonId, contentVersion: session.contentVersion });
     setLearner(current => ({
       ...current,
@@ -180,6 +271,9 @@ function Workspace({ services }: { services: Services }) {
         <WorkspaceNavigation label={text('workspace')} homeHref={coursesUrl} links={links}
           currentId={currentId} backLabel={backLabel} actions={<>
             <AudioStatus audio={audio} preferences={preferences} playable={!!lesson || playable} />
+            {(accountSync?.sync === 'error' || (accountSync?.sync === 'offline' && accountSync.pending)) &&
+              <Button label={text(accountSync.sync === 'error' ? 'accountSyncError' : 'accountOfflinePending')}
+                tone="dark" onActivate={() => openPreferences(true)} />}
             <Button label={text('preferences')} tone="dark" onActivate={() => openPreferences(true)} />
           </>} />
         <main className="workspace" data-page={route.page} id="main" tabIndex={-1} ref={main}>
@@ -202,7 +296,7 @@ function Workspace({ services }: { services: Services }) {
               <p>I built it for fun. If it saves you a headache the next time you’re trying to work out an interval or build a chord, that’s plenty.</p>
             </section>}
             {detail && <CourseDetails embedded contentLanguage="en" course={detail} action={courseAction(detail, text)} />}
-            {lesson && publication && <LessonPage key={lesson.id} lesson={lesson} courseUrl={courseUrl(publication.course.id)}
+            {lesson && publication && <LessonPage key={lesson.id} lesson={lesson} courseUrl={courseUrl(publication.course.id)} account={Boolean(account)}
               document={learner} writer={writer} audio={audio} language={preferences.language} text={text} onSaved={onSaved}
               instrument={publication.manifest.lessons.find(item => item.id === lesson.id)?.alternateInstrument
                 ? preferences.instrument : undefined} />}
@@ -228,6 +322,31 @@ function Workspace({ services }: { services: Services }) {
                 onValueInput={({ value }) => updatePreferences({ volume: value }, false)} onValueChange={({ value }) => updatePreferences({ volume: value })} />
             </div>
             {preferencesError && <p role="alert">{text('preferencesSaveError')}</p>}
+            {accountConfig && preferencesOpen && <AccountPanel state={{
+              ...authState,
+              ...accountSync,
+              importAvailable: services.guestImportAvailable && !accountSync?.importDecided,
+            }} actions={{
+              async signIn(email, password) {
+                await writer.whenIdle();
+                if (!auth) throw new Error('unknown');
+                await auth.signIn(email, password);
+              },
+              async signOut() {
+                await writer.whenIdle();
+                if (!auth || !authState.userId) throw new Error('session_expired');
+                await auth.signOut(authState.userId);
+              },
+              async changePassword(current, next) {
+                if (!auth || !authState.userId) throw new Error('session_expired');
+                await auth.changePassword(authState.userId, current, next);
+              },
+              async chooseImport(importGuest) {
+                if (!account || !services.guest) throw new Error('session_expired');
+                await account.chooseImport(importGuest, services.guest);
+              },
+              retry: () => account?.retry(),
+            }} />}
             <Button label={text('close')} tone="dark" onActivate={() => openPreferences(false)} />
           </div>
         </Dialog>
