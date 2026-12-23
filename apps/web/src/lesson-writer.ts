@@ -66,6 +66,7 @@ export function createLessonWriter(repository: LearnerRepository) {
       return () => { listeners.delete(listener); };
     },
     snapshot: () => snapshot,
+    whenIdle: () => Promise.all([...channels.values()].map(channel => channel.queue)),
     save,
     async retry(write: LessonWrite) {
       const key = keyOf(write.session);

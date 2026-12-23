@@ -6,7 +6,9 @@
   "exports": {
     "./audio": "./src/audio.ts",
     "./learner": "./src/learner.ts",
-    "./research": "./src/integrations/research.js"
+    "./research": "./src/integrations/research.js",
+    "./accounts": "./src/accounts.ts",
+    "./account-config": "./src/account/config.mjs"
   },
   "dependencies": {
     "@nota/core": "0.1.0",

@@ -1,4 +1,4 @@
-// Node-only validation for the deferred Supabase integration.
+// Node-only validation for the Supabase integration.
 export function accountBuildConfig(env = process.env) {
   const url = env.NOTA_SUPABASE_URL?.trim();
   const key = env.NOTA_SUPABASE_PUBLISHABLE_KEY?.trim();

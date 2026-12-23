@@ -20,7 +20,8 @@ body { margin: 0; }
   padding: var(--nota-space-4) clamp(var(--nota-space-4), 5vw, var(--nota-space-7)) var(--nota-space-7);
 }
 
-.workspace-heading {
+.workspace-heading,
+.account-sync-announcement {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
