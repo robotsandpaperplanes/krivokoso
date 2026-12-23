@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { Button, SegmentedControl } from '../../primitives';
+import { PlaygroundDetails } from '../../patterns';
+import { Button } from '../../primitives';
 import { InteractionSoundProvider } from '../../sound';
 import { GuitarFretboard, InstrumentViewport, PianoRoll } from '../Instrument';
 import { RhythmPlayground, type RhythmPlaygroundProps } from './RhythmPlayground';
@@ -35,22 +36,28 @@ function WithControlSound(args: RhythmPlaygroundProps) {
 }
 
 function SwitchingWorkspace() {
-  const [active, setActive] = useState('rhythm');
+  const [activeId, setActiveId] = useState('rhythm');
   const copy = useRhythmCopy();
-  return <div className={styles.workspace}>
-    <div className={styles.workspaceNav}>
-      <SegmentedControl label={copy.instruments} value={active} onValueChange={setActive}
-        options={[
-          { value: 'piano', label: copy.piano },
-          { value: 'guitar', label: copy.guitar },
-          { value: 'rhythm', label: copy.rhythm },
-        ]} />
-    </div>
-    <InstrumentViewport label={active === 'piano' ? copy.piano : active === 'guitar' ? copy.guitar : copy.rhythm}>
-      {active === 'piano' && <PianoRoll />}
-      {active === 'guitar' && <GuitarFretboard />}
-      {active === 'rhythm' && <RhythmPlayground initialMeter="6/8" withinViewport />}
-    </InstrumentViewport>
+  const instruments = [
+    { id: 'piano-roll', href: '#piano-roll', label: copy.piano },
+    { id: 'guitar-fretboard', href: '#guitar-fretboard', label: copy.guitar },
+    { id: 'rhythm', href: '#rhythm', label: copy.rhythm },
+  ];
+  const active = instruments.find(({ id }) => id === activeId)!;
+  return <div className={styles.workspace} onClick={(event) => {
+    const href = (event.target as Element).closest('a')?.getAttribute('href');
+    const next = instruments.find((instrument) => instrument.href === href);
+    if (!next) return;
+    event.preventDefault();
+    setActiveId(next.id);
+  }}>
+    <PlaygroundDetails tool={{ id: activeId, title: active.label, description: '' }} instruments={instruments}>
+      <InstrumentViewport label={active.label}>
+        {activeId === 'piano-roll' && <PianoRoll />}
+        {activeId === 'guitar-fretboard' && <GuitarFretboard />}
+        {activeId === 'rhythm' && <RhythmPlayground initialMeter="6/8" withinViewport />}
+      </InstrumentViewport>
+    </PlaygroundDetails>
   </div>;
 }
 

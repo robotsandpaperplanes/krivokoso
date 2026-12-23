@@ -141,9 +141,10 @@ export function RhythmPlayground({
     </div>
   </div>;
 
+  const Heading = withinViewport ? 'h2' : 'h1';
   return <section className={styles.root} aria-label={copy.title}>
     <header className={styles.header}>
-      <h1>{copy.title}</h1>
+      <Heading className={styles.title}>{copy.title}</Heading>
       <div className={styles.mode}>
         <SegmentedControl label={copy.modes} value={mode} disabled={disabled} onValueChange={changeMode}
           options={[

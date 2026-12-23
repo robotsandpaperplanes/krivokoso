@@ -15,7 +15,7 @@
   margin-block-end: var(--nota-space-4);
 }
 
-.header h1 {
+.title {
   margin: 0;
   font: var(--nota-type-display);
   letter-spacing: var(--nota-tracking-display);
@@ -347,4 +347,3 @@
 
 .storySound, .workspace { max-inline-size: 1120px; margin-inline: auto; }
 .storySound { display: flex; margin-block-start: var(--nota-space-3); }
-.workspaceNav { max-inline-size: 440px; margin-block-end: var(--nota-space-4); }

@@ -191,7 +191,10 @@ try {
       return { x, y, width };
     });
     for (const [instrument, selector] of [['Piano', 'nota-piano'], ['Guitar', 'nota-fretboard'], ['Rhythm', '[data-rhythm-step]']]) {
-      await page.getByRole('radio', { name: instrument }).click();
+      const link = page.getByRole('link', { name: instrument, exact: true });
+      await link.press('Enter');
+      assert.equal(await link.getAttribute('aria-current'), 'page');
+      assert(await link.evaluate(element => element === document.activeElement));
       await viewport.locator(selector).first().waitFor();
       assert.equal(await viewport.count(), 1);
       const current = await viewport.evaluate(element => {

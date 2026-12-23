@@ -24,7 +24,7 @@ Tempo sidecar           Full-width settings row   Practice beside score
                         └─────────────────────┘
 ```
 
-The ivory fader caps, physical throws and amber accents carry the hardware treatment. The focus outline identifies the control being edited. The lamp above each step identifies playback, with a brighter lamp on an attack. The rail preserves usable fader and bridge targets when it scrolls. A separate Storybook example switches between Piano, Guitar and Rhythm inside one Instrument Viewport with navigation outside it.
+The ivory fader caps, physical throws and amber accents carry the hardware treatment. The focus outline identifies the control being edited. The lamp above each step identifies playback, with a brighter lamp on an attack. The rail preserves usable fader and bridge targets when it scrolls. A separate Storybook example uses the Student Workspace’s Playground Details navigation to switch between Piano, Guitar and Rhythm inside a single mounted Instrument Viewport.
 
 ## Musical interaction
 

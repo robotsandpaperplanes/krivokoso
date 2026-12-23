@@ -1,6 +1,6 @@
 # Rhythm Playground verification
 
-Compared the prototype with the Student Workspace and Workshop controls on latest `main`, commit `896edfade96b9e2da22482bea7bc2bd33492c970`. Browser verification uses system Chromium and the built Storybook. Touch checks use Playwright emulation.
+The prototype was compared with the Workshop controls during design. The feature branch includes the Student Workspace merge on `main` at `1bed25d6297cfdcaeddb9467918bb556a50d58fa`. Browser verification uses system Chromium and the built Storybook. Touch checks use Playwright emulation.
 
 ## Responsive captures
 
@@ -18,7 +18,7 @@ The screenshots are full page, so their saved heights may exceed the viewport he
 - Cursor state moves independently of focus. A continuation has no attack. Play and Stop drive the status and cursor. The tempo edit stops playback.
 - The tap pad accepts pointer and Space input. Example offsets remain unchanged by both input and tempo changes.
 - The accent fader accepts the top and bottom stops on emulated touch. Mid-drag disable preserves the final enabled value. Disabled controls announce their state.
-- The switching story keeps the shared viewport's width and position when navigating among Piano, Guitar and Rhythm. The browser does not need the learner repository to render the prototype.
+- The switching story uses the current Student Workspace's instrument links. It maintains the viewport's width and position, and the active link keeps focus when navigating among Piano, Guitar and Rhythm. The browser does not need the learner repository to render the prototype.
 - The project music reviewer exercised 37,544 combinations of bridge masks and muted/sounded heads across the seven meters. Each projection filled its measure. Sounded ties stayed within one segment, and rests carried no ties.
 
 ## Build and regression results

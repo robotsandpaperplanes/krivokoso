@@ -8,7 +8,6 @@ const en = {
   practice: 'Tap-along',
   meter: 'Time signature',
   tempo: 'Tempo',
-  pulse: 'Tempo pulse',
   quarter: 'Quarter',
   eighth: 'Eighth',
   dottedQuarter: 'Dotted quarter',
@@ -23,7 +22,6 @@ const en = {
   accentFor: 'Accent for step',
   accents: ['Mute', 'Soft', 'Medium', 'Strong'],
   join: (a: number, b: number) => `Join steps ${a} and ${b}`,
-  joined: 'Joined',
   continuation: 'Continuation',
   rest: 'Rest',
   note: 'Note',
@@ -54,7 +52,6 @@ const en = {
   piano: 'Piano',
   guitar: 'Guitar',
   rhythm: 'Rhythm',
-  instruments: 'Instrument',
 };
 
 type Copy = typeof en;
@@ -67,7 +64,6 @@ const ru: Copy = {
   practice: 'Повтори ритм',
   meter: 'Размер',
   tempo: 'Темп',
-  pulse: 'Единица темпа',
   quarter: 'Четверть',
   eighth: 'Восьмая',
   dottedQuarter: 'Четверть с точкой',
@@ -82,7 +78,6 @@ const ru: Copy = {
   accentFor: 'Акцент шага',
   accents: ['Пауза', 'Слабый', 'Средний', 'Сильный'],
   join: (a, b) => `Соединить шаги ${a} и ${b}`,
-  joined: 'Соединено',
   continuation: 'Продолжение',
   rest: 'Пауза',
   note: 'Нота',
@@ -113,7 +108,6 @@ const ru: Copy = {
   piano: 'Клавиши',
   guitar: 'Гитара',
   rhythm: 'Ритм',
-  instruments: 'Инструмент',
 };
 
 const es: Copy = {
@@ -124,7 +118,6 @@ const es: Copy = {
   practice: 'Sigue el ritmo',
   meter: 'Compás',
   tempo: 'Tempo',
-  pulse: 'Unidad del pulso',
   quarter: 'Negra',
   eighth: 'Corchea',
   dottedQuarter: 'Negra con puntillo',
@@ -139,7 +132,6 @@ const es: Copy = {
   accentFor: 'Acento del paso',
   accents: ['Silencio', 'Suave', 'Medio', 'Fuerte'],
   join: (a, b) => `Unir pasos ${a} y ${b}`,
-  joined: 'Unido',
   continuation: 'Continuación',
   rest: 'Silencio',
   note: 'Nota',
@@ -170,7 +162,6 @@ const es: Copy = {
   piano: 'Piano',
   guitar: 'Guitarra',
   rhythm: 'Ritmo',
-  instruments: 'Instrumento',
 };
 
 export function useRhythmCopy() {
