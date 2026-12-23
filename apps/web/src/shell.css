@@ -1,42 +1,35 @@
 body { margin: 0; }
 
-.application { min-block-size: 100dvh; }
-
-.app-header {
-  border-block-end: 1px solid var(--nota-divider);
-  background: var(--nota-surface);
+.application {
+  min-block-size: 100dvh;
+  --workspace-catalog-inset: clamp(10px, 2vw, 36px);
+  --workspace-details-inset: var(--workspace-catalog-inset);
+  --workspace-compact-size: clamp(4.5rem, 5.75vw, 6rem);
 }
-
-.app-header-inner,
-.workspace {
-  max-inline-size: 70rem;
-  margin-inline: auto;
-  padding-inline: clamp(var(--nota-space-4), 5vw, var(--nota-space-7));
-}
-
-.app-header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--nota-space-4);
-  min-block-size: 4.5rem;
-}
-
-.wordmark {
-  color: var(--nota-text);
-  font: 600 1.65rem/1 var(--nota-font-heading);
-  text-decoration: none;
-  letter-spacing: var(--nota-tracking-display);
-}
-
-.wordmark span { color: var(--nota-accent-text); }
 
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--nota-space-4);
   align-content: start;
-  padding-block: clamp(var(--nota-space-5), 5vw, var(--nota-space-7));
+}
+
+.workspace:is([data-page="lesson"], [data-page="about"], [data-page="missing"]) {
+  gap: var(--nota-space-4);
+  max-inline-size: 70rem;
+  margin-inline: auto;
+  padding: var(--nota-space-4) clamp(var(--nota-space-4), 5vw, var(--nota-space-7)) var(--nota-space-7);
+}
+
+.workspace-heading {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.workspace > .save-state {
+  margin: 0 var(--workspace-details-inset) var(--nota-space-4);
 }
 
 .workspace > h1 {
@@ -46,11 +39,6 @@ body { margin: 0; }
 }
 
 .workspace > p { margin: 0; }
-
-.course-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 41rem);
-}
 
 .back-link {
   display: inline-flex;
@@ -115,12 +103,20 @@ body { margin: 0; }
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--nota-space-5);
+  padding: var(--nota-space-2) var(--workspace-catalog-inset) var(--nota-space-4);
+}
+
+.workspace-links .back-link {
+  color: var(--nota-text-muted);
+  font-size: .875rem;
 }
 
 .about { max-inline-size: 62ch; }
 .about > h1 { font: var(--nota-type-display); }
 
-.app-header-inner [data-audio-state] { min-inline-size: 0; }
-@media (max-width: 25rem) {
-  .app-header-inner { gap: var(--nota-space-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .workspace[data-page="course"], .workspace[data-page="playground"] {
+    animation: workspace-enter var(--nota-duration-normal) var(--nota-ease);
+  }
+  @keyframes workspace-enter { from { opacity: .96; } }
 }

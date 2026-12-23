@@ -8,42 +8,6 @@
   --workspace-target: var(--nk-hit);
 }
 
-:where(.nota-components) .workspace-navigation {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--nk-gap-learning);
-  min-block-size: var(--workspace-header-size);
-  padding-inline: calc(var(--workspace-catalog-inset) + var(--workspace-tile-inset)) clamp(32px, 9vw, 180px);
-}
-
-:where(.nota-components) .workspace-destination {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--nk-gap-controls);
-  min-block-size: var(--workspace-target);
-  min-inline-size: 0;
-  color: var(--muted);
-  font: 500 clamp(1.875rem, 5.2vw, 6.5rem)/1.08 var(--serif);
-  letter-spacing: -0.045em;
-}
-:where(.nota-components) .workspace-destination:last-child { text-align: end; }
-:where(.nota-components) .workspace-destination[aria-current='page'],
-:where(.nota-components) .workspace-destination:hover { color: var(--ink); }
-:where(.nota-components) .workspace-nav-label { overflow-wrap: anywhere; text-wrap: balance; }
-
-:where(.nota-components) .workspace-header--compact .workspace-navigation {
-  min-block-size: var(--workspace-compact-size);
-  padding-inline: var(--workspace-details-inset) calc(var(--workspace-details-inset) + var(--workspace-tile-inset));
-}
-
-:where(.nota-components) .workspace-header--compact .workspace-destination {
-  font-size: clamp(1.125rem, 1.95vw, 2.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.028em;
-}
-:where(.nota-components) .workspace-back-arrow { flex: none; color: var(--amber); font-family: var(--sans); }
-
 :where(.nota-components) .workspace-catalog {
   container: workspace / inline-size;
   padding-inline: var(--workspace-catalog-inset);
@@ -72,7 +36,8 @@
   --workspace-copy: color-mix(in srgb, var(--ink) 52%, var(--muted));
   --workspace-track: color-mix(in srgb, var(--workspace-copy) 68%, var(--workspace-base));
   --workspace-progress: var(--amber);
-  --workspace-lesson-row: color-mix(in srgb, var(--workspace-title) 6%, transparent);
+  --course-track: var(--nota-ash-900);
+  --course-link: var(--nota-amber-100);
   --workspace-lesson-hover: color-mix(in srgb, var(--workspace-title) 12%, transparent);
   position: relative;
   isolation: isolate;
@@ -89,18 +54,93 @@
   padding: var(--workspace-tile-block) var(--workspace-tile-inset);
 }
 
+:where(.nota-components) .course-catalog { gap: var(--nota-border-width); }
+:where(.nota-components) .course-cell { container: course / inline-size; display: grid; }
+:where(.nota-components) .course-cell:only-child { grid-column: 1 / -1; }
+
 :where(.nota-components) .course-tile {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
-  grid-template-rows: auto 1fr auto;
-  min-block-size: clamp(310px, 21vw, 440px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 29%);
+  grid-template-rows: auto 1fr auto auto;
+  min-block-size: clamp(20rem, 86cqi, 25rem);
+  padding: clamp(20px, 7cqi, 44px);
+  transition: filter var(--nota-duration-fast) var(--nota-ease);
 }
 :where(.nota-components) .course-tile .course-surface-content { display: contents; }
-:where(.nota-components) .course-tile .course-title { grid-column: 1 / -1; }
-:where(.nota-components) .course-tile .course-description { grid-area: 2 / 1 / 3 / -1; }
-
-:where(.nota-components) .course-tile[data-course-illustration] .course-description {
+:where(.nota-components) .course-tile .course-title {
+  grid-column: 1 / -1;
+  font-size: clamp(1.75rem, 8.5cqi, 2.5rem);
+}
+:where(.nota-components) .course-tile .course-description {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+  margin-block: var(--nota-space-4) var(--nota-space-5);
+}
+:where(.nota-components) .course-tile .course-completion {
+  grid-column: 1 / -1;
+  margin-block-start: 0;
+}
+:where(.nota-components) .course-tile[data-course-illustration] .course-completion {
   grid-column-end: 2;
-  padding-inline-end: var(--nk-gap-controls);
+  padding-inline-end: var(--nota-space-4);
+}
+
+:where(.nota-components) .course-tile .course-illustration {
+  grid-area: 3 / 2 / 5 / 3;
+  align-self: center;
+  justify-self: end;
+  max-block-size: 7rem;
+  object-position: right;
+}
+
+:where(.nota-components) .course-open,
+:where(.nota-components) .course-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nota-space-2);
+  margin-block-start: var(--nota-space-5);
+  color: var(--course-link);
+  font: var(--nota-type-label);
+  overflow-wrap: anywhere;
+}
+:where(.nota-components) .course-action {
+  padding: var(--nota-space-3) var(--nota-space-5);
+  min-block-size: var(--workspace-target);
+  border-radius: var(--nota-radius-sm);
+  color: var(--workspace-base);
+  background: var(--workspace-progress);
+  box-shadow: var(--nota-shadow-raised);
+  text-decoration: none;
+  transition: filter var(--nota-duration-fast) var(--nota-ease);
+}
+:where(.nota-components) .course-action:hover { filter: brightness(1.08); }
+:where(.nota-components) .course-action:focus-visible { outline-color: var(--workspace-focus, var(--nk-focus)); }
+:where(.nota-components) .course-open > span,
+:where(.nota-components) .course-action > span { font-size: 1.3em; line-height: 1; }
+
+@container course (min-width: 42rem) {
+  :where(.nota-components) .course-tile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    column-gap: 5cqi;
+    min-block-size: clamp(27rem, 62svh, 52rem);
+    padding: 5cqi 7cqi;
+  }
+  :where(.nota-components) .course-tile[data-course-illustration] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  }
+  :where(.nota-components) .course-tile .course-surface-content { display: block; }
+  :where(.nota-components) .course-tile .course-title { font-size: clamp(2.5rem, 4.9cqi, 5rem); }
+  :where(.nota-components) .course-tile .course-description {
+    font-size: clamp(1rem, 1.4cqi, 1.375rem);
+    margin-block: var(--nota-space-5) var(--nota-space-6);
+  }
+  :where(.nota-components) .course-open { font-size: 1rem; margin-block-start: var(--nota-space-6); }
+  :where(.nota-components) .course-tile .course-illustration {
+    grid-area: 1 / 2;
+    max-block-size: clamp(16rem, 42svh, 32rem);
+    object-position: center;
+  }
 }
 
 :where(.nota-components) .course-title {
@@ -122,44 +162,28 @@
 }
 :where(.nota-components) .course-description { max-inline-size: 39ch; margin-block-start: clamp(12px, 1.25vw, 24px); }
 
+:where(.nota-components) .course-completion {
+  inline-size: min(100%, 26rem);
+  margin-block-start: var(--nota-space-5);
+  color: var(--workspace-copy);
+  font: var(--nota-type-caption);
+  overflow-wrap: anywhere;
+}
 :where(.nota-components) .course-progress {
   appearance: none;
   display: block;
-  inline-size: min(100%, 26rem);
-  block-size: 4px;
-  margin-block-start: clamp(24px, 3vw, 52px);
-  border: 0;
-  border-radius: 5px;
-  background: var(--workspace-track);
+  inline-size: 100%;
+  block-size: 6px;
+  margin-block-start: var(--nota-space-2);
+  border: var(--nota-border-width) solid var(--workspace-track);
+  border-radius: var(--nota-radius-sm);
+  background: var(--course-track);
   color: var(--workspace-progress);
 }
-
-:where(.nota-components) .course-tile .course-progress {
-  grid-area: 3 / 1 / 4 / -1;
-  inline-size: min(76%, 26rem);
-  margin-block-start: clamp(22px, 2.2vw, 42px);
-}
-:where(.nota-components) .course-progress::-webkit-progress-bar { border-radius: inherit; background: var(--workspace-track); }
+:where(.nota-components) .course-progress::-webkit-progress-bar { border-radius: inherit; background: var(--course-track); }
 :where(.nota-components) .course-progress::-webkit-progress-value { border-radius: inherit; background: var(--workspace-progress); }
 :where(.nota-components) .course-progress::-moz-progress-bar { border-radius: inherit; background: var(--workspace-progress); }
 :where(.nota-components) .course-illustration { display: block; inline-size: 100%; block-size: auto; object-fit: contain; }
-
-:where(.nota-components) .course-tile .course-illustration {
-  grid-area: 2 / 2 / 3 / 3;
-  align-self: end;
-  justify-self: end;
-  max-inline-size: 10.5rem;
-  max-block-size: clamp(6.75rem, 6vw, 8rem);
-  margin-block-start: var(--nk-gap-learning);
-  object-position: bottom right;
-}
-:where(.nota-components) .workspace-tool--tile { min-block-size: clamp(230px, 36vw, 440px); }
-
-@container workspace (min-width: 74rem) {
-  :where(.nota-components) .workspace-tool--tile {
-    min-block-size: max(340px, calc(100svh - var(--workspace-header-size) - 3 * var(--workspace-catalog-inset)));
-  }
-}
 
 :where(.nota-components) .course-tile:focus-visible,
 :where(.nota-components) .workspace-tool--tile:focus-visible,
@@ -184,7 +208,7 @@
 
 :where(.nota-components) .course-details {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
   gap: clamp(28px, 4vw, 76px);
 }
@@ -196,19 +220,19 @@
   max-inline-size: 19ch;
   font-size: clamp(2.125rem, 3.5vw, 4.5rem);
 }
-:where(.nota-components) .course-introduction { max-inline-size: 50ch; margin-block-start: clamp(24px, 3vw, 52px); }
+:where(.nota-components) .course-introduction { max-inline-size: 50ch; margin-block: var(--nota-space-5) 0; }
 
 :where(.nota-components) .course-hero .course-illustration {
-  inline-size: min(62%, 22rem);
-  max-block-size: 22rem;
-  margin-block-start: clamp(24px, 4vw, 62px);
+  inline-size: min(44%, 13rem);
+  max-block-size: 12rem;
+  margin-block-start: var(--nota-space-5);
   object-position: left;
 }
 
 :where(.nota-components) .course-path {
-  --course-marker: clamp(23px, 2vw, 33px);
+  --course-marker: clamp(20px, 1.6vw, 26px);
   display: grid;
-  gap: clamp(10px, 1.4vw, 26px);
+  border-block-start: 1px solid var(--workspace-lesson-hover);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -218,12 +242,18 @@
   color: inherit;
   text-decoration: none;
   display: grid;
-  grid-template-columns: var(--course-marker) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) var(--course-marker);
   align-items: center;
   gap: clamp(12px, 1.4vw, 24px);
-  min-block-size: max(var(--workspace-target), clamp(58px, 5vw, 96px));
-  padding: 10px clamp(14px, 1.6vw, 32px);
-  background: var(--workspace-lesson-row);
+  min-block-size: max(var(--workspace-target), clamp(54px, 4.5vw, 80px));
+  padding: var(--nota-space-3) var(--nota-space-2);
+  border-block-end: 1px solid var(--workspace-lesson-hover);
+}
+
+:where(.nota-components) .course-path-index {
+  color: var(--workspace-copy);
+  font: var(--nota-type-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 :where(.nota-components) .course-path-mark {
@@ -269,7 +299,7 @@
 }
 
 :where(.nota-components) .course-path-title {
-  font: 500 clamp(1.125rem, 1.55vw, 1.875rem)/1.28 var(--serif);
+  font: 500 clamp(1.0625rem, 1.4vw, 1.625rem)/1.28 var(--serif);
   letter-spacing: -0.023em;
   overflow-wrap: anywhere;
 }
@@ -301,5 +331,5 @@
 
 @media (max-width: 47rem) {
   :where(.nota-components) .course-details { grid-template-columns: minmax(0, 1fr); }
-  :where(.nota-components) .course-hero .course-illustration { max-block-size: 10.5rem; }
+  :where(.nota-components) .course-hero .course-illustration { display: none; }
 }

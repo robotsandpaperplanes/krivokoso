@@ -8,7 +8,7 @@ import { PlaygroundDetails, PlaygroundTile } from '@nota/ui-kit/patterns';
 import { Button, RotaryKnob, SegmentedControl, Switch } from '@nota/ui-kit/primitives';
 import styles from './playground.module.css';
 
-const playgroundUrl = '/student/playground';
+export const playgroundUrl = '/student/playground';
 const tools = [
   {
     id: 'piano-roll',
@@ -32,9 +32,9 @@ const tools = [
     id: 'rhythm',
     title: { en: 'Rhythm', ru: 'Ритм', es: 'Ritmo' },
     description: {
-      en: 'A preview of tools for pulse, tempo, and rhythmic patterns.',
-      ru: 'Знакомство с будущими инструментами для изучения пульса, темпа и ритмических рисунков.',
-      es: 'Un adelanto de las herramientas para explorar el pulso, el tempo y los patrones rítmicos.',
+      en: 'Explore pulse, tempo, and rhythmic patterns.',
+      ru: 'Изучение пульса, темпа и ритмических рисунков.',
+      es: 'Explora el pulso, el tempo y los patrones rítmicos.',
     },
   },
 ];
@@ -46,7 +46,7 @@ const copy = {
     root: 'Root note', scaleType: 'Scale type', chordType: 'Chord type', major: 'Major', minor: 'Minor',
     naturalMinor: 'Natural minor', diminished: 'Diminished', augmented: 'Augmented',
     listen: 'Listen', reset: 'Reset',
-    rhythmStatus: 'Rhythm tools are in development.',
+    unavailable: 'In development', rhythmStatus: 'Rhythm tools are in development.',
     rhythmPlans: 'Planned tools include a metronome, beat subdivisions, and percussion pads.',
   },
   ru: {
@@ -55,7 +55,7 @@ const copy = {
     root: 'Основной тон', scaleType: 'Вид гаммы', chordType: 'Вид аккорда', major: 'Мажор', minor: 'Минор',
     naturalMinor: 'Натуральный минор', diminished: 'Уменьш.', augmented: 'Увелич.',
     listen: 'Слушать', reset: 'Сбросить',
-    rhythmStatus: 'Инструменты для работы с ритмом в разработке.',
+    unavailable: 'В разработке', rhythmStatus: 'Инструменты для работы с ритмом в разработке.',
     rhythmPlans: 'Планируем добавить метроном, деление долей и ударные пэды.',
   },
   es: {
@@ -64,7 +64,7 @@ const copy = {
     root: 'Nota fundamental', scaleType: 'Tipo de escala', chordType: 'Tipo de acorde', major: 'Mayor', minor: 'Menor',
     naturalMinor: 'Menor natural', diminished: 'Disminuido', augmented: 'Aumentado',
     listen: 'Escuchar', reset: 'Restablecer',
-    rhythmStatus: 'Las herramientas de ritmo están en desarrollo.',
+    unavailable: 'En desarrollo', rhythmStatus: 'Las herramientas de ritmo están en desarrollo.',
     rhythmPlans: 'Se prevén un metrónomo, subdivisiones del pulso y pads de percusión.',
   },
 };
@@ -76,6 +76,8 @@ interface PlaygroundProps {
   onLabelsChange: (labels: boolean) => void;
 }
 
+export function playgroundBackLabel(language: Preferences['language']) { return copy[language].back; }
+
 export function playgroundTitle(id: string | undefined, language: Preferences['language']) {
   return tools.find(tool => tool.id === id)?.title[language] ?? copy[language].title;
 }
@@ -84,30 +86,29 @@ export function Playground({ id, audio, preferences, onLabelsChange }: Playgroun
   const language = preferences.language;
   const labels = copy[language];
   const tool = tools.find(item => item.id === id);
+  const instruments = tools.filter(item => item.id !== 'rhythm').map(item => ({
+    id: item.id, href: playgroundUrl + '/' + item.id, label: item.title[language],
+  }));
   if (!tool) return <>
-    <h1 tabIndex={-1}>{labels.title}</h1>
+    <h1 className="workspace-heading" tabIndex={-1}>{labels.title}</h1>
     {id && <p role="status">{labels.missing}</p>}
     <div className="workspace-catalog"><div className="workspace-grid workspace-grid--playground">
-      {tools.map(item => <PlaygroundTile key={item.id} tool={item} href={playgroundUrl + '/' + item.id} />)}
+      {tools.map(item => item.id === 'rhythm'
+        ? <PlaygroundTile key={item.id} tool={item} unavailable={labels.unavailable} />
+        : <PlaygroundTile key={item.id} tool={item} href={playgroundUrl + '/' + item.id} />)}
     </div></div>
   </>;
 
-  return <>
-    <a className="back-link" href={playgroundUrl}>← {labels.back}</a>
-    <PlaygroundDetails tool={tool}>
-      {tool.id === 'rhythm'
-        ? <div className={styles.stage}>
-            <div className="nk-instrument-viewport">
-              <div className={styles.rhythm}>
-                <h2 className={styles.heading}>{labels.rhythmStatus}</h2>
-                <p className={styles.plans}>{labels.rhythmPlans}</p>
-              </div>
-            </div>
-          </div>
-        : <FreeInstrument key={tool.id} piano={tool.id === 'piano-roll'} title={tool.title[language]}
-            audio={audio} preferences={preferences} onLabelsChange={onLabelsChange} />}
-    </PlaygroundDetails>
-  </>;
+  // Keep the instrument host mounted across history changes so the selected
+  // pattern and the focused link survive while the outgoing voices release.
+  const rhythm = tool.id === 'rhythm';
+  return <PlaygroundDetails tool={tool} instruments={rhythm ? undefined : instruments}>
+    {rhythm ? <div className={styles.rhythm}>
+      <h2 className={styles.heading}>{labels.rhythmStatus}</h2>
+      <p className={styles.plans}>{labels.rhythmPlans}</p>
+    </div> : <FreeInstrument piano={tool.id === 'piano-roll'} title={tool.title[language]}
+      audio={audio} preferences={preferences} onLabelsChange={onLabelsChange} />}
+  </PlaygroundDetails>;
 }
 
 const defaults = { mode: 'free', root: 0, scale: 'major', chord: 'major', interval: 7 };
@@ -165,8 +166,10 @@ function FreeInstrument({ piano, title, audio, preferences, onLabelsChange }:
         <div className={styles.details}>
           {mode === 'scale' && <SegmentedControl label={labels.scaleType} options={options('major', 'naturalMinor')}
             value={scale} onValueChange={scale => update({ scale })} />}
-          {mode === 'chord' && <SegmentedControl label={labels.chordType} options={options('major', 'minor', 'diminished', 'augmented')}
-            value={chord} onValueChange={chord => update({ chord })} />}
+          {mode === 'chord' && <div className={styles.quality}>
+            <SegmentedControl label={labels.chordType} options={options('major', 'minor', 'diminished', 'augmented')}
+              value={chord} onValueChange={chord => update({ chord })} />
+          </div>}
           <p role="status" className={styles.summary}>{mode === 'interval' ? locale.interval(interval) + ' · ' : ''}{names}</p>
           <Button label={labels.listen} icon="play" tone="amber" onActivate={listen} />
         </div>

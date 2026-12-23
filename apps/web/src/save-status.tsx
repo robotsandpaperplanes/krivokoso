@@ -2,7 +2,7 @@ import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { lessonVersionKey } from '@nota/core/content';
 import type { LessonDefinition, LessonState } from '@nota/core/contracts';
 import { Button } from '@nota/ui-kit/primitives';
-import { course } from './catalog';
+import { publishedLessons } from './catalog';
 import type { translator } from './i18n';
 import type { LessonWrite, LessonWriter } from './lesson-writer';
 
@@ -44,7 +44,7 @@ export function SaveStatus({ activeLesson, ...props }: SaveProps & { activeLesso
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  return course.lessons.map(lesson => {
+  return publishedLessons.map(lesson => {
     const key = lessonVersionKey(lesson);
     const write = writes.get(key);
     if (!write || write.status === 'saved' || lesson === activeLesson) return null;

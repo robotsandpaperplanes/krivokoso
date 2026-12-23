@@ -7,13 +7,18 @@
   --workspace-surface: radial-gradient(ellipse at 20% 28%, #293846, #212e38 78%);
 }
 
-:where(.nota-components) .course-surface[data-workspace-item='notes'] {
+:where(.nota-components) .course-surface[data-workspace-item='notes'],
+:where(.nota-components) .course-surface[data-workspace-item='scales'] {
   --workspace-base: color-mix(in srgb, var(--nk-display-muted) 56%, var(--ivory));
   --workspace-title: var(--ash);
   --workspace-copy: color-mix(in srgb, var(--ash) 90%, var(--nk-panel-border));
-  --workspace-progress: color-mix(in srgb, var(--amber) 34%, var(--ash));
+  --workspace-progress: var(--ash);
+  --course-link: var(--ash);
+  --course-track: var(--nota-ivory-100);
   --workspace-focus: var(--ash);
 }
+
+:where(.nota-components) .course-surface[data-workspace-item='scales'] { --workspace-base: var(--ivory); }
 
 :where(.nota-components) .course-surface[data-workspace-item='chords'] {
   --workspace-base: color-mix(in srgb, var(--ash) 82%, var(--amber));

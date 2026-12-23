@@ -1,6 +1,6 @@
 # Nota Music Theory
 
-Nota is a browser workspace for learning music theory. The [Pilot](curriculum/content/pilot.json) has ten lessons on hearing and building major and minor triads. The same instruments are available for free exploration.
+Nota is a browser workspace for learning music theory. The [Pilot](curriculum/content/pilot.json) has ten lessons on hearing and building major and minor triads. The same instruments are available for free exploration. See the [Student Workspace design, screenshots and verification](docs/student-workspace/README.md).
 
 ## Run locally
 
@@ -15,7 +15,7 @@ npm run dev
 | --- | --- |
 | [Courses](http://localhost:5173/) | Open the course and resume an individual lesson |
 | [Pilot](http://localhost:5173/courses/major-minor-triads-pilot) | All ten approved lessons with progress by content revision |
-| [Playground](http://localhost:5173/student/playground) | Piano, fretboard, scales, intervals, chords and the Rhythm preview |
+| [Playground](http://localhost:5173/student/playground) | Piano, fretboard, scales, intervals and chords. Rhythm is in development. |
 | [About](http://localhost:5173/about) | The author's note |
 | [Earlier Pilot export](http://localhost:5173/research.html) | Recover the original study record on its original origin and browser profile |
 
