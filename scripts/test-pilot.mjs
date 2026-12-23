@@ -187,7 +187,14 @@ async function courseRun(page, russian, { open, readLearner, shot }) {
   }
 
   assert.equal(completed.size, 10);
+  const review = page.getByRole('link', { name: label('Review course', 'Повторить курс'), exact: true });
+  assert.equal(await review.getAttribute('href'), path(lessons[0]));
   await capture('17-complete-pilot');
+  await page.getByRole('link', { name: label('Back to courses', 'К списку курсов'), exact: true }).click();
+  await heading(label('Courses', 'Курсы'));
+  assert.equal(await page.getByRole('progressbar').getAttribute('value'), '10');
+  await page.goBack();
+  await overview();
   const record = await readLearner(page);
   for (const lesson of lessons) {
     const session = record.sessions[key(lesson)];

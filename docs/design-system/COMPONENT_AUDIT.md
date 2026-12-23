@@ -9,7 +9,7 @@ All public entries below are under `@nota/ui-kit`. Storybook loads the same code
 | [instruments](../../packages/ui-kit/src/instruments) | PianoRoll, GuitarFretboard, InstrumentViewport and RhythmPad. See [instrument contracts](INSTRUMENTS.md). The [Rhythm Playground](RHYTHM_PLAYGROUND.md) prototype has a dedicated instrument entry point. |
 | [theory](../../packages/ui-kit/src/theory) | TheoryExplainer exposes topic or interval structure, playback frames, completion and cancellation. |
 | [learning](../../packages/ui-kit/src/learning) | LearningBlock consumes exercise data and state. The block catalog and JSON editor use isolated examples. |
-| [patterns](../../packages/ui-kit/src/patterns) | CourseTile, CourseDetails, LessonList, PlaygroundTile, PlaygroundDetails and WorkspaceNavigation accept route and status data from their host. |
+| [patterns](../../packages/ui-kit/src/patterns) | CourseCatalog, CourseTile, CourseDetails, LessonList, PlaygroundTile, PlaygroundDetails and WorkspaceNavigation accept route and status data from their host. See [workspace examples](../student-workspace/README.md). |
 | [sound](../../packages/ui-kit/src/sound) | Sound scope and optional specimen provider. The platform service owns playback. |
 | [locale](../../packages/ui-kit/src/locale.tsx) | Immutable formatting contexts for English, Russian and Spanish with letter or solfege spelling. |
 | [theme.css](../../packages/ui-kit/src/theme/index.css) | Tokens, fonts, instrument geometry, materials, transitions and state styling. |

@@ -95,6 +95,11 @@
   color: var(--nota-text-muted);
 }
 
+:where(.nota-components[data-nota-theme='light']) {
+  --nk-readout-text: var(--nota-text);
+  --nk-toggle-hover: var(--nota-accent-text);
+}
+
 :where(.nota-components[data-nota-theme='light']) .nk-switch-copy strong {
   color: var(--nota-text);
 }

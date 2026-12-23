@@ -148,6 +148,14 @@
   box-shadow: inset 0 2px 4px #000a,0 1px 0 #70839277;
 }
 
+/* A host with long four-option labels may opt into two rows at narrow widths. */
+@container responsive-segments (max-width: 22rem) {
+  :where(.nota-components) .nk-segments:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(var(--nk-hit), 1fr));
+  }
+}
+
 :where(.nota-components) .nk-segment {
   position: relative;
   display: flex;
@@ -281,7 +289,7 @@
 
 :where(.nota-components) .nk-value {
   font: calc(20px * var(--nk-scale)) var(--mono);
-  color: #ead8b8;
+  color: var(--nk-readout-text, #ead8b8);
   letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -662,7 +670,7 @@
     box-shadow: inset 0 1px #f8dfaa44,0 0 15px #e9b86b2d,0 3px 3px #101c2577;
   }
   :where(.nota-components) .nk-switch:hover:not(:disabled) .nk-switch-body { box-shadow: inset 0 2px 3px #0008,0 0 0 1px #e5c38588,0 0 13px #e5b56b33; }
-  :where(.nota-components) .nk-switch:hover:not(:disabled) .nk-switch-copy strong { color: #f2dfbb; }
+  :where(.nota-components) .nk-switch:hover:not(:disabled) .nk-switch-copy strong { color: var(--nk-toggle-hover, #f2dfbb); }
   :where(.nota-components) .nk-knob:hover:not([aria-disabled=true]) .nk-knob-well { box-shadow: 0 3px 5px #000a,0 0 0 2px #ddbd7e77,0 0 20px #e2b26b2b; }
   :where(.nota-components) .nk-fader:hover:not([aria-disabled=true]) .nk-fader-thumb {
     box-shadow: inset 0 1px #fff8,0 0 0 1px #f2d297aa,0 0 15px #ecbe7077,0 3px 4px #0009;

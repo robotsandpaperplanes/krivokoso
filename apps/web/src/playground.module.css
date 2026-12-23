@@ -45,13 +45,14 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: var(--nk-gap-controls);
-  flex: 1 1 16rem;
+  flex: 1 1 19rem;
   min-inline-size: 0;
   max-inline-size: 28rem;
   padding-block: 4px;
 }
 
-.details > nota-segments { inline-size: 100%; }
+.quality { container: responsive-segments / inline-size; inline-size: 100%; }
+.summary { font-variant-numeric: tabular-nums; }
 
 .dial,
 .summary {
@@ -70,3 +71,14 @@
 
 .heading { margin: 0; font: var(--nota-type-heading); }
 .plans { margin: 0; color: var(--nota-text-muted); }
+
+@container practice (max-width: 26rem) {
+  .panel { padding: var(--nota-space-3) var(--nota-space-2); }
+  .stage { padding: var(--nota-space-1); }
+  .toolbar,
+  .pattern { gap: var(--nota-space-2); }
+  .pattern {
+    margin-block-start: var(--nota-space-2);
+    padding-block-start: var(--nota-space-2);
+  }
+}
