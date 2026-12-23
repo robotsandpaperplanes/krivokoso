@@ -64,8 +64,13 @@ export const PracticeRound: Story = {
     await userEvent.click(start);
     await expect(args.onAudioUnlock).toHaveBeenCalledTimes(1);
     await expect(stop).toBeEnabled();
+    const widget = start.closest('nota-rhythm-pad')!;
+    const readout = widget.querySelector('.nk-tempo')!;
+    widget.setAttribute('tempo', '120');
+    await expect(readout).toHaveTextContent(String(args.tempo));
     await userEvent.click(stop);
     await expect(stop).toBeDisabled();
+    await expect(readout).toHaveTextContent('120');
   },
 };
 

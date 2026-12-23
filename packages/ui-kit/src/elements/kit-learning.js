@@ -15,7 +15,7 @@ class NotaRhythmPad extends NotaControl {
     <div class="nk-beat-results" aria-label="Eight practice beats">${Array.from({length:8},(_,i)=>`<span aria-label="Beat ${i+1}, waiting">${i+1}</span>`).join('')}</div>
     <div class="nk-widget-actions">${actionButton({label:'▶ Start 8 beats',action:'start'})}${actionButton({label:'■ Stop',action:'stop',secondary:true,disabled:true})}</div>
     <p class="nk-widget-hint">Four clicks to count in. Then tap on each click.<br>Use the tempo selector above to change the pace.</p>`;}
-  sync(){if(!this.controller)return;this.querySelector('.nk-tempo').textContent=this.tempo;this.querySelectorAll('button').forEach(b=>b.disabled=this.disabled);this.querySelector('[data-action=stop]').disabled=this.disabled||!this.running;if(this.disabled&&this.running)this.stop();}
+  sync(){if(!this.controller)return;this.querySelector('.nk-tempo').textContent=this.running?this.roundTempo:this.tempo;this.querySelectorAll('button').forEach(b=>b.disabled=this.disabled);this.querySelector('[data-action=stop]').disabled=this.disabled||!this.running;if(this.disabled&&this.running)this.stop();}
   localize(){this.sync();this.refreshCopy();this.querySelector('.nk-rhythm-pad').setAttribute('aria-description',this.notaLocale.text('CLICK · TOUCH · SPACE'));this.querySelectorAll('.nk-beat-results span').forEach((el,i)=>el.setAttribute('aria-label',this.notaLocale.text('Beat {n}, {timing}',{n:i+1,timing:this.notaLocale.text({'on-time':'On time',early:'Early',late:'Late',missed:'missed'}[el.dataset.result]||'waiting')})));}
   later(fn,delay){const timer=setTimeout(()=>{this.timers.delete(timer);fn();},Math.max(0,delay));this.timers.add(timer);}
   bind(){
@@ -34,7 +34,8 @@ class NotaRhythmPad extends NotaControl {
   start(){
     if(this.disabled)return;this.stop(false);this.clearFeedback();this.hits.clear();this.running=true;
     this.emit('audio-unlock',{});
-    this.period=60000/this.tempo;this.origin=performance.now()+200;this.practiceStart=this.origin+this.period*4;this.nextBeat=0;
+    this.roundTempo=this.tempo;this.querySelector('.nk-tempo').textContent=this.roundTempo;
+    this.period=60000/this.roundTempo;this.origin=performance.now()+200;this.practiceStart=this.origin+this.period*4;this.nextBeat=0;
     this.say('[data-action=start]','↺ Restart');this.querySelector('[data-action=stop]').disabled=false;
     this.say('.nk-session-label','COUNT IN');this.say('.nk-rhythm-result','Listen to four clicks, then join in.');
     this.querySelectorAll('.nk-beat-results span').forEach((el,i)=>{el.textContent=i+1;el.dataset.result='';el.setAttribute('aria-label',this.notaLocale.text('Beat {n}, {timing}',{n:i+1,timing:this.notaLocale.text('waiting')}));});
@@ -76,6 +77,7 @@ class NotaRhythmPad extends NotaControl {
   }
   stop(announce=true){
     clearInterval(this.scheduler);this.timers.forEach(clearTimeout);this.timers.clear();this.running=false;
+    const tempo=this.querySelector('.nk-tempo');if(tempo)tempo.textContent=this.tempo;
     this.querySelectorAll('.lit,.is-pulsing,.is-held').forEach(el=>el.classList.remove('lit','is-pulsing','is-held'));
     const stop=this.querySelector('[data-action=stop]');if(stop)stop.disabled=true;
     const start=this.querySelector('[data-action=start]');if(start)this.say('[data-action=start]','▶ Start 8 beats');

@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { PlaygroundDetails } from '../../patterns';
 import { Button } from '../../primitives';
-import { InteractionSoundProvider } from '../../sound';
+import { InteractionSoundScope } from '../../sound';
+import { useScopedAudio } from '../../sound/scopedAudio';
 import { GuitarFretboard, InstrumentViewport, PianoRoll } from '../Instrument';
 import { RhythmPlayground, type RhythmPlaygroundProps } from './RhythmPlayground';
+import type { RhythmAudio } from './useRhythmPlayback';
 import type { TimingExample } from './rhythmModel';
 import { useRhythmCopy } from './rhythmCopy';
 import styles from './Rhythm.module.css';
@@ -23,20 +25,39 @@ const EXAMPLE: TimingExample = {
   extraTapsMs: [2260],
 };
 
-function WithControlSound(args: RhythmPlaygroundProps) {
+type StoryProps = Omit<RhythmPlaygroundProps, 'audio'>;
+
+function useStoryAudio(feedback: boolean) {
+  const service = useScopedAudio({ muted: false, volume: 65, feedback });
+  return useMemo(() => ({
+    rhythm: {
+      startRhythm: config => service.current!.startRhythm(config),
+      drum: () => service.current?.drum(),
+    } satisfies RhythmAudio,
+    sound: {
+      play: (...args: Parameters<NonNullable<typeof service.current>['cue']>) => service.current?.cue(...args),
+      noteOn: (...args: Parameters<NonNullable<typeof service.current>['noteOn']>) => service.current?.noteOn(...args),
+      noteOff: ({ voiceId }: { voiceId: string }) => service.current?.noteOff(voiceId),
+    },
+  }), [service]);
+}
+
+function WithControlSound(args: StoryProps) {
   const copy = useRhythmCopy();
   const [sound, setSound] = useState(false);
-  return <InteractionSoundProvider enabled={sound}>
-    <RhythmPlayground {...args} />
+  const audio = useStoryAudio(sound);
+  return <InteractionSoundScope sound={audio.sound}>
+    <RhythmPlayground {...args} audio={audio.rhythm} />
     <div className={styles.storySound}>
       <Button label={copy.cues} toggle selected={sound} tone="dark" icon="sound"
         disabled={args.disabled} onActivate={({ selected }) => setSound(selected)} />
     </div>
-  </InteractionSoundProvider>;
+  </InteractionSoundScope>;
 }
 
 function SwitchingWorkspace() {
   const [activeId, setActiveId] = useState('rhythm');
+  const audio = useStoryAudio(false);
   const copy = useRhythmCopy();
   const instruments = [
     { id: 'piano-roll', href: '#piano-roll', label: copy.piano },
@@ -53,9 +74,9 @@ function SwitchingWorkspace() {
   }}>
     <PlaygroundDetails tool={{ id: activeId, title: active.label, description: '' }} instruments={instruments}>
       <InstrumentViewport label={active.label}>
-        {activeId === 'piano-roll' && <PianoRoll />}
-        {activeId === 'guitar-fretboard' && <GuitarFretboard />}
-        {activeId === 'rhythm' && <RhythmPlayground initialMeter="6/8" withinViewport />}
+        {activeId === 'piano-roll' && <PianoRoll onNoteOn={audio.sound.noteOn} onNoteOff={audio.sound.noteOff} />}
+        {activeId === 'guitar-fretboard' && <GuitarFretboard onNoteOn={audio.sound.noteOn} onNoteOff={audio.sound.noteOff} />}
+        {activeId === 'rhythm' && <RhythmPlayground audio={audio.rhythm} initialMeter="6/8" withinViewport />}
       </InstrumentViewport>
     </PlaygroundDetails>
   </div>;
@@ -63,9 +84,9 @@ function SwitchingWorkspace() {
 
 const meta = {
   title: '04 Musical Instruments/Rhythm Playground',
-  component: RhythmPlayground,
+  component: WithControlSound,
   tags: ['autodocs'],
-  render: (args) => <WithControlSound key={JSON.stringify(args)} {...args} />,
+  render: ({ disabled, ...args }) => <WithControlSound key={JSON.stringify(args)} {...args} disabled={disabled} />,
   args: { initialMeter: '4/4', initialBpm: 96, initialMode: 'sequencer', timingExample: EXAMPLE },
   argTypes: {
     initialBpm: { control: { type: 'number', min: 40, max: 200, step: 1 }, description: 'Initial BPM in the selected meter’s tempo unit.' },
@@ -78,9 +99,9 @@ const meta = {
     withinViewport: { control: false, description: 'The switching host already supplies the shared Instrument Viewport.' },
   },
   parameters: {
-    docs: { description: { component: 'A one-measure instrument prototype. Pulse, transport cursor and attacks are visual. Optional tactile cues use Nota’s scoped sound provider. Tap-along counts input events and shows a separate fixed timing example.' } },
+    docs: { description: { component: 'A one-measure instrument with audio-clock playback, editable beat grouping, accents and joined durations. Tap-along compares timestamped input with the audible pattern. The sample is labeled separately and is replaced when practice begins.' } },
   },
-} satisfies Meta<typeof RhythmPlayground>;
+} satisfies Meta<StoryProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

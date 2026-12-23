@@ -118,7 +118,7 @@ async function open(page, id, { manager = false, globals, mode = 'story' } = {})
   const response = await page.goto(url.href, { waitUntil: 'domcontentloaded' });
   assert.equal(response?.status(), 200, url.href);
   const canvas = manager ? page.frameLocator('#storybook-preview-iframe') : page;
-  await canvas.locator('.nota-theme').first().waitFor();
+  await canvas.locator('.nota-theme').first().waitFor({ timeout: manager ? 25_000 : timeout });
   return canvas;
 }
 

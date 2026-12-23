@@ -71,9 +71,13 @@ export async function checkPlayground(page, open) {
   assert.deepEqual(await highlights(), []);
   await page.goBack();
   await heading('Playground');
-  assert.equal(await page.getByRole('link', { name: /Rhythm/ }).count(), 0);
-  await page.getByRole('article').getByText('In development').waitFor();
-  await open(page, '/student/playground/rhythm');
-  await heading('Rhythm tools are in development.');
+  await page.getByRole('link', { name: /Rhythm/ }).click();
+  await heading('Rhythm Playground');
+  await role('link', 'Piano Roll').press('Enter');
+  await page.locator('nota-piano').waitFor();
+  await role('link', 'Rhythm').press('Enter');
+  assert(await role('link', 'Rhythm').evaluate(link => link === document.activeElement));
+  assert.equal(await role('link', 'Rhythm').getAttribute('aria-current'), 'page');
+  await heading('Rhythm Playground');
   await fits();
 }

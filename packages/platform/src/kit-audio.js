@@ -1,6 +1,7 @@
 import { kitFrequency } from '@nota/core/music';
 
 export class KitAudio {
+  /** @type {AudioContext | null} */
   context = null;
   muted = false;
   feedback = true;
@@ -8,11 +9,11 @@ export class KitAudio {
   tone = 0.6;
   voices = new Map();
   releasing = new Set();
-  previewTimers = new Map();
+  previews = new Set();
+  soundingPreviews = new Set();
   percussion = new Set();
   effects = new Set();
   resumePending = null;
-  serial = 0;
   lastEffect = -Infinity;
 
   constructor(onState) {
@@ -104,13 +105,26 @@ export class KitAudio {
     if (this.muted || this.context?.state !== 'running') return;
     this.endNote(id);
     if (this.voices.size >= 32) this.endNote(this.voices.keys().next().value);
-    const c = this.context, now = c.currentTime;
+    const voice = this.createNoteVoice(midi, timbre, this.context.currentTime);
+    voice.timer = setTimeout(() => this.dispose(id, voice), 7200);
+    this.voices.set(id, voice);
+    this.notifyVoices();
+  }
+
+  createNoteVoice(midi, timbre, now, releaseAt = null) {
+    const c = this.context;
     const decay = timbre === 'guitar' ? 0.24 : 0.45;
     const gain = c.createGain();
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.21, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.065, now + decay);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 7);
+    const limits = [[0.21, 0.008], [0.065, decay], [0.0001, 7]];
+    const stopAt = releaseAt === null ? now + 7.1 : releaseAt + 0.18;
+    for (const [level, offset] of limits) {
+      if (releaseAt === null || now + offset < releaseAt) gain.gain.exponentialRampToValueAtTime(level, now + offset);
+    }
+    if (releaseAt !== null) {
+      gain.gain.exponentialRampToValueAtTime(this.noteLevel(releaseAt - now, decay), releaseAt);
+      gain.gain.exponentialRampToValueAtTime(0.0001, releaseAt + 0.16);
+    }
     gain.connect(this.filter);
     const harmonics = timbre === 'guitar' ? [1, 0.45, 0.24, 0.12, 0.05] : [1, 0.3, 0.09, 0.025];
     const nodes = [];
@@ -121,13 +135,17 @@ export class KitAudio {
       partial.gain.value = weight;
       oscillator.connect(partial).connect(gain);
       oscillator.start(now);
-      oscillator.stop(now + 7.1);
+      oscillator.stop(stopAt);
       nodes.push(oscillator, partial);
     });
-    const voice = { id, midi, gain, nodes, start: now, decay, timer: null };
-    voice.timer = setTimeout(() => this.dispose(id, voice), 7200);
-    this.voices.set(id, voice);
-    this.notifyVoices();
+    return { midi, gain, nodes, start: now, decay, timer: null };
+  }
+
+  noteLevel(elapsed, decay) {
+    const [from, to, start, end] = elapsed < 0.008 ? [0.0001, 0.21, 0, 0.008]
+      : elapsed < decay ? [0.21, 0.065, 0.008, decay]
+      : [0.065, 0.0001, decay, 7];
+    return from * (to / from) ** Math.min(1, (elapsed - start) / (end - start));
   }
 
   endNote(id) {
@@ -141,12 +159,8 @@ export class KitAudio {
     if (typeof envelope.cancelAndHoldAtTime === 'function') envelope.cancelAndHoldAtTime(now);
     else {
       const elapsed = Math.max(0, now - voice.start);
-      const [from, to, start, end] = elapsed < 0.008 ? [0.0001, 0.21, 0, 0.008]
-        : elapsed < voice.decay ? [0.21, 0.065, 0.008, voice.decay]
-        : [0.065, 0.0001, voice.decay, 7];
-      const level = from * (to / from) ** Math.min(1, (elapsed - start) / (end - start));
       envelope.cancelScheduledValues(now);
-      envelope.setValueAtTime(level, now);
+      envelope.setValueAtTime(this.noteLevel(elapsed, voice.decay), now);
     }
     envelope.exponentialRampToValueAtTime(0.0001, now + 0.16);
     this.releasing.add(voice);
@@ -161,15 +175,29 @@ export class KitAudio {
     voice.gain.disconnect();
   }
 
-  note(midi, timbre = 'piano', duration = 500) {
-    const id = `preview-${++this.serial}`;
-    this.startNote(midi, timbre, id);
-    if (!this.voices.has(id)) return;
-    const timer = setTimeout(() => {
-      this.previewTimers.delete(id);
-      this.endNote(id);
-    }, duration);
-    this.previewTimers.set(id, timer);
+  previewNote(midi, timbre, start, duration, delay) {
+    if (this.muted || this.context?.state !== 'running') return;
+    const voice = this.createNoteVoice(midi, timbre, start, start + duration / 1000);
+    const show = () => {
+      this.soundingPreviews.add(voice);
+      this.notifyVoices();
+    };
+    const hide = () => {
+      if (this.soundingPreviews.delete(voice)) this.notifyVoices();
+    };
+    const cancel = () => {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+      clearTimeout(cleanupTimer);
+      hide();
+      this.dispose(undefined, voice);
+      this.previews.delete(cancel);
+    };
+    const showTimer = delay ? setTimeout(show, delay) : undefined;
+    if (!delay) show();
+    const hideTimer = setTimeout(hide, delay + duration);
+    const cleanupTimer = setTimeout(cancel, delay + duration + 200);
+    this.previews.add(cancel);
   }
 
   effect(kind = 'press') {
@@ -192,14 +220,34 @@ export class KitAudio {
 
   beat(accent = false, delay = 0) {
     if (this.muted || !this.ensure()) return;
-    const c = this.context, now = c.currentTime + Math.max(0,delay);
+    this.rhythmClick(this.context.currentTime + Math.max(0, delay), accent ? 3 : 1, this.percussion);
+  }
+
+  rhythmClick(now, accent, owner, level = 1) {
+    const c = this.context;
     const osc = c.createOscillator(), amp = c.createGain();
-    osc.frequency.value = accent ? 1050 : 700;
-    amp.gain.setValueAtTime(0.1, now);
+    osc.frequency.value = {1: 700, 2: 875, 3: 1050}[accent];
+    amp.gain.setValueAtTime(0.1 * level, now);
     amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
     osc.connect(amp).connect(this.master);
-    this.trackSource(this.percussion, osc, amp);
+    this.trackSource(owner, osc, amp);
     osc.start(now); osc.stop(now + 0.05);
+  }
+
+  rhythmNote(now, duration, accent, owner) {
+    const c = this.context, osc = c.createOscillator(), amp = c.createGain();
+    const strength = {1: 0.42, 2: 0.7, 3: 1}[accent];
+    const tail = Math.min(0.045, duration / 3), release = now + duration - tail;
+    osc.frequency.setValueAtTime(155, now);
+    osc.frequency.exponentialRampToValueAtTime(52, now + Math.min(0.13, duration));
+    amp.gain.setValueAtTime(0.36 * strength, now);
+    amp.gain.exponentialRampToValueAtTime(0.022 * strength, Math.min(now + 0.18, release));
+    amp.gain.setValueAtTime(0.022 * strength, release);
+    amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(amp).connect(this.master);
+    this.trackSource(owner, osc, amp);
+    osc.start(now);
+    osc.stop(now + duration);
   }
 
   drum() {
@@ -228,19 +276,15 @@ export class KitAudio {
   }
 
   stopAll() {
-    this.previewTimers.forEach(clearTimeout);
-    this.previewTimers.clear();
-    for (const voice of this.releasing) this.dispose(voice.id, voice);
+    this.stopPreviews();
+    for (const voice of this.releasing) this.dispose(undefined, voice);
     for (const [id, voice] of this.voices) this.dispose(id, voice);
     for (const cancel of this.percussion) cancel();
     this.notifyVoices();
   }
 
   stopPreviews() {
-    this.previewTimers.forEach(clearTimeout);
-    this.previewTimers.clear();
-    for (const voice of this.releasing) if (String(voice.id).startsWith('preview-')) this.dispose(voice.id, voice);
-    for (const [id, voice] of this.voices) if (String(id).startsWith('preview-')) this.dispose(id, voice);
+    for (const cancel of this.previews) cancel();
   }
 
   close() {
@@ -260,6 +304,10 @@ export class KitAudio {
 
   notifyVoices(){
     if(this.notificationPending)return;this.notificationPending=true;
-    queueMicrotask(()=>{this.notificationPending=false;window.dispatchEvent(new CustomEvent('nota-audio-notes',{detail:{notes:[...this.voices.values()].map(voice=>voice.midi)}}));});
+    queueMicrotask(()=>{
+      this.notificationPending=false;
+      const notes=[...this.voices.values(),...this.soundingPreviews].map(voice=>voice.midi);
+      window.dispatchEvent(new CustomEvent('nota-audio-notes',{detail:{notes}}));
+    });
   }
 }

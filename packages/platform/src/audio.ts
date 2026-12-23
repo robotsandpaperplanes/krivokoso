@@ -1,4 +1,7 @@
 import { KitAudio } from './kit-audio.js';
+import type { RhythmRunConfig } from '@nota/core/rhythm';
+import { createRhythmTransport, type RhythmRun } from './rhythm-transport.ts';
+export type { RhythmRun, RhythmSnapshot, RhythmStatus } from './rhythm-transport.ts';
 
 export type AudioCue = 'press' | 'switch' | 'detent';
 export type Timbre = 'piano' | 'guitar';
@@ -21,6 +24,8 @@ export interface AudioService {
   noteOn(note: VoiceRequest): void;
   noteOff(voiceId: string): void;
   play(request: PlaybackRequest): void;
+  startRhythm(config: RhythmRunConfig): RhythmRun;
+  drum(): void;
   stopPreview(): void;
   stop(): void;
   dispose(): void;
@@ -31,7 +36,6 @@ export interface BrowserAudioService extends AudioService {
   getState(): AudioState;
   subscribe(listener: () => void): () => void;
   beat(accent: boolean, delaySeconds: number): void;
-  drum(): void;
 }
 
 /** A host owns one service and calls stop when playback leaves its page. */
@@ -39,13 +43,13 @@ export function createBrowserAudio(initial: AudioSettings): BrowserAudioService 
   let engine: KitAudio | undefined;
   let settings = initial;
   let disposed = false;
-  const scheduled = new Set<ReturnType<typeof setTimeout>>();
   const lifecycle = new AbortController();
   let state: AudioState = 'idle';
   const listeners = new Set<() => void>();
   const pendingVoices = new Map<string, VoiceRequest>();
   let pendingPreview: PlaybackRequest | undefined;
   let pendingCue: AudioCue | undefined;
+  let rhythm: ReturnType<typeof createRhythmTransport> | undefined;
 
   function onState(next: AudioState) {
     if (state === next || disposed) return;
@@ -57,7 +61,10 @@ export function createBrowserAudio(initial: AudioSettings): BrowserAudioService 
       pendingVoices.clear();
       if (pendingPreview) schedule(engine, pendingPreview);
       pendingPreview = undefined;
+      rhythm?.begin(engine);
     } else if (next === 'failed' || next === 'interrupted') {
+      if (next === 'failed') rhythm?.unavailable();
+      else rhythm?.interrupt();
       stop();
     }
     listeners.forEach(listener => listener());
@@ -86,35 +93,26 @@ export function createBrowserAudio(initial: AudioSettings): BrowserAudioService 
     return engine;
   }
 
-  function clearSchedule() {
-    pendingPreview = undefined;
-    scheduled.forEach(clearTimeout);
-    scheduled.clear();
-  }
-
   function stopPreview() {
-    clearSchedule();
+    pendingPreview = undefined;
     engine?.stopPreviews();
   }
 
   function stop() {
-    clearSchedule();
+    pendingPreview = undefined;
+    rhythm?.handle.stop();
+    rhythm = undefined;
     pendingVoices.clear();
     pendingCue = undefined;
     engine?.stopAll();
   }
 
   function schedule(audio: KitAudio, { notes, pattern, durationMs, spacingMs = durationMs, timbre = 'piano' }: PlaybackRequest) {
+    if (!audio.context) return;
+    const epoch = audio.context.currentTime;
     notes.forEach((midi, index) => {
       const delay = pattern === 'sequence' ? spacingMs * index : 0;
-      if (delay === 0) audio.note(midi, timbre, durationMs);
-      else {
-        const timer = setTimeout(() => {
-          scheduled.delete(timer);
-          audio.note(midi, timbre, durationMs);
-        }, delay);
-        scheduled.add(timer);
-      }
+      audio.previewNote(midi, timbre, epoch + delay / 1000, durationMs, delay);
     });
   }
 
@@ -157,6 +155,15 @@ export function createBrowserAudio(initial: AudioSettings): BrowserAudioService 
       const audio = activate();
       if (audio?.ensure()) schedule(audio, request);
       else if (audio && state === 'requested') pendingPreview = request;
+    },
+    startRhythm(config) {
+      rhythm?.handle.stop();
+      const next = createRhythmTransport(config);
+      rhythm = next;
+      const audio = document.hidden ? undefined : activate();
+      if (audio?.ensure()) next.begin(audio);
+      else if (!audio || state !== 'requested') next.unavailable();
+      return next.handle;
     },
     beat(accent, delaySeconds) { if (engine?.context) engine.beat(accent, delaySeconds); },
     drum() { activate()?.drum(); },

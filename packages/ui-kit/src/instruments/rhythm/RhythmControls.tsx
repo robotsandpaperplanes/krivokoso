@@ -1,8 +1,10 @@
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
+import type { RhythmStatus } from '@nota/platform/audio';
+import type { TapSource } from '@nota/core/rhythm-assessment';
 import { Button, RotaryKnob, Select, SteppedFader } from '../../primitives';
 import { useInteractionSound } from '../../sound';
-import { METER_IDS, TEMPO_MAX, TEMPO_MIN } from './rhythmModel';
-import type { Accent, MeterId, TempoUnit } from './rhythmModel';
+import { groupingOptions, METER_IDS, TEMPO_MAX, TEMPO_MIN } from '@nota/core/rhythm';
+import type { Accent, MeterId, TempoUnit } from '@nota/core/rhythm';
 import { useRhythmCopy } from './rhythmCopy';
 import styles from './Rhythm.module.css';
 
@@ -19,6 +21,22 @@ export function TimeSignatureSelector({ value, onValueChange, disabled }: Enable
     onValueChange={(meter) => {
       const next = METER_IDS.find((id) => id === meter);
       if (next) onValueChange(next);
+    }} />;
+}
+
+export function BeatGroupingSelector({ meter, groups, onGroupsChange, disabled }: EnabledControl & {
+  meter: MeterId;
+  groups: readonly number[];
+  onGroupsChange: (groups: readonly number[]) => void;
+}) {
+  const copy = useRhythmCopy();
+  const options = groupingOptions(meter);
+  if (options.length < 2) return null;
+  return <Select label={copy.grouping} value={groups.join('+')} disabled={disabled}
+    options={options.map(value => ({ value: value.join('+'), label: value.join(' + ') }))}
+    onValueChange={(selected) => {
+      const next = options.find(option => option.join('+') === selected);
+      if (next) onGroupsChange(next);
     }} />;
 }
 
@@ -71,8 +89,9 @@ export function StepGroupingConnector({ step, joined, disabled, onJoinedChange }
     }}><span aria-hidden="true" /></button>;
 }
 
-export function TransportControls({ playing, onPlay, onStop, disabled }: EnabledControl & {
-  playing: boolean;
+export function TransportControls({ status, countingIn, onPlay, onStop, disabled }: EnabledControl & {
+  status: RhythmStatus;
+  countingIn?: boolean;
   onPlay: () => void;
   onStop: () => void;
 }) {
@@ -80,34 +99,75 @@ export function TransportControls({ playing, onPlay, onStop, disabled }: Enabled
   return <div className={styles.transport} role="group" aria-label={copy.transport}>
     <Button label={copy.play} tone="ivory" disabled={disabled} onActivate={onPlay} />
     <Button label={copy.stop} icon="stop" tone="dark" disabled={disabled} onActivate={onStop} />
-    <span className={styles.transportState} data-playing={playing} role="status">
-      <span aria-hidden="true" />{copy.visual} · {playing ? copy.playing : copy.stopped}
+    <span className={styles.transportState} data-playing={status === 'playing'} data-rhythm-status={status} role="status">
+      <span aria-hidden="true" />{countingIn ? copy.countIn : copy[status]}
     </span>
   </div>;
 }
 
+export interface PracticeInput {
+  timestampMs: number;
+  source: TapSource;
+}
+
 export function PracticePad({ count, onTap, disabled }: EnabledControl & {
   count: number;
-  onTap: () => void;
+  onTap: (input: PracticeInput) => void;
 }) {
   const copy = useRhythmCopy();
   const sound = useInteractionSound();
   const hint = useId();
+  const [keyHeld, setKeyHeld] = useState(false);
+  const strike = useRef<{ id: number; timestamp: number } | undefined>(undefined);
+  function tap(timestamp: number, source: TapSource) {
+    sound.play('press');
+    onTap({ timestampMs: timestamp > performance.timeOrigin ? timestamp - performance.timeOrigin : timestamp, source });
+  }
   return <div className={styles.practice}>
     <button type="button" className={styles.pad} aria-label={`${copy.pad} · ${copy.tap}`} aria-describedby={hint}
-      disabled={disabled} onKeyDown={(event) => {
-        if ((event.key === ' ' || event.key === 'Enter') && event.repeat) event.preventDefault();
+      disabled={disabled} data-key-held={keyHeld && !disabled}
+      onPointerDown={(event) => {
+        if (event.button === 0 && event.isPrimary && !disabled) {
+          strike.current = { id: event.pointerId, timestamp: event.timeStamp };
+        }
       }}
-      onClick={() => {
-        sound.play('press');
-        onTap();
+      onPointerUp={(event) => {
+        const pending = strike.current;
+        if (!pending || pending.id !== event.pointerId) return;
+        strike.current = undefined;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (!disabled && event.clientX >= bounds.left && event.clientX <= bounds.right &&
+            event.clientY >= bounds.top && event.clientY <= bounds.bottom) tap(pending.timestamp, 'pointer');
+      }}
+      onPointerCancel={() => { strike.current = undefined; }}
+      onPointerLeave={() => { strike.current = undefined; }}
+      onKeyDown={(event) => {
+        if ((event.key !== ' ' && event.key !== 'Enter') || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        if (!event.repeat && !disabled) {
+          setKeyHeld(true);
+          tap(event.timeStamp, 'keyboard');
+        }
+      }}
+      onKeyUp={(event) => {
+        if (event.key === ' ' || event.key === 'Enter') {
+          event.preventDefault();
+          setKeyHeld(false);
+        }
+      }}
+      onBlur={() => { strike.current = undefined; setKeyHeld(false); }}
+      onClick={(event) => {
+        // Assistive technology may activate a button without a pointer or a key event.
+        if (!disabled && event.detail === 0 && !(event.nativeEvent as PointerEvent).pointerType) {
+          tap(event.timeStamp, 'keyboard');
+        }
       }}>
       <span aria-hidden="true" className={styles.padMark}>●</span>
       {copy.tap}
     </button>
     <div className={styles.practiceCopy}>
       <span id={hint}>{copy.padHelp}</span>
-      <output>{copy.taps(count)}</output>
+      <output aria-live="off">{copy.taps(count)}</output>
     </div>
   </div>;
 }

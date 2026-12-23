@@ -3,6 +3,7 @@ import { patternNotes } from '@nota/core/patterns';
 import type { AudioService } from '@nota/platform/audio';
 import type { Preferences } from '@nota/platform/learner';
 import { GuitarFretboard, InstrumentViewport, PianoRoll } from '@nota/ui-kit/instruments';
+import { RhythmPlayground } from '@nota/ui-kit/instruments/rhythm';
 import { useNotaLocale } from '@nota/ui-kit/locale';
 import { PlaygroundDetails, PlaygroundTile } from '@nota/ui-kit/patterns';
 import { Button, RotaryKnob, SegmentedControl, Switch } from '@nota/ui-kit/primitives';
@@ -46,8 +47,6 @@ const copy = {
     root: 'Root note', scaleType: 'Scale type', chordType: 'Chord type', major: 'Major', minor: 'Minor',
     naturalMinor: 'Natural minor', diminished: 'Diminished', augmented: 'Augmented',
     listen: 'Listen', reset: 'Reset',
-    unavailable: 'In development', rhythmStatus: 'Rhythm tools are in development.',
-    rhythmPlans: 'Planned tools include a metronome, beat subdivisions, and percussion pads.',
   },
   ru: {
     title: 'Практика', back: 'Назад · Практика', missing: 'Инструмент не найден.',
@@ -55,8 +54,6 @@ const copy = {
     root: 'Основной тон', scaleType: 'Вид гаммы', chordType: 'Вид аккорда', major: 'Мажор', minor: 'Минор',
     naturalMinor: 'Натуральный минор', diminished: 'Уменьш.', augmented: 'Увелич.',
     listen: 'Слушать', reset: 'Сбросить',
-    unavailable: 'В разработке', rhythmStatus: 'Инструменты для работы с ритмом в разработке.',
-    rhythmPlans: 'Планируем добавить метроном, деление долей и ударные пэды.',
   },
   es: {
     title: 'Exploración', back: 'Volver a Exploración', missing: 'Instrumento no encontrado.',
@@ -64,8 +61,6 @@ const copy = {
     root: 'Nota fundamental', scaleType: 'Tipo de escala', chordType: 'Tipo de acorde', major: 'Mayor', minor: 'Menor',
     naturalMinor: 'Menor natural', diminished: 'Disminuido', augmented: 'Aumentado',
     listen: 'Escuchar', reset: 'Restablecer',
-    unavailable: 'En desarrollo', rhythmStatus: 'Las herramientas de ritmo están en desarrollo.',
-    rhythmPlans: 'Se prevén un metrónomo, subdivisiones del pulso y pads de percusión.',
   },
 };
 
@@ -77,6 +72,7 @@ interface PlaygroundProps {
 }
 
 export function playgroundBackLabel(language: Preferences['language']) { return copy[language].back; }
+export function isPlaygroundInstrument(id: string | undefined) { return tools.some(tool => tool.id === id); }
 
 export function playgroundTitle(id: string | undefined, language: Preferences['language']) {
   return tools.find(tool => tool.id === id)?.title[language] ?? copy[language].title;
@@ -86,38 +82,34 @@ export function Playground({ id, audio, preferences, onLabelsChange }: Playgroun
   const language = preferences.language;
   const labels = copy[language];
   const tool = tools.find(item => item.id === id);
-  const instruments = tools.filter(item => item.id !== 'rhythm').map(item => ({
+  const instruments = tools.map(item => ({
     id: item.id, href: playgroundUrl + '/' + item.id, label: item.title[language],
   }));
   if (!tool) return <>
     <h1 className="workspace-heading" tabIndex={-1}>{labels.title}</h1>
     {id && <p role="status">{labels.missing}</p>}
     <div className="workspace-catalog"><div className="workspace-grid workspace-grid--playground">
-      {tools.map(item => item.id === 'rhythm'
-        ? <PlaygroundTile key={item.id} tool={item} unavailable={labels.unavailable} />
-        : <PlaygroundTile key={item.id} tool={item} href={playgroundUrl + '/' + item.id} />)}
+      {tools.map(item => <PlaygroundTile key={item.id} tool={item} href={playgroundUrl + '/' + item.id} />)}
     </div></div>
   </>;
 
   // Keep the instrument host mounted across history changes so the selected
   // pattern and the focused link survive while the outgoing voices release.
-  const rhythm = tool.id === 'rhythm';
-  return <PlaygroundDetails tool={tool} instruments={rhythm ? undefined : instruments}>
-    {rhythm ? <div className={styles.rhythm}>
-      <h2 className={styles.heading}>{labels.rhythmStatus}</h2>
-      <p className={styles.plans}>{labels.rhythmPlans}</p>
-    </div> : <FreeInstrument piano={tool.id === 'piano-roll'} title={tool.title[language]}
-      audio={audio} preferences={preferences} onLabelsChange={onLabelsChange} />}
+  return <PlaygroundDetails tool={tool} instruments={instruments}>
+    <InstrumentWorkspace id={tool.id} title={tool.title[language]}
+      audio={audio} preferences={preferences} onLabelsChange={onLabelsChange} />
   </PlaygroundDetails>;
 }
 
 const defaults = { mode: 'free', root: 0, scale: 'major', chord: 'major', interval: 7 };
 
-function FreeInstrument({ piano, title, audio, preferences, onLabelsChange }:
-  Omit<PlaygroundProps, 'id'> & { piano: boolean; title: string }) {
+function InstrumentWorkspace({ id, title, audio, preferences, onLabelsChange }:
+  PlaygroundProps & { title: string }) {
   const labels = copy[preferences.language];
   const locale = useNotaLocale();
   const [selection, setSelection] = useState(defaults);
+  const piano = id === 'piano-roll';
+  const rhythm = id === 'rhythm';
   const { mode, root, scale, chord, interval } = selection;
   const Instrument = piano ? PianoRoll : GuitarFretboard;
   const baseNote = piano ? 60 : 48;
@@ -143,7 +135,7 @@ function FreeInstrument({ piano, title, audio, preferences, onLabelsChange }:
   }
 
   return <>
-    <div className={styles.panel} role="group" aria-label={locale.text('Instrument controls')}>
+    {!rhythm && <div className={styles.panel} role="group" aria-label={locale.text('Instrument controls')}>
       <div className={styles.toolbar}>
         <div className={styles.mode}>
           <SegmentedControl label={labels.structure} options={options('free', 'scale', 'chord', 'interval')}
@@ -174,11 +166,12 @@ function FreeInstrument({ piano, title, audio, preferences, onLabelsChange }:
           <Button label={labels.listen} icon="play" tone="amber" onActivate={listen} />
         </div>
       </div>}
-    </div>
-    <div className={styles.stage}>
+    </div>}
+    <div className={rhythm ? undefined : styles.stage}>
       <InstrumentViewport label={title}>
-        <Instrument labels={preferences.labels ?? true} highlightedPitches={notes} matchPitchClass={mode !== 'interval'}
-          onNoteOn={audio.noteOn} onNoteOff={({ voiceId }) => audio.noteOff(voiceId)} />
+        {rhythm ? <RhythmPlayground audio={audio} withinViewport /> :
+          <Instrument labels={preferences.labels ?? true} highlightedPitches={notes} matchPitchClass={mode !== 'interval'}
+            onNoteOn={audio.noteOn} onNoteOff={({ voiceId }) => audio.noteOff(voiceId)} />}
       </InstrumentViewport>
     </div>
   </>;
