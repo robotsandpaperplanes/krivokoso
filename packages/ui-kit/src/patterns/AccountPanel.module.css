@@ -1,0 +1,38 @@
+.panel {
+  display: grid;
+  gap: var(--nota-space-3);
+  min-inline-size: 0;
+  border-block-start: var(--nota-border-width) solid var(--nota-divider);
+  padding-block-start: var(--nota-space-4);
+  color: var(--nota-text);
+  font: var(--nota-type-body);
+}
+
+.title {
+  margin: 0;
+  font: var(--nota-type-heading);
+}
+
+.text, .status, .error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  color: var(--nota-text-muted);
+}
+
+.error {
+  color: var(--nota-error);
+}
+
+.group, .form {
+  display: grid;
+  gap: var(--nota-space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nota-space-2);
+}

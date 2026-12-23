@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { initializeAccount, getAccountState, signIn } from '../src/integrations/account-runtime.js';
-import { accountBuildConfig } from '../src/integrations/account-config.mjs';
+import { accountBuildConfig } from '../src/account/config.mjs';
 import { createExerciseState, submitAnswer } from '../../core/src/exercise-engine.js';
 import { expansionCourses } from '../../../curriculum/unpublished/expansion-content.js';
 import { ExpansionProgress } from '../src/integrations/expansion-progress.js';
