@@ -130,6 +130,7 @@ async function open(page, path) {
 }
 
 async function preferences(page) {
+  await page.bringToFront();
   const dialog = page.getByRole('dialog', exact('Preferences'));
   const trigger = button(page, 'Preferences');
   await until(async () => {
@@ -328,11 +329,15 @@ async function twoDevices(browser, first, user, token) {
   await visible(other.locator('.application[data-nota-theme="dark"]'));
   await second.setOffline(true);
   await Promise.all([submitNotes(first, [60]), submitNotes(other, [64])]);
+  await other.setViewportSize({ width: 390, height: 844 });
   await account(other);
   await visible(panel(other).getByRole('status').filter({ hasText: 'Sync is paused until you’re back online.' }));
+  assert(await other.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    'Offline account status fits a narrow viewport');
   assert.equal(attemptsFor(await cloudRecords(token), distance, 'find-d').some(attempt => attempt.answer[0] === 64), false);
   await second.setOffline(false);
   await synced(other);
+  await other.setViewportSize({ width: 1280, height: 900 });
   const branches = await until(async () => {
     const attempts = attemptsFor(await cloudRecords(token), distance, 'find-d');
     return attempts.length === 2 ? attempts : undefined;

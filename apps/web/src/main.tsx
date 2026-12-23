@@ -192,6 +192,8 @@ function Workspace({ services, auth, authState, preferencesOpen, openPreferences
   ];
   const { audio, repository, account } = services;
   const accountSync = useSyncExternalStore(account?.subscribe ?? subscribeInactive, account?.getStatus ?? (() => undefined));
+  const syncMessage = accountSync?.sync === 'error' ? text('accountSyncError')
+    : accountSync?.sync === 'offline' && accountSync.pending ? text('accountOfflinePending') : undefined;
 
   useEffect(() => {
     if (!account) return;
@@ -271,10 +273,8 @@ function Workspace({ services, auth, authState, preferencesOpen, openPreferences
         <WorkspaceNavigation label={text('workspace')} homeHref={coursesUrl} links={links}
           currentId={currentId} backLabel={backLabel} actions={<>
             <AudioStatus audio={audio} preferences={preferences} playable={!!lesson || playable} />
-            {(accountSync?.sync === 'error' || (accountSync?.sync === 'offline' && accountSync.pending)) &&
-              <Button label={text(accountSync.sync === 'error' ? 'accountSyncError' : 'accountOfflinePending')}
-                tone="dark" onActivate={() => openPreferences(true)} />}
-            <Button label={text('preferences')} tone="dark" onActivate={() => openPreferences(true)} />
+            <Button label={text('preferences')} tone={syncMessage ? 'amber' : 'dark'} onActivate={() => openPreferences(true)} />
+            {accountSync && <span className="account-sync-announcement" role="status">{syncMessage}</span>}
           </>} />
         <main className="workspace" data-page={route.page} id="main" tabIndex={-1} ref={main}>
           <SaveStatus activeLesson={lesson} writer={writer} text={text} onSaved={onSaved} />
