@@ -1,0 +1,350 @@
+.root {
+  container: rhythm / inline-size;
+  max-inline-size: 1120px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  color: var(--nota-text);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--nota-space-3) var(--nota-space-5);
+  margin-block-end: var(--nota-space-4);
+}
+
+.header h1 {
+  margin: 0;
+  font: var(--nota-type-display);
+  letter-spacing: var(--nota-tracking-display);
+}
+
+.mode { flex: 0 1 400px; min-inline-size: 0; }
+
+.panel {
+  background: var(--nota-grain), linear-gradient(165deg, var(--nota-surface-raised), var(--nota-surface));
+  border: 1px solid var(--nota-border);
+  border-radius: var(--nota-radius-md);
+  box-shadow: var(--nota-shadow-raised);
+}
+
+.workbench { display: grid; grid-template-columns: minmax(190px, 0.24fr) minmax(0, 1fr); }
+
+.settings {
+  display: grid;
+  align-content: start;
+  gap: var(--nota-space-4);
+  padding: var(--nota-space-4);
+  min-inline-size: 0;
+  border-inline-end: 1px solid var(--nota-divider);
+}
+
+.tempo {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-inline-size: 0;
+}
+
+.tempo :global(nota-knob) { inline-size: min(100%, 116px); display: block; }
+
+.label {
+  color: var(--nota-text-muted);
+  font: var(--nota-type-label);
+}
+
+.pulse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 28px;
+  color: var(--nota-text-muted);
+  font: var(--nota-type-caption);
+  text-align: center;
+}
+
+.pulseGlyph { font: 1.05rem/1 var(--nota-font-music), serif; color: var(--nota-accent-text); }
+.meterControls { display: grid; align-content: center; gap: var(--nota-space-2); min-inline-size: 0; }
+
+.sequence { min-inline-size: 0; padding: var(--nota-space-4); }
+.measureHeading, .sequenceFoot { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--nota-space-2); }
+.measureHeading { margin-block-end: var(--nota-space-2); }
+.measureHeading h2, .timingHead h2 {
+  margin: 0;
+  font: var(--nota-type-heading);
+  letter-spacing: var(--nota-tracking-heading);
+}
+.measureHeading > span { color: var(--nota-text-muted); font: var(--nota-type-caption); }
+
+.rail {
+  position: relative;
+  overflow-x: auto;
+  background: var(--nota-surface-inset);
+  border: 1px solid var(--nota-divider);
+  border-radius: var(--nota-radius-sm);
+  scrollbar-color: var(--nota-border) var(--nota-surface-inset);
+}
+
+.railContent {
+  --rhythm-step-size: max(72px, calc(var(--nota-target) + 10px));
+  min-inline-size: calc(var(--rhythm-units) * var(--rhythm-step-size) + 16px);
+  padding: 8px;
+}
+
+.groups, .steps, .stave {
+  display: grid;
+  grid-template-columns: repeat(var(--rhythm-units), minmax(0, 1fr));
+}
+
+.groups {
+  gap: 0;
+  margin-block-end: 4px;
+}
+
+.group {
+  position: relative;
+  min-block-size: 22px;
+  display: grid;
+  place-items: center;
+  margin-inline: 5px;
+  border: 1px solid var(--nota-border);
+  border-block-end: 0;
+  border-radius: 4px 4px 0 0;
+  color: var(--nota-text-muted);
+  font: var(--nota-type-caption);
+}
+
+.stepSlot {
+  position: relative;
+  min-inline-size: 0;
+  border-inline-start: 1px solid transparent;
+}
+
+.stepSlot[data-group-start='true']:not(:first-child) { border-inline-start-color: var(--nota-border); }
+
+.step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 6px 2px 4px;
+  border-radius: var(--nota-radius-sm);
+}
+.step:focus-within { background: var(--nota-hover); }
+.step[data-playhead='true'] .stepIndicator { background: var(--nota-accent-text); }
+.step[data-attack='true'] .stepIndicator { box-shadow: 0 0 10px var(--nota-accent); }
+
+.stepIndicator {
+  inline-size: min(24px, 55%);
+  block-size: 4px;
+  border-radius: 5px;
+  background: var(--nota-divider);
+}
+
+.stepNumber { font: 0.8125rem/1 var(--nota-font-mono); color: var(--nota-text-muted); }
+.stepValue {
+  color: var(--nota-text);
+  font: var(--nota-type-caption);
+  display: flex;
+  min-block-size: 2lh;
+  align-items: start;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.step[data-continuation='true'] .stepValue { color: var(--nota-text-muted); }
+.continuationMark {
+  inline-size: 7px;
+  block-size: 7px;
+  flex: 0 0 7px;
+  margin-block-start: 4px;
+  border-inline-start: 1.5px solid var(--nota-accent-text);
+  border-block-end: 1.5px solid var(--nota-accent-text);
+}
+
+.bridgeSlot { block-size: var(--nota-target); position: relative; }
+.bridge {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 100%;
+  transform: translateX(-50%);
+  inset-block: 0;
+  inline-size: var(--nota-target);
+  min-block-size: var(--nota-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.bridge:dir(rtl) { transform: translateX(50%); }
+.bridge > span {
+  position: relative;
+  inline-size: 78%;
+  block-size: 14px;
+  border: 1px solid var(--nota-border);
+  border-radius: 5px;
+  background: var(--nota-surface-raised);
+  box-shadow: inset 0 2px var(--nota-hover), 0 2px 2px #10182033;
+}
+.bridge > span::before, .bridge > span::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 4px;
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: var(--nota-text-subtle);
+}
+.bridge > span::before { inset-inline-start: 5px; }
+.bridge > span::after { inset-inline-end: 5px; }
+.bridge[aria-pressed='true'] > span {
+  border-color: var(--nota-accent-text);
+  background: linear-gradient(var(--nota-accent), var(--nota-accent) 46%, var(--nota-accent-text) 50%, var(--nota-accent) 58%);
+}
+.bridge[aria-pressed='true'] > span::before, .bridge[aria-pressed='true'] > span::after { background: var(--nota-accent-contrast); }
+.bridge:active > span { transform: translateY(2px); }
+.bridge:disabled { cursor: default; opacity: 0.55; }
+
+.notation {
+  margin: 0;
+  padding: 4px 5px 0;
+  background: var(--nota-surface);
+  border-block-start: 1px solid var(--nota-divider);
+  border-radius: var(--nota-radius-sm);
+}
+.notation figcaption { margin-inline: 6px; }
+.stave {
+  position: relative;
+  min-block-size: 60px;
+  align-items: center;
+  background: linear-gradient(var(--nota-border), var(--nota-border)) center 59% / 100% 1px no-repeat;
+  border-inline: 1px solid var(--nota-border);
+}
+.glyphCell { display: grid; min-block-size: 60px; place-items: center; position: relative; }
+.glyphCell[data-tie='true']::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 9px;
+  inset-inline: calc(50% + 3px) calc(3px - var(--rhythm-tie-reach));
+  block-size: 10px;
+  border-bottom: 1.5px solid var(--nota-accent-text);
+  border-radius: 0 0 50% 50%;
+}
+.noteGlyph { position: relative; font: 2rem/1 var(--nota-font-music), serif; }
+.dot { position: absolute; inset-inline-start: 100%; inset-block-end: 4px; font: 1rem/1 var(--nota-font-body); }
+.srOnly { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.sequenceFoot { margin-block-start: var(--nota-space-2); color: var(--nota-text-muted); font: var(--nota-type-caption); }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.legend b { color: var(--nota-accent-text); font-family: var(--nota-font-mono); }
+.guide { display: inline-flex; gap: 6px; align-items: center; }
+.guide i, .transportState > span { inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--nota-border); }
+.guide[data-pulse='true'] i, .transportState[data-playing='true'] > span { background: var(--nota-accent-text); box-shadow: 0 0 8px var(--nota-accent); }
+
+.deck {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--nota-space-3) var(--nota-space-5);
+  padding: var(--nota-space-3) var(--nota-space-4);
+  border-block-start: 1px solid var(--nota-divider);
+}
+.transport { display: flex; align-items: center; flex-wrap: wrap; gap: var(--nota-space-2); }
+.transport :global(nota-button) { min-inline-size: 84px; }
+.transportState { color: var(--nota-text-muted); font: var(--nota-type-caption); display: flex; align-items: center; gap: 7px; }
+.practice { display: flex; align-items: center; gap: var(--nota-space-3); min-inline-size: 0; }
+.pad {
+  min-inline-size: min(128px, 42vw);
+  min-block-size: max(64px, var(--nota-target));
+  padding: 8px 14px;
+  border: 1px solid var(--nota-ivory-600);
+  border-radius: var(--nota-radius-md);
+  background: var(--nota-grain), linear-gradient(var(--nota-ivory-100), var(--nota-ivory-400));
+  color: var(--nota-ash-950);
+  box-shadow: inset 0 -4px var(--nota-ivory-600), inset 0 1px var(--nota-ivory-50), 0 3px 4px #10182066;
+  font: var(--nota-type-label);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.padMark { color: var(--nota-amber-700); margin-inline-end: 6px; }
+.pad:active { transform: translateY(2px); box-shadow: inset 0 -2px var(--nota-ivory-600), inset 0 1px var(--nota-ivory-50); }
+.pad:disabled { opacity: 0.65; cursor: default; }
+.practiceCopy { display: grid; gap: 4px; color: var(--nota-text-muted); font: var(--nota-type-caption); }
+.practiceCopy output { color: var(--nota-text); font-family: var(--nota-font-mono); }
+
+.result { display: grid; gap: var(--nota-space-3); margin-block-start: var(--nota-space-3); }
+.result :global(nota-button) { justify-self: start; }
+.timing {
+  position: relative;
+  padding: var(--nota-space-4);
+  background: var(--nota-surface);
+  border: 1px solid var(--nota-border);
+  border-radius: var(--nota-radius-md);
+  color: var(--nota-text-muted);
+  font: var(--nota-type-caption);
+}
+.timingHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.timingHead h2 { color: var(--nota-text); }
+.fixtureMeter { font-family: var(--nota-font-mono); }
+.comparison { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 5px 12px; margin-block: 12px; }
+.lane { position: relative; block-size: 20px; border-radius: 4px; background: var(--nota-surface-inset); }
+.lane::before { content: ''; position: absolute; inset: 50% 4% auto; border-top: 1px solid var(--nota-border); }
+
+.targetTick, .tapTick {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--nota-font-mono);
+  block-size: 16px;
+  inline-size: 16px;
+  color: var(--nota-text);
+}
+.targetTick::before { content: ''; block-size: 12px; border-inline-start: 2px solid currentColor; }
+.targetTick[data-outcome='missed']::before { display: none; }
+.tapTick { border: 1px solid currentColor; border-radius: 50%; background: var(--nota-surface-inset); }
+.outcomes { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 0; list-style: none; }
+.outcomes li { display: flex; gap: 5px; }
+.outcomes b { font-family: var(--nota-font-mono); }
+.timing [data-outcome='onTime'] { color: var(--nota-success); }
+.timing [data-outcome='early'], .timing [data-outcome='late'] { color: var(--nota-warning); }
+.timing [data-outcome='missed'], .timing [data-outcome='extra'] { color: var(--nota-error); }
+
+@container rhythm (max-width: 720px) {
+  .workbench { grid-template-columns: minmax(0, 1fr); }
+  .settings {
+    grid-template-columns: minmax(96px, 0.6fr) minmax(0, 1fr);
+    gap: var(--nota-space-3);
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--nota-divider);
+  }
+  .mode { flex-basis: 100%; }
+}
+
+@container rhythm (max-width: 420px) {
+  .sequence, .settings, .deck, .timing { padding: var(--nota-space-3); }
+  .tempo :global(nota-knob) { max-inline-size: 88px; }
+  .measureHeading h2, .timingHead h2 { font-size: 1.25rem; }
+  .transport { display: grid; grid-template-columns: 1fr 1fr; }
+  .transportState { grid-column: 1 / -1; }
+  .practice { inline-size: 100%; }
+}
+
+@media (forced-colors: active) {
+  .step[data-playhead='true'] .stepIndicator { background: Highlight; forced-color-adjust: none; }
+  .bridge[aria-pressed='true'] > span { outline: 2px solid Highlight; }
+  .noteGlyph, .targetTick, .tapTick { color: CanvasText; }
+}
+
+.storySound, .workspace { max-inline-size: 1120px; margin-inline: auto; }
+.storySound { display: flex; margin-block-start: var(--nota-space-3); }
+.workspaceNav { max-inline-size: 440px; margin-block-end: var(--nota-space-4); }

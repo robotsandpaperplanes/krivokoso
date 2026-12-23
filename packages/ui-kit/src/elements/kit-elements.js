@@ -127,7 +127,8 @@ class NotaRange extends NotaControl {
   sync() {
     const control=this.querySelector('[role=slider]');if(!control)return;
     control.setAttribute('aria-valuemin',this.min);control.setAttribute('aria-valuemax',this.max);control.setAttribute('aria-valuenow',this.value);control.setAttribute('aria-valuetext',this.formattedValue);control.setAttribute('aria-label',this.label);control.setAttribute('aria-disabled',String(this.disabled));control.tabIndex=this.disabled?-1:0;
-    this.querySelector('.nk-value').textContent=this.formattedValue;
+    const output=this.querySelector('.nk-value');
+    if(output)output.textContent=this.formattedValue;
     const position=this.querySelector('.nk-position');
     if(position)position.textContent=this.hasAttribute('positions')?`${Math.round((this.value-this.min)/this.step)+1} / ${this.getAttribute('positions')}`:this.notaLocale.text('CONTINUOUS');
     this.style.setProperty('--nk-angle',`${knobAngle(this.value,this.min,this.max)}deg`);
@@ -140,6 +141,10 @@ class NotaRange extends NotaControl {
     if(target.hasPointerCapture(id))target.releasePointerCapture(id);
     if(this.dirty)this.emit('change',{value:this.value,source:'pointer'});
     this.dirty=false;
+  }
+  attributeChangedCallback(name) {
+    if(name==='disabled'&&this.disabled&&this.drag)this.finish();
+    super.attributeChangedCallback();
   }
   bindRange(onDown,onMove) {
     const control=this.querySelector('[role=slider]');
@@ -175,7 +180,20 @@ class NotaKnob extends NotaRange {
 }
 
 class NotaFader extends NotaRange {
-  render() {this.innerHTML=`<div class="nk-fader nk-hit" role="slider" aria-orientation="vertical"><span class="nk-fader-scale" aria-hidden="true">${[100,75,50,25,0].map(n=>`<i>${n}</i>`).join('')}</span><span class="nk-fader-slot" aria-hidden="true"><span class="nk-fader-fill"></span><span class="nk-fader-thumb"><i></i></span></span></div><div class="nk-knob-output"><output class="nk-value"></output><small>OUTPUT LEVEL</small></div>`;}
+  static observedAttributes = [...NotaRange.observedAttributes,'position-labels'];
+  get isAccent() {return this.getAttribute('variant')==='accent';}
+  get formattedValue() {
+    if(!this.isAccent)return super.formattedValue;
+    let labels;
+    try {labels=JSON.parse(this.getAttribute('position-labels')||'[]');}catch {labels=[];}
+    const label=labels?.[this.value];
+    return typeof label==='string' ? `${this.value} · ${label}` : String(this.value);
+  }
+  render() {
+    const scale=this.isAccent?[3,2,1,0]:[100,75,50,25,0];
+    const output=this.isAccent?'':'<div class="nk-knob-output"><output class="nk-value"></output><small>OUTPUT LEVEL</small></div>';
+    this.innerHTML=`<div class="nk-fader nk-hit" role="slider" aria-orientation="vertical"><span class="nk-fader-scale" aria-hidden="true">${scale.map(n=>`<i>${n}</i>`).join('')}</span><span class="nk-fader-slot" aria-hidden="true"><span class="nk-fader-fill"></span><span class="nk-fader-thumb"><i></i></span></span></div>${output}`;
+  }
   bind() {const update=e=>{const r=this.querySelector('.nk-fader-slot').getBoundingClientRect();this.setFromInput(faderValue(e.clientY,r.top,r.height,this.min,this.max),'pointer');};this.bindRange(update,update);}
 }
 

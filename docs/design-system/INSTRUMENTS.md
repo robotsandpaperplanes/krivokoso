@@ -9,4 +9,5 @@
 - [RhythmPad](../../packages/ui-kit/src/instruments/RhythmPad.tsx) retains free strikes, a four-beat count-in, eight targets, 40–200 BPM and its own single-hit judgment. The [earlier studio exercise](../../packages/core/src/practice.js) uses a separate one-to-one score and instrument reachability rules. Neither defines a general Pilot assessment. The Rhythm page remains a preview.
 - [TheoryExplainer](../../packages/ui-kit/src/theory/TheoryExplainer.tsx) renders the eight original scenes or a configured pitch structure. The [layout](../../packages/core/src/kit-interval-layout.js) uses cumulative MIDI distances, independent of enharmonic labels. Hosts receive timed frames and stop requests.
 
+The [Rhythm Playground](RHYTHM_PLAYGROUND.md) prototype extends the viewport with a meter-aware accent rail, notation, visual transport and a host-driven tap pad.
 See [browser evidence](VERIFICATION.md), [audio contracts](INTERACTION_SOUND.md) and [archival widgets](COMPONENT_AUDIT.md#archival-evidence).
