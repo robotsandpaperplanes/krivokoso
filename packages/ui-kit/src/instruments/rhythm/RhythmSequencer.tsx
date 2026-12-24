@@ -1,8 +1,8 @@
-import { useId } from 'react';
+import { memo, useId, useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import { AccentFader, StepGroupingConnector } from './RhythmControls';
-import { groupStarts, rhythmSegments, spellRhythm } from './rhythmModel';
-import type { Accent, Duration, Meter, NotationMark, RhythmPattern } from './rhythmModel';
+import { groupStarts, rhythmSegments, spellRhythm } from '@nota/core/rhythm';
+import type { Accent, Duration, Meter, NotationMark, RhythmPattern } from '@nota/core/rhythm';
 import { useRhythmCopy } from './rhythmCopy';
 import styles from './Rhythm.module.css';
 
@@ -16,7 +16,7 @@ const GLYPHS: Record<Duration, { note: string; rest: string; dotted?: true }> = 
   measure: { note: '𝅝', rest: '𝄻' },
 };
 
-export function RhythmicNotationPreview({ marks, units }: {
+export const RhythmicNotationPreview = memo(function RhythmicNotationPreview({ marks, units }: {
   marks: readonly NotationMark[];
   /** Count of grid units across the measure. */
   units: number;
@@ -43,7 +43,7 @@ export function RhythmicNotationPreview({ marks, units }: {
       })}
     </div>
   </figure>;
-}
+});
 
 export function RhythmStep({ step, accent, continuation, playhead, attack, disabled, onAccentChange }: {
   step: number;
@@ -75,7 +75,10 @@ export interface RhythmSequencerProps {
   pattern: RhythmPattern;
   /** Zero-based visual cursor supplied by the host. */
   playhead?: number;
+  /** Audible pattern attack at the transport cursor. */
+  attack?: boolean;
   guidePulse?: boolean;
+  guideLabel?: string;
   disabled?: boolean;
   bridgeDisabled?: boolean;
   onAccentChange: (index: number, accent: Accent) => void;
@@ -83,12 +86,12 @@ export interface RhythmSequencerProps {
 }
 
 export function RhythmSequencer({
-  meter, pattern, playhead, guidePulse, disabled, bridgeDisabled, onAccentChange, onBridgeChange,
+  meter, pattern, playhead, attack, guidePulse, guideLabel, disabled, bridgeDisabled, onAccentChange, onBridgeChange,
 }: RhythmSequencerProps) {
   const copy = useRhythmCopy();
   const id = useId();
-  const segments = rhythmSegments(meter, pattern);
-  const starts = groupStarts(meter);
+  const marks = useMemo(() => spellRhythm(meter, rhythmSegments(meter, pattern)), [meter, pattern]);
+  const starts = useMemo(() => groupStarts(meter), [meter]);
   const grouping = meter.groups.some((size) => size > 1);
   const unit = meter.denominator === 4 ? copy.quarter : copy.eighth;
   return <div className={styles.sequence}>
@@ -112,7 +115,7 @@ export function RhythmSequencer({
               <RhythmStep step={index + 1} accent={pattern.accents[index] ?? 0}
                 continuation={Boolean(pattern.bridges[index - 1])}
                 playhead={index === playhead}
-                attack={index === playhead && segments.some(({ start, accent }) => start === index && accent > 0)}
+                attack={index === playhead && Boolean(attack)}
                 disabled={disabled} onAccentChange={(accent) => onAccentChange(index, accent)} />
               <div className={styles.bridgeSlot}>
                 {index < meter.numerator - 1 && <StepGroupingConnector step={index + 1}
@@ -122,15 +125,15 @@ export function RhythmSequencer({
             </div>
           ))}
         </div>
-        <RhythmicNotationPreview marks={spellRhythm(meter, segments)} units={meter.numerator} />
+        <RhythmicNotationPreview marks={marks} units={meter.numerator} />
       </div>
     </div>
     <div className={styles.sequenceFoot}>
       <span className={styles.legend}>{copy.accents.map((label, accent) => (
         <span key={label}><b>{accent}</b> {label}</span>
       ))}</span>
-      {guidePulse !== undefined && <span className={styles.guide} data-pulse={guidePulse} aria-label={copy.guide}>
-        <i aria-hidden="true" />{copy.guide}
+      {guidePulse !== undefined && <span className={styles.guide} data-pulse={guidePulse}>
+        <i aria-hidden="true" />{guideLabel ?? copy.guide}
       </span>}
     </div>
   </div>;

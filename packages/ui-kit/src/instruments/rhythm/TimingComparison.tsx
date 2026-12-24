@@ -1,29 +1,32 @@
 import { useId } from 'react';
 import { useNotaLocale } from '../../locale';
 import { useRhythmCopy } from './rhythmCopy';
-import type { TimingExample } from './rhythmModel';
+import type { TimingResult } from './rhythmModel';
 import styles from './Rhythm.module.css';
 
-export function TimingComparison({ example }: { example: TimingExample }) {
+export function TimingComparison({ result }: { result: TimingResult }) {
   const copy = useRhythmCopy();
   const { language } = useNotaLocale();
   const label = useId();
   const formatOffset = new Intl.NumberFormat(language, { signDisplay: 'exceptZero', maximumFractionDigits: 0 });
-  const point = (ms: number) => `${4 + 92 * Math.max(0, Math.min(1, ms / example.durationMs))}%`;
-  const outcomes = example.matches.map(({ expectedMs, tapMs }) => {
-    const delta = tapMs === null ? null : tapMs - expectedMs;
+  const measured = result.provenance === 'measured';
+  const formatTime = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
+  const lead = measured ? result.windowMs : 0;
+  const point = (ms: number) => `${4 + 92 * Math.max(0, Math.min(1, (ms + lead) / (result.durationMs + lead)))}%`;
+  const outcomes = result.matches.map(({ expectedMs, tapMs }) => {
+    const delta = tapMs === null ? null : Math.round(tapMs - expectedMs);
     const kind = delta === null ? 'missed' : delta === 0 ? 'onTime' : delta < 0 ? 'early' : 'late';
     return { expectedMs, tapMs, delta, kind } as const;
   });
-  const extras = example.extraTapsMs.map((tapMs) => ({ expectedMs: null, tapMs, delta: null, kind: 'extra' } as const));
+  const extras = result.extraTapsMs.map((tapMs) => ({ expectedMs: null, tapMs, delta: null, kind: 'extra' } as const));
   const markers = { early: '‹', late: '›', onTime: '•', extra: '+', missed: '' };
-  return <section className={styles.timing} aria-labelledby={label}>
+  return <section className={styles.timing} aria-labelledby={label} data-timing-provenance={result.provenance}>
     <div className={styles.timingHead}>
       <div>
-        <h2 id={label}>{copy.timing}</h2>
-        <span>{copy.demo}</span>
+        <h2 id={label}>{measured ? copy.comparison : copy.timing}</h2>
+        <span>{measured ? `${copy.measured} · ${copy.window(formatTime.format(result.windowMs))}` : copy.demo}</span>
       </div>
-      <span className={styles.fixtureMeter}>{example.meter} · {example.bpm} BPM</span>
+      <span className={styles.fixtureMeter}>{result.meter} · {result.bpm} BPM</span>
     </div>
     <div className={styles.comparison} aria-hidden="true">
       <span>{copy.expected}</span>
@@ -43,16 +46,17 @@ export function TimingComparison({ example }: { example: TimingExample }) {
         ))}
       </div>
     </div>
-    <ol className={styles.outcomes}>
+    {outcomes.length === 0 && extras.length === 0 && <p>{copy.emptyResult}</p>}
+    {(outcomes.length > 0 || extras.length > 0) && <ol className={styles.outcomes}>
       {[...outcomes, ...extras].map(({ delta, kind, expectedMs, tapMs }, index) => (
         <li key={index} data-outcome={kind}>
           <span>{copy[kind]}</span>{delta === null ? null : <b>{formatOffset.format(delta)} ms</b>}
           <span className={styles.srOnly}>
-            {expectedMs === null ? '' : `${copy.expected} ${expectedMs} ms. `}
-            {tapMs === null ? '' : `${copy.actual} ${tapMs} ms.`}
+            {expectedMs === null ? '' : `${copy.expected} ${formatTime.format(expectedMs)} ms. `}
+            {tapMs === null ? '' : `${copy.actual} ${formatTime.format(tapMs)} ms.`}
           </span>
         </li>
       ))}
-    </ol>
+    </ol>}
   </section>;
 }

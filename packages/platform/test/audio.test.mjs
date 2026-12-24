@@ -24,13 +24,14 @@ test('audio shares one gesture-activated context and cancels scheduled notes and
   assert.equal(context.cues[0].connection.frequency.value, 750);
 
   audio.play({ notes: [60, 64, 67], pattern: 'sequence', durationMs: 125 });
-  assert.equal(context.oscillators.length, 4);
+  assert.equal(context.oscillators.length, 12);
+  assert.deepEqual(context.oscillators.filter((_, index) => index % 4 === 0)
+    .map(node => node.startTime), [0, 0.125, 0.25]);
   t.mock.timers.tick(125);
-  assert.equal(context.oscillators.length, 8);
   window.dispatchEvent(new Event('blur'));
   t.mock.timers.tick(125);
   await Promise.resolve();
-  assert.equal(context.oscillators.length, 8);
+  assert.equal(context.oscillators.length, 12);
   assert(context.oscillators.every(node => !node.connection));
   assert.deepEqual(notes.at(-1), []);
 
@@ -39,13 +40,13 @@ test('audio shares one gesture-activated context and cancels scheduled notes and
   audio.noteOn({ midi: 60, timbre: 'guitar', voiceId: 'string:1' });
   await Promise.resolve();
   assert.deepEqual(notes.at(-1), [60]);
-  assert.equal(context.oscillators.length, 13);
+  assert.equal(context.oscillators.length, 17);
   audio.noteOff('string:1');
   audio.configure({ ...defaults, muted: true });
   assert.equal(context.gains[0].gain.value, 0);
   assert(context.oscillators.every(node => !node.connection));
   audio.play({ notes: [60], pattern: 'together', durationMs: 125 });
-  assert.equal(context.oscillators.length, 13);
+  assert.equal(context.oscillators.length, 17);
 
   audio.dispose();
   audio.dispose();
@@ -317,13 +318,9 @@ test('F05 pending preparation is not ready and sequence duration starts at resum
   assert.equal(audio.getState(), 'requested');
   const { oscillators } = await finish();
   assert.equal(audio.getState(), 'running');
-  assert.equal(oscillators.length, 4);
-  t.mock.timers.tick(449);
-  assert.equal(oscillators.length, 4);
-  t.mock.timers.tick(1);
-  assert.equal(oscillators.length, 8);
-  t.mock.timers.tick(450);
   assert.equal(oscillators.length, 12);
+  assert.deepEqual(oscillators.filter((_, index) => index % 4 === 0)
+    .map(node => node.startTime), [0, 0.45, 0.9]);
 });
 
 test('F02/F05 late resume plays only the replacement clip and still held notes', async t => {

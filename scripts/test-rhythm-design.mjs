@@ -54,9 +54,23 @@ try {
     for (const [signature, count] of meters) {
       await selectMeter(page, signature);
       assert.equal(await steps(page).count(), count, signature);
+      const knob = tempoKnob(page);
+      const bpm = Number(await knob.getAttribute('aria-valuenow'));
+      const play = page.getByRole('button', { name: 'Play', exact: true });
+      await play.click();
+      await page.locator('[data-rhythm-status="playing"]').waitFor();
+      await knob.press('Shift+ArrowUp');
+      await page.locator('[data-rhythm-status="stopped"]').waitFor();
+      assert.equal(Number(await knob.getAttribute('aria-valuenow')), bpm + 1);
+      await play.click();
+      await page.locator('[data-rhythm-step="1"][data-playhead="true"]').waitFor();
+      await page.getByRole('button', { name: 'Stop', exact: true }).click();
     }
     const groupStarts = page.locator('[data-group-start="true"] [data-rhythm-step]');
     assert.deepEqual(await groupStarts.evaluateAll(nodes => nodes.map(node => node.dataset.rhythmStep)), ['1', '4', '7']);
+    await page.getByRole('combobox', { name: 'Beat grouping' }).click();
+    await page.getByRole('option', { name: '2 + 3 + 3', exact: true }).click();
+    assert.deepEqual(await groupStarts.evaluateAll(nodes => nodes.map(node => node.dataset.rhythmStep)), ['1', '3', '6']);
     await selectMeter(page, '6/8');
     assert.deepEqual(await groupStarts.evaluateAll(nodes => nodes.map(node => node.dataset.rhythmStep)), ['1', '4']);
     assert.match(await tempoKnob(page).getAttribute('aria-label'), /Dotted quarter/);
@@ -114,7 +128,7 @@ try {
     await playhead.waitFor({ state: 'detached' });
   });
 
-  await check('Keyboard and pointer taps preserve the deterministic timing example', 'tap-along', async page => {
+  await check('Free keyboard and pointer taps preserve the example until measured practice starts', 'tap-along', async page => {
     const example = page.getByRole('region', { name: 'Timing example' });
     if (!await example.isVisible()) await page.getByRole('button', { name: 'Show timing example' }).click();
     await example.getByText('Sample taps and offsets').waitFor();
@@ -124,16 +138,18 @@ try {
     const before = await example.innerText();
     assert.match(before, /[−-]\d+\s+ms/u);
     assert.match(before, /\+\d+\s+ms/u);
-    await page.getByRole('button', { name: 'Play', exact: true }).click();
     const pad = page.getByRole('button', { name: /^Practice pad/ });
     await pad.click();
     await pad.press('Space');
     await page.getByText('Taps 2', { exact: true }).waitFor();
     assert.equal(await example.innerText(), before);
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await example.waitFor({ state: 'detached' });
+    await page.locator('[data-rhythm-status="playing"]').waitFor();
     const tempo = tempoKnob(page);
     await tempo.press('Shift+ArrowUp');
     await page.locator('[data-playhead="true"]').waitFor({ state: 'detached' });
-    assert.equal(await example.innerText(), before);
+    assert.equal(await page.locator('[data-timing-provenance]').count(), 0);
   });
 
   await check('Narrow touch editing preserves target size and page width', 'additive-meter', async page => {
@@ -168,6 +184,37 @@ try {
     await page.mouse.move(x, y - 48);
     await page.mouse.up();
     assert.equal(Number(await tempo.getAttribute('aria-valuenow')), beforeDisable, 'Disabled drag retains the final enabled value');
+    await tempo.evaluate(element => element.closest('nota-knob').removeAttribute('disabled'));
+    await tempo.press('Shift+ArrowUp');
+    assert.equal(Number(await tempo.getAttribute('aria-valuenow')), beforeDisable + 1);
+    for (const reason of ['pointercancel', 'lostpointercapture', 'blur', 'unmount']) {
+      await tempo.evaluate(element => element.addEventListener('pointerdown', event => {
+        window.rangePointer = event.pointerId;
+      }, { once: true }));
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y - 10);
+      const last = Number(await tempo.getAttribute('aria-valuenow'));
+      const restore = await tempo.evaluate((element, reason) => {
+        const host = element.closest('nota-knob');
+        if (reason === 'unmount') {
+          window.rangePosition = [host, host.parentNode, host.nextSibling];
+          host.remove();
+          return Number(element.getAttribute('aria-valuenow'));
+        }
+        if (reason === 'blur') window.dispatchEvent(new Event('blur'));
+        else element.dispatchEvent(new PointerEvent(reason, { pointerId: window.rangePointer, bubbles: true }));
+        return Number(element.getAttribute('aria-valuenow'));
+      }, reason);
+      assert.equal(restore, last);
+      if (reason === 'unmount') await page.evaluate(() => {
+        const [range, parent, next] = window.rangePosition;
+        parent.insertBefore(range, next);
+      });
+      await page.mouse.move(x, y - 50);
+      await page.mouse.up();
+      assert.equal(Number(await tempo.getAttribute('aria-valuenow')), last, reason);
+    }
   });
 
   await check('Disabled controls expose disabled accessibility state', 'disabled', async page => {

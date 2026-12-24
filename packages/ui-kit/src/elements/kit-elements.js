@@ -208,13 +208,16 @@ function keyboardToken(event) {
 class NotaInstrument extends NotaControl {
   clickSequence = 0;
   static observedAttributes=[...NotaControl.observedAttributes,'labels','disabled','hidden'];
-  constructor(){super();this.active=new Map();this.highlightedPitches=new Set();}
+  constructor(){super();this.active=new Map();this.highlightedPitches=new Set();this.highlightPitchClasses=false;}
   get labels(){return this.hasAttribute('labels');}
   set labels(v){this.toggleAttribute('labels',Boolean(v));}
   get timbre(){return this.localName==='nota-piano'?'piano':'guitar';}
   setHighlightedPitches(notes,{matchPitchClass=false}={}){
+    const pitches=new Set(Array.from(notes,midi=>matchPitchClass?midi%12:midi));
+    if(this.highlightPitchClasses===matchPitchClass&&pitches.size===this.highlightedPitches.size&&
+      [...pitches].every(pitch=>this.highlightedPitches.has(pitch)))return;
     this.highlightPitchClasses=matchPitchClass;
-    this.highlightedPitches=new Set(Array.from(notes,midi=>matchPitchClass?midi%12:midi));
+    this.highlightedPitches=pitches;
     this.sync();
   }
   scrollRail(label){return `<div class="nk-scroll-control" hidden><span>←</span><input type="range" min="0" max="100" value="0" aria-label="${label} horizontal position"><span>→</span><small>SLIDE TO EXPLORE</small></div>`;}

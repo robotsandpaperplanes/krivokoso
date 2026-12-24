@@ -18,7 +18,7 @@ import { SaveStatus } from './save-status';
 import { LessonPage, type LessonPageProps } from './lesson-page';
 import { coursesUrl, courseUrl, followLink, normalizeEntry, useRoute } from './routes';
 import { NotaLocaleProvider } from '@nota/ui-kit/locale';
-import { Playground, playgroundBackLabel, playgroundTitle, playgroundUrl } from './playground';
+import { Playground, isPlaygroundInstrument, playgroundBackLabel, playgroundTitle, playgroundUrl } from './playground';
 import '@nota/ui-kit/theme.css';
 import './shell.css';
 
@@ -178,7 +178,7 @@ function Workspace({ services, auth, authState, preferencesOpen, openPreferences
   const publication = route.page === 'course' || route.page === 'lesson' ? route.publication : undefined;
   const detail = route.page === 'course' ? courseModel(route.publication, learner) : undefined;
   const courseTitle = preferences.language === 'ru' ? detail?.title.ru : detail?.title.en;
-  const playable = tool === 'piano-roll' || tool === 'guitar-fretboard';
+  const playable = isPlaygroundInstrument(tool);
   // Keep the same control tree and focus when only the instrument changes.
   const destination = playable ? 'instrument' : lessonId ?? tool;
   const backLabel = lesson ? text('backToCourse') : detail ? text('backToCourses')
@@ -262,7 +262,7 @@ function Workspace({ services, auth, authState, preferencesOpen, openPreferences
     if (!href?.startsWith('/') || href.startsWith('//') || link?.hasAttribute('target') || link?.hasAttribute('download')) return;
     event.preventDefault();
     if ((href.startsWith(coursesUrl + '/') && href.includes('/lessons/')) ||
-      href === playgroundUrl + '/piano-roll' || href === playgroundUrl + '/guitar-fretboard') audio.prepare();
+      (href.startsWith(playgroundUrl + '/') && isPlaygroundInstrument(href.slice(playgroundUrl.length + 1)))) audio.prepare();
     followLink(href);
   }
 

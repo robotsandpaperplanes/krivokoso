@@ -17,14 +17,11 @@ const rhythm = {
   id: 'rhythm', title: { en: 'Rhythm', ru: 'Ритм', es: 'Ritmo' },
   description: { en: 'Pulse and tempo.', ru: 'Пульс и темп.', es: 'Pulso y tempo.' },
 };
-const unavailable = { en: 'In development', ru: 'В разработке', es: 'En desarrollo' };
-
 function Cards() {
-  const { language } = useNotaLocale();
   return <div className="workspace-catalog"><div className="workspace-grid workspace-grid--playground">
     <PlaygroundTile tool={piano} href="#piano-roll" />
     <PlaygroundTile tool={guitar} href="#guitar-fretboard" />
-    <PlaygroundTile tool={rhythm} unavailable={unavailable[language]} />
+    <PlaygroundTile tool={rhythm} href="#rhythm" />
   </div></div>;
 }
 
@@ -59,8 +56,7 @@ type Story = StoryObj<typeof meta>;
 export const Catalog: Story = {
   render: () => <Cards />,
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole('link')).toHaveLength(2);
-    await expect(canvas.getByRole('article').querySelector('a')).toBeNull();
+    await expect(canvas.getAllByRole('link')).toHaveLength(3);
     await expect(canvas.getAllByRole('heading', { level: 2 })).toHaveLength(3);
   },
 };

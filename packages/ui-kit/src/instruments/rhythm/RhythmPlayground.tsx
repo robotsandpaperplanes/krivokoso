@@ -1,23 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { configureMeter, createRhythmRun, defaultPattern, RHYTHM_METERS, TEMPO_MAX, TEMPO_MIN } from '@nota/core/rhythm';
+import type { Accent, MeterId, RhythmMode, RhythmPattern } from '@nota/core/rhythm';
 import { Button, SegmentedControl, Switch } from '../../primitives';
 import { InstrumentViewport } from '../Instrument';
-import { PracticePad, TempoControl, TimeSignatureSelector, TransportControls } from './RhythmControls';
+import { BeatGroupingSelector, PracticePad, TempoControl, TimeSignatureSelector, TransportControls } from './RhythmControls';
 import { RhythmSequencer } from './RhythmSequencer';
 import { TimingComparison } from './TimingComparison';
-import { defaultPattern, RHYTHM_METERS, TEMPO_MAX, TEMPO_MIN } from './rhythmModel';
-import type { Accent, MeterId, RhythmMode, RhythmPattern, TimingExample } from './rhythmModel';
+import type { TimingExample } from './rhythmModel';
 import { useRhythmCopy } from './rhythmCopy';
+import { useRhythmPlayback, type RhythmAudio } from './useRhythmPlayback';
 import styles from './Rhythm.module.css';
 
 const NO_BRIDGES: readonly boolean[] = [];
 
 export interface RhythmPlaygroundProps {
+  audio: RhythmAudio;
   initialMeter?: MeterId;
   initialBpm?: number;
   initialMode?: RhythmMode;
   /** Initial edits for the initial meter. Other meters are seeded independently. */
   initialPattern?: RhythmPattern;
-  /** Optional Storybook fixture. Pad taps never change the example. */
+  /** Optional Storybook fixture before the first measured round. */
   timingExample?: TimingExample;
   showTimingInitially?: boolean;
   disabled?: boolean;
@@ -25,9 +28,8 @@ export interface RhythmPlaygroundProps {
   withinViewport?: boolean;
 }
 
-/** Interactive one-measure instrument prototype with an unscheduled visual cursor. */
 export function RhythmPlayground({
-  initialMeter = '4/4', initialBpm = 96, initialMode = 'sequencer', initialPattern,
+  audio, initialMeter = '4/4', initialBpm = 96, initialMode = 'sequencer', initialPattern,
   timingExample, showTimingInitially = false, disabled = false, withinViewport = false,
 }: RhythmPlaygroundProps) {
   const copy = useRhythmCopy();
@@ -42,102 +44,106 @@ export function RhythmPlayground({
       bridges: preset.bridges.map((_, index) => Boolean(initialPattern.bridges[index])),
     } };
   });
-  const [metronome, setMetronome] = useState(true);
-  const [startTime, setStartTime] = useState<number>();
-  const [position, setPosition] = useState({ step: 0, pulse: true });
-  const [tapCount, setTapCount] = useState(0);
+  const [groupings, setGroupings] = useState<Partial<Record<MeterId, readonly number[]>>>({});
+  const [guide, setGuide] = useState(true);
   const [showTiming, setShowTiming] = useState(showTimingInitially);
-  const meter = RHYTHM_METERS[meterId];
-  const pattern = patterns[meterId] ?? defaultPattern(meter);
-  const visiblePattern = mode === 'metronome' ? { ...pattern, bridges: NO_BRIDGES } : pattern;
-  const playing = startTime !== undefined && !disabled;
-  const frame = useRef(0);
+  const [started, setStarted] = useState(false);
+  const runId = useRef(0);
+  const revision = useRef(0);
+  const playback = useRhythmPlayback(audio, disabled);
+  const { status, step, attack, guidePulse, countingIn } = playback.projection;
+  const groups = groupings[meterId];
+  const meter = useMemo(() => configureMeter(meterId, groups), [meterId, groups]);
+  const editedPattern = patterns[meterId];
+  const pattern = useMemo(() => editedPattern ?? defaultPattern(meter), [meter, editedPattern]);
+  const visiblePattern = useMemo(() => mode === 'metronome' ? { ...pattern, bridges: NO_BRIDGES } : pattern, [pattern, mode]);
+  const sample = timingExample && !started ? { ...timingExample, provenance: 'fixture' as const } : undefined;
+  const comparison = playback.result ?? sample;
+  const guideLabel = mode === 'metronome' ? copy.pulseLamp : copy.guide;
 
-  useEffect(() => {
-    if (disabled) setStartTime(undefined);
-  }, [disabled]);
+  function edit() {
+    playback.stop(false);
+    revision.current++;
+  }
 
-  useEffect(() => {
-    if (startTime === undefined || disabled) return;
-    const stepMs = 60_000 / (bpm * meter.pulseSteps);
-    let previousStep = -1;
-    let previousPulse = false;
-    const tick = (now: number) => {
-      const elapsed = Math.max(0, now - startTime);
-      const step = Math.floor(elapsed / stepMs) % meter.numerator;
-      const pulse = step % meter.pulseSteps === 0 && elapsed % stepMs < Math.min(110, stepMs / 2);
-      if (step !== previousStep || pulse !== previousPulse) {
-        setPosition({ step, pulse });
-        previousStep = step;
-        previousPulse = pulse;
-      }
-      frame.current = requestAnimationFrame(tick);
-    };
-    const stop = () => setStartTime(undefined);
-    const visibility = () => { if (document.hidden) stop(); };
-    frame.current = requestAnimationFrame(tick);
-    window.addEventListener('blur', stop);
-    window.addEventListener('pagehide', stop);
-    document.addEventListener('visibilitychange', visibility);
-    return () => {
-      cancelAnimationFrame(frame.current);
-      window.removeEventListener('blur', stop);
-      window.removeEventListener('pagehide', stop);
-      document.removeEventListener('visibilitychange', visibility);
-    };
-  }, [bpm, disabled, meter, startTime]);
-
-  const changeMeter = (value: MeterId) => {
-    setStartTime(undefined);
+  function changeMeter(value: MeterId) {
+    if (disabled || value === meterId) return;
+    edit();
     setMeterId(value);
-    setTapCount(0);
-  };
-  const changeBpm = (value: number) => {
-    setStartTime(undefined);
+  }
+
+  function changeGroups(value: readonly number[]) {
+    if (disabled || value.join('+') === meter.groups.join('+')) return;
+    edit();
+    setGroupings(previous => ({ ...previous, [meterId]: value }));
+  }
+
+  function changeBpm(value: number) {
+    if (disabled || value === bpm) return;
+    edit();
     setBpm(value);
-    setTapCount(0);
-  };
-  const changeMode = (value: string) => {
-    setStartTime(undefined);
+  }
+
+  function changeMode(value: string) {
+    if (disabled || value === mode) return;
+    edit();
     setMode(value as RhythmMode);
-    setTapCount(0);
-  };
-  const editAccent = (index: number, accent: Accent) => {
-    setPatterns((previous) => {
-      const current = previous[meterId] ?? defaultPattern(meter);
+  }
+
+  function editAccent(index: number, accent: Accent) {
+    if (disabled || accent === pattern.accents[index]) return;
+    edit();
+    setPatterns(previous => {
+      const current = previous[meterId] ?? pattern;
       return { ...previous, [meterId]: {
         ...current, accents: current.accents.map((stored, at) => at === index ? accent : stored),
       } };
     });
-  };
-  const editBridge = (index: number, joined: boolean) => {
-    setPatterns((previous) => {
-      const current = previous[meterId] ?? defaultPattern(meter);
-      const bridges = Array.from({ length: meter.numerator - 1 }, (_, at) =>
-        at === index ? joined : Boolean(current.bridges[at]));
-      return { ...previous, [meterId]: { ...current, bridges } };
+  }
+
+  function editBridge(index: number, joined: boolean) {
+    if (disabled || joined === pattern.bridges[index]) return;
+    edit();
+    setPatterns(previous => {
+      const current = previous[meterId] ?? pattern;
+      return { ...previous, [meterId]: {
+        ...current, bridges: current.bridges.map((stored, at) => at === index ? joined : stored),
+      } };
     });
-  };
+  }
+
+  function play() {
+    if (disabled) return;
+    setStarted(true);
+    setShowTiming(true);
+    playback.start(createRhythmRun({
+      id: ++runId.current, patternRevision: revision.current, meterId, bpm, mode, guide, pattern, groups,
+      countInBars: mode === 'practice' ? 1 : 0,
+    }));
+  }
+
   const instrument = <div className={styles.panel}>
     <div className={styles.workbench}>
       <div className={styles.settings}>
         <TempoControl bpm={bpm} unit={meter.tempoUnit} disabled={disabled} onBpmChange={changeBpm} />
         <div className={styles.meterControls}>
           <TimeSignatureSelector value={meterId} disabled={disabled} onValueChange={changeMeter} />
-          <Switch label={copy.guide} checked={metronome} variant="slide"
-            disabled={disabled} onCheckedChange={setMetronome} />
+          <BeatGroupingSelector meter={meterId} groups={meter.groups} disabled={disabled} onGroupsChange={changeGroups} />
+          <Switch label={guideLabel} checked={guide} variant="slide" disabled={disabled} onCheckedChange={value => {
+            if (disabled || value === guide) return;
+            edit();
+            setGuide(value);
+          }} />
         </div>
       </div>
-      <RhythmSequencer meter={meter} pattern={visiblePattern} playhead={playing ? position.step : undefined}
-        guidePulse={metronome ? playing && position.pulse : undefined}
+      <RhythmSequencer meter={meter} pattern={visiblePattern} playhead={step} attack={attack}
+        guidePulse={guide || countingIn ? guidePulse : undefined} guideLabel={guideLabel}
         disabled={disabled} bridgeDisabled={mode === 'metronome'} onAccentChange={editAccent} onBridgeChange={editBridge} />
     </div>
     <div className={styles.deck}>
-      <TransportControls playing={playing} disabled={disabled}
-        onPlay={() => { setPosition({ step: 0, pulse: true }); setTapCount(0); setStartTime(performance.now()); }}
-        onStop={() => setStartTime(undefined)} />
-      {mode === 'practice' && <PracticePad count={tapCount} disabled={disabled}
-        onTap={() => setTapCount((count) => count + 1)} />}
+      <TransportControls status={status} countingIn={countingIn} disabled={disabled} onPlay={play}
+        onStop={() => playback.stop(true)} />
+      {mode === 'practice' && <PracticePad count={playback.tapCount} disabled={disabled} onTap={playback.tap} />}
     </div>
   </div>;
 
@@ -155,10 +161,12 @@ export function RhythmPlayground({
       </div>
     </header>
     {withinViewport ? instrument : <InstrumentViewport label={copy.rhythm}>{instrument}</InstrumentViewport>}
-    {mode === 'practice' && timingExample && <div className={styles.result}>
-      <Button label={showTiming ? copy.hideTiming : copy.showTiming} tone="dark" toggle selected={showTiming}
+    {mode === 'practice' && comparison && <div className={styles.result}>
+      <Button label={comparison.provenance === 'fixture'
+        ? (showTiming ? copy.hideTiming : copy.showTiming)
+        : (showTiming ? copy.hideComparison : copy.showComparison)} tone="dark" toggle selected={showTiming}
         disabled={disabled} onActivate={({ selected }) => setShowTiming(selected)} />
-      {showTiming && <TimingComparison example={timingExample} />}
+      {showTiming && <TimingComparison result={comparison} />}
     </div>}
   </section>;
 }

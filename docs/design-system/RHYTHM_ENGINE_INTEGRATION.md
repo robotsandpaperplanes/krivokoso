@@ -1,6 +1,6 @@
 # Rhythm Engine integration
 
-The Storybook prototype has an unscheduled visual cursor and deterministic timing examples. It exercises view and interaction contracts before scheduling and assessment are introduced.
+The [Rhythm Playground](RHYTHM_PLAYGROUND.md) runs in the Student Workspace and Storybook. The Storybook timing example remains available before a measured practice run. See the [verification report](RHYTHM_ENGINE_VERIFICATION.md) and [physical-device test requirements](RHYTHM_DEVICE_TESTING.md).
 
 ## Ownership and data flow
 
@@ -9,6 +9,14 @@ The Storybook prototype has an unscheduled visual cursor and deterministic timin
 3. **Platform audio.** Extend the existing AudioService with bounded lookahead and absolute audio-clock events. Keep onsets, holds, releases, guide clicks and UI cues distinct by request ownership. Return transport snapshots tied to the audio clock. Invalidate the run on Stop, replacement, mute, route exit, suspension or disposal. Cancel sounds already queued inside lookahead as well as future work.
 4. **Capture and assessment.** Tap events report input timestamps in a monotonic browser timebase and pointer/keyboard source. Platform provides a clock correlation to the run’s audio epoch and an explicit policy for output/input latency compensation. The pure assessment consumes target onsets and observed input times. It must match at most one tap to each target, preserve misses and extras, expose signed offsets with declared windows, and keep input velocity out of grading unless there is a supported calibrated input contract. Treat scoring rules and adaptation as separate approval decisions.
 5. **UI projection.** Provide discrete cursor snapshots, editable or frozen pattern state, transport state and localized results. Update the playhead and pulse indicator when values change. Retain focus and labels when the renderer updates. Call the shared sound scope for tactile cues. Use measured-dataset and fixture provenance as a distinct field at the result boundary.
+
+## Runtime contracts
+
+- `@nota/core/rhythm` owns the seven meter defaults, group and grid validation, span spelling, and immutable run projection. `@nota/core/rhythm-assessment` matches timestamped taps to target onsets with disjoint windows and preserves signed deviations, misses and extras. These entry points can be used without the Playground or a learner repository.
+- `AudioService.startRhythm(config)` returns a run handle with audio-clock snapshots, DOM timestamp correlation and owner-scoped Stop. The existing AudioService supplies the only AudioContext, mix and sound profiles. Rhythm refills a one-second lookahead from an absolute epoch. A late loop wake skips expired steps and uses the same epoch for the next step. A missed practice wake invalidates its reference. Finite piano and guitar previews queue attacks and releases at absolute times and own their voices separately.
+- Effective tempo, meter, grouping, pattern, mode or guide edits stop the active run. Play starts a fresh epoch. Mute, silence, focus loss, page hiding, suspension and route exit cancel queued sound. A new Play gesture starts again after interruption.
+- Playground practice uses one count-in bar and two scored bars. The reference targets are sounding pattern attacks. The count-in guide always sounds. Taps match within the smaller of 120 ms and 45% of a grid step. The closest tap wins, with the earlier tap winning an exact tie. Signed offset is tap timestamp minus target timestamp. An explicit Stop reports captured taps and counts misses only for closed windows. Practice has no completion threshold or course credit.
+- The cursor samples the browser's audio output clock when the browser supplies a valid clock correlation. The fallback correlates AudioContext time with the monotonic performance clock. Touch and mouse keep the press timestamp and commit inside the pad on release. The transport leaves 180 ms at the end for input dispatch while accepting timestamps only through the scored bar.
 
 ## Deferred audit findings
 

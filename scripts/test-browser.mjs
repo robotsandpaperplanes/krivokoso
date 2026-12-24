@@ -16,6 +16,7 @@ import { testEvidence } from './test-evidence.mjs';
 import { testPersistence } from './test-persistence.mjs';
 import { testAudio } from './test-audio.mjs';
 import { testInput } from './test-input.mjs';
+import { testRhythm } from './test-rhythm-engine.mjs';
 
 const { values } = parseArgs({ options: {
   url: { type: 'string' },
@@ -687,6 +688,7 @@ async function checkApplication() {
   await run('Playground uses shared controls and audio', page => checkPlayground(page, open));
   await run('Mobile Playground controls fit and restore preferences', page => checkPlayground(page, open),
     { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await testRhythm(browser, origin);
   if (!values.url) {
     await run('Research download leaves both stores untouched', checkResearch);
     const fixtureDirectory = await mkdtemp(resolve(tmpdir(), 'nota-catalog-'));
