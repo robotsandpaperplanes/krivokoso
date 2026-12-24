@@ -1,0 +1,1229 @@
+[
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-semitone-steps",
+    "title": "Полутоны на клавиатуре",
+    "description": "Сравните шаг на один полутон и на целый тон, даже если обе клавиши белые.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Считать полутоны между соседними клавишами, в том числе между E и F, а также между B и C.",
+      "Сыграть ноту на целый тон выше исходной."
+    ],
+    "estimatedDurationMinutes": 5,
+    "prerequisites": [],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Измеряем шаг",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Переход на соседнюю клавишу всегда равен одному полутону. Сравните два коротких шага на клавиатуре, а затем начните отсчёт с другой ноты.",
+          "details": "В этих уроках используются латинские буквы. C — до, D — ре, E — ми, F — фа, G — соль, A — ля, B — си. Цифра после буквы в записи ноты обозначает октаву. На клавишах указаны названия нот без номера октавы. Клавиатура начинается с C4, следующая нота C — это C5. Клавиша E4 — первая белая клавиша справа от первой пары чёрных. Диез повышает ноту на полутон, а бемоль понижает на полутон."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "Как это устроено",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Считайте каждый переход на соседнюю клавишу, белую или чёрную. Исходная клавиша — точка отсчёта. Между E и F и между B и C нет чёрной клавиши, поэтому расстояние в каждой паре равно полутону. Два полутона составляют целый тон."
+        }
+      },
+      {
+        "id": "contrast",
+        "type": "comparison",
+        "title": "Один шаг и два",
+        "completion": "interaction",
+        "config": {
+          "text": "Оба примера начинаются с E4. Послушайте, как меняется вторая нота.",
+          "examples": [
+            {
+              "label": "От E4 до F4",
+              "text": "Следующая клавиша белая.",
+              "notes": [
+                64,
+                65
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "От E4 до F♯4",
+              "text": "Второй шаг приводит на чёрную клавишу сразу за F4.",
+              "notes": [
+                64,
+                66
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "explore",
+        "type": "interactive-demonstration",
+        "title": "Считаем от B4 вверх",
+        "completion": "interaction",
+        "config": {
+          "text": "Послушайте пример при одном полутоне над B4. Затем установите два полутона и послушайте снова.",
+          "component": "interval",
+          "rootMidi": 71,
+          "value": 1
+        }
+      },
+      {
+        "id": "predict",
+        "type": "guided-practice",
+        "title": "Переходим в следующую октаву",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "predict"
+        }
+      },
+      {
+        "id": "build",
+        "type": "guided-practice",
+        "title": "Сыграйте целый тон",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "build"
+        }
+      },
+      {
+        "id": "new-distance",
+        "type": "independent-practice",
+        "title": "Считаем от чёрной клавиши",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-distance"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "Что важно запомнить",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Начинайте отсчёт с нуля. Переход на соседнюю клавишу прибавляет один полутон. Два полутона составляют целый тон."
+        }
+      }
+    ],
+    "exercises": {
+      "predict": {
+        "id": "predict",
+        "objective": "Посчитать переходы между клавишами на границе октав.",
+        "instructions": "На сколько полутонов нужно подняться от B4 до C5?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "one",
+              "label": "Один"
+            },
+            {
+              "value": "two",
+              "label": "Два"
+            },
+            {
+              "value": "three",
+              "label": "Три"
+            }
+          ]
+        },
+        "answer": "one",
+        "hints": [
+          "Посмотрите, есть ли чёрная клавиша между B4 и C5."
+        ],
+        "feedback": {
+          "correct": "C5 — первая клавиша справа от B4. Один переход равен одному полутону.",
+          "incorrect": "У ноты C меняется номер октавы, но расстояние между соседними клавишами остаётся прежним."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "build": {
+        "id": "build",
+        "objective": "Построить от E4 интервал в два полутона.",
+        "instructions": "Сыграйте нижнюю ноту E на этой клавиатуре, то есть E4. Затем сыграйте ноту на целый тон выше. Выберите только начальную и конечную ноты.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          64,
+          66
+        ],
+        "hints": [
+          "F4 — первый шаг. От неё сделайте ещё один шаг вправо."
+        ],
+        "feedback": {
+          "correct": "Первый шаг от E4 приводит к F4, второй — к F♯4. Вместе они составляют целый тон.",
+          "incorrect": "Убедитесь, что первая нота — E4. Отсчитайте два шага вправо и выберите только последнюю клавишу."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "new-distance": {
+        "id": "new-distance",
+        "objective": "Применить тот же способ отсчёта от другой ноты.",
+        "instructions": "На сколько полутонов нужно подняться от F♯4 до G♯4?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "one",
+              "label": "Один"
+            },
+            {
+              "value": "two",
+              "label": "Два"
+            },
+            {
+              "value": "three",
+              "label": "Три"
+            }
+          ]
+        },
+        "answer": "two",
+        "hints": [],
+        "feedback": {
+          "correct": "Сначала переходим от F♯4 к G4, а затем от G4 к G♯4. Всего два полутона.",
+          "incorrect": "Проследите путь по всем клавишам. Цвет начальной и конечной клавиш сам по себе ничего не говорит о расстоянии."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "contrast",
+        "explore",
+        "predict",
+        "build",
+        "new-distance",
+        "takeaway"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-number-and-quality",
+    "title": "Буквы и полутоны",
+    "description": "Определите ступеневую величину интервала по буквам, а его качество — по числу полутонов.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Определять терцию, считая буквенные названия нот вместе с начальной и конечной.",
+      "Различать малую терцию в три полутона и большую терцию в четыре полутона."
+    ],
+    "estimatedDurationMinutes": 6,
+    "prerequisites": [
+      "exp-intervals-semitone-steps"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Два способа счёта",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Терции бывают разной величины. Чтобы дать терции полное название, сначала посчитайте буквенные названия нот, а затем переходы между клавишами."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "Как это устроено",
+        "completion": "acknowledge",
+        "config": {
+          "text": "При счёте букв учитывайте обе крайние ноты. От D до F получаются D, E и F, то есть три буквы. Это терция. От D до F♯ тоже терция. Диез повышает ноту F, а её буква остаётся прежней. В первой паре три полутона, поэтому терция малая. Во второй четыре, поэтому терция большая."
+        }
+      },
+      {
+        "id": "contrast",
+        "type": "comparison",
+        "title": "Две терции от D4",
+        "completion": "interaction",
+        "config": {
+          "text": "Послушайте обе пары. Первые ноты совпадают, а вторая нота большой терции на полутон выше.",
+          "examples": [
+            {
+              "label": "От D4 до F4",
+              "text": "Малая терция содержит три полутона.",
+              "notes": [
+                62,
+                65
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "От D4 до F♯4",
+              "text": "Большая терция содержит четыре полутона.",
+              "notes": [
+                62,
+                66
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "name",
+        "type": "guided-practice",
+        "title": "Назовите записанный интервал",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "name"
+        }
+      },
+      {
+        "id": "build",
+        "type": "guided-practice",
+        "title": "Постройте большую терцию",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "build"
+        }
+      },
+      {
+        "id": "new-third",
+        "type": "independent-practice",
+        "title": "Назовите терцию от ноты с диезом",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-third"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "Что важно запомнить",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Счёт букв показывает, что перед вами терция. Три полутона образуют малую терцию, четыре — большую."
+        }
+      }
+    ],
+    "exercises": {
+      "name": {
+        "id": "name",
+        "objective": "Использовать и счёт букв, и расстояние между клавишами.",
+        "instructions": "От A4 до C5 три полутона. Как полностью называется этот интервал?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "major-second",
+              "label": "Большая секунда"
+            },
+            {
+              "value": "minor-third",
+              "label": "Малая терция"
+            },
+            {
+              "value": "major-third",
+              "label": "Большая терция"
+            }
+          ]
+        },
+        "answer": "minor-third",
+        "hints": [
+          "Начните с A и дойдите через B до C."
+        ],
+        "feedback": {
+          "correct": "A–B–C — три буквы. Терция в три полутона называется малой.",
+            "incorrect": "Посчитайте буквы вместе с обеими крайними нотами. Затем определите, три в терции полутона или четыре."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "build": {
+        "id": "build",
+        "objective": "Сыграть большую терцию от нижней ноты к верхней.",
+        "instructions": "Сыграйте A4, затем ноту на большую терцию выше.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          69,
+          73
+        ],
+        "hints": [
+          "Сравните C5 и соседнюю чёрную клавишу справа."
+        ],
+        "feedback": {
+          "correct": "A–B–C образуют терцию. Если повысить C5 до C♯5, расстояние увеличится до четырёх полутонов.",
+          "incorrect": "Начните с A4 и отсчитайте четыре шага по соседним клавишам вверх. Буква верхней ноты — C."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "new-third": {
+        "id": "new-third",
+        "objective": "Выполнить оба подсчёта, когда у начальной ноты есть знак альтерации.",
+        "instructions": "Какой восходящий интервал образуют C♯4 и E4?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "major-second",
+              "label": "Большая секунда"
+            },
+            {
+              "value": "major-third",
+              "label": "Большая терция"
+            },
+            {
+              "value": "minor-third",
+              "label": "Малая терция"
+            }
+          ]
+        },
+        "answer": "minor-third",
+        "hints": [],
+        "feedback": {
+          "correct": "C–D–E — три буквы. Переходы по клавишам — C♯–D, D–D♯ и D♯–E. Три полутона образуют малую терцию.",
+          "incorrect": "Диез определяет начальную клавишу. При счёте букв учитывайте обе крайние ноты, а полутоны считайте от C♯4."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "contrast",
+        "name",
+        "build",
+        "new-third",
+        "takeaway"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-perfect-family",
+    "title": "Чистые кварты, квинты и октавы",
+    "description": "Постройте чистую кварту и чистую квинту и научитесь узнавать октаву в двенадцать полутонов.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Построить чистую кварту и чистую квинту от новых исходных нот.",
+      "Узнавать чистую октаву по тому же буквенному названию через двенадцать полутонов вверх."
+    ],
+    "estimatedDurationMinutes": 7,
+    "prerequisites": [
+      "exp-intervals-number-and-quality"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Три расстояния для сравнения",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Кварта и квинта от одной ноты ведут к разным клавишам. Сравните интервалы, а затем сопоставьте их с октавой."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "Как это устроено",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Слово «чистая» указывает на качество интервала. В чистой кварте пять полутонов, в чистой квинте семь, а в чистой октаве двенадцать. От D4 чистая кварта ведёт к G4, чистая квинта — к A4. Если от G4 отложить ещё чистую квинту, получится D5. В сумме пять и семь полутонов дают двенадцать."
+        }
+      },
+      {
+        "id": "distance",
+        "type": "interactive-demonstration",
+        "title": "Расстояние в пять полутонов",
+        "completion": "interaction",
+        "config": {
+          "text": "Запустите схему и проследите расстояние от D до G. Расстояния на схеме отложены в полутонах.",
+          "component": "explainer",
+          "intervalStructure": {
+            "root": 62,
+            "intervals": [
+              5
+            ],
+            "labels": [
+              "D",
+              "G"
+            ]
+          }
+        }
+      },
+      {
+        "id": "hear",
+        "type": "comparison",
+        "title": "Кварта и квинта на слух",
+        "completion": "interaction",
+        "config": {
+          "text": "Обе пары начинаются с D4. Сравните расстояния до верхних нот G4 и A4.",
+          "examples": [
+            {
+              "label": "От D4 до G4",
+              "text": "В этой чистой кварте пять полутонов.",
+              "notes": [
+                62,
+                67
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "От D4 до A4",
+              "text": "В этой чистой квинте семь полутонов.",
+              "notes": [
+                62,
+                69
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "fourth",
+        "type": "guided-practice",
+        "title": "Постройте чистую кварту",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "fourth"
+        }
+      },
+      {
+        "id": "fifth",
+        "type": "independent-practice",
+        "title": "Постройте квинту от F4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "fifth"
+        }
+      },
+      {
+        "id": "octave",
+        "type": "knowledge-check",
+        "title": "Назовите более широкий интервал",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "octave"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "Что важно запомнить",
+        "completion": "acknowledge",
+        "config": {
+          "text": "В чистой кварте пять полутонов, в чистой квинте семь, а в чистой октаве двенадцать."
+        }
+      }
+    ],
+    "exercises": {
+      "fourth": {
+        "id": "fourth",
+        "objective": "Найти верхнюю ноту кварты в пять полутонов от G4.",
+        "instructions": "Сыграйте G4, затем ноту на чистую кварту выше.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          67,
+          72
+        ],
+        "hints": [
+          "Четвёртая буква — C. Пять шагов по клавишам дадут точную высоту."
+        ],
+        "feedback": {
+          "correct": "G–A–B–C — четыре буквы. Через пять полутонов от G4 получаем C5.",
+          "incorrect": "Начните с G4. При счёте клавиш учитывайте переход через границу октав между B4 и C5."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "fifth": {
+        "id": "fifth",
+        "objective": "Построить чистую квинту от другой нижней ноты.",
+        "instructions": "Сыграйте F4, затем ноту на чистую квинту выше.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          65,
+          72
+        ],
+        "hints": [],
+        "feedback": {
+          "correct": "F–G–A–B–C — пять букв, поэтому это квинта. На семь полутонов выше F4 находится C5.",
+          "incorrect": "При счёте букв F — первая буква. При счёте полутонов первый переход начинается с клавиши F4."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "octave": {
+        "id": "octave",
+        "objective": "Узнать октаву по буквенному названию и числу полутонов.",
+        "instructions": "Какой восходящий интервал образуют E4 и E5?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "perfect-fifth",
+              "label": "Чистая квинта"
+            },
+            {
+              "value": "perfect-octave",
+              "label": "Чистая октава"
+            },
+            {
+              "value": "major-seventh",
+              "label": "Большая септима"
+            }
+          ]
+        },
+        "answer": "perfect-octave",
+        "hints": [],
+        "feedback": {
+          "correct": "От E4 до E5 двенадцать полутонов. Если считать обе ноты E, получается восемь ступеней. Это октава.",
+          "incorrect": "Сопоставьте верхнюю E с нижней и посчитайте ступени, включая обе крайние ноты."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "distance",
+        "hear",
+        "fourth",
+        "fifth",
+        "octave",
+        "takeaway"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-enharmonic-intervals",
+    "title": "Одна клавиша, два названия интервала",
+    "description": "Сравните увеличенную кварту и уменьшённую квинту, которые звучат одинаково на равномерно темперированном фортепиано.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Объяснять, почему у одного расстояния в шесть полутонов могут быть два названия интервала.",
+      "Различать увеличенную кварту и уменьшённую квинту по записи нот."
+    ],
+    "estimatedDurationMinutes": 7,
+    "prerequisites": [
+      "exp-intervals-perfect-family"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Одна высота, два обозначения",
+        "completion": "acknowledge",
+        "config": {
+          "text": "У одной чёрной клавиши могут быть два названия. Послушайте две пары, сыгранные на одних и тех же клавишах, а затем определите интервалы по буквам."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "Как это устроено",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Если повысить верхнюю ноту чистой кварты на полутон и сохранить её букву, получится увеличенная кварта. Если понизить верхнюю ноту чистой квинты на полутон и сохранить её букву, получится уменьшённая квинта. В обоих интервалах по шесть полутонов. Такие ноты, как F♯ и G♭, звучат на этом фортепиано одинаково. Их называют энгармонически равными."
+        }
+      },
+      {
+        "id": "match",
+        "type": "comparison",
+        "title": "Одинаковое расстояние на слух",
+        "completion": "interaction",
+        "config": {
+          "text": "В обоих примерах звучат одни и те же клавиши. Сравните запись верхних нот.",
+          "examples": [
+            {
+              "label": "От C4 до F♯4",
+              "text": "C–D–E–F — кварта. Диез повышает её верхнюю ноту.",
+              "notes": [
+                60,
+                66
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "От C4 до G♭4",
+              "text": "C–D–E–F–G — квинта. Бемоль понижает её верхнюю ноту.",
+              "notes": [
+                60,
+                66
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "augmented",
+        "type": "guided-practice",
+        "title": "Назовите интервал D4–G♯4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "augmented"
+        }
+      },
+      {
+        "id": "diminished",
+        "type": "independent-practice",
+        "title": "Назовите интервал D4–A♭4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "diminished"
+        }
+      },
+      {
+        "id": "new-spelling",
+        "type": "independent-practice",
+        "title": "Сравните две записи интервала от G",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-spelling"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "Что важно запомнить",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Интервал в шесть полутонов можно записать как увеличенную кварту или как уменьшённую квинту. Название зависит от букв в записи."
+        }
+      }
+    ],
+    "exercises": {
+      "augmented": {
+        "id": "augmented",
+        "objective": "Распознать увеличенную кварту по записи нот.",
+        "instructions": "От D4 до G♯4 шесть полутонов. Какой интервал записан?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "augmented-fourth",
+              "label": "Увеличенная кварта"
+            },
+            {
+              "value": "diminished-fifth",
+              "label": "Уменьшённая квинта"
+            },
+            {
+              "value": "perfect-fifth",
+              "label": "Чистая квинта"
+            }
+          ]
+        },
+        "answer": "augmented-fourth",
+        "hints": [
+          "Если начать счёт с D, буква G окажется четвёртой."
+        ],
+        "feedback": {
+          "correct": "D–E–F–G — четыре буквы. G♯ находится на полутон выше G, верхней ноты чистой кварты.",
+          "incorrect": "И в увеличенной кварте, и в уменьшённой квинте по шесть полутонов. Чтобы выбрать между ними, посчитайте буквы от нижней ноты до верхней."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "diminished": {
+        "id": "diminished",
+        "objective": "Определить уменьшённую квинту в такой же по звучанию паре.",
+        "instructions": "От D4 до A♭4 тоже шесть полутонов. Какой интервал записан?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "perfect-fourth",
+              "label": "Чистая кварта"
+            },
+            {
+              "value": "diminished-fifth",
+              "label": "Уменьшённая квинта"
+            },
+            {
+              "value": "augmented-fourth",
+              "label": "Увеличенная кварта"
+            }
+          ]
+        },
+        "answer": "diminished-fifth",
+        "hints": [],
+        "feedback": {
+          "correct": "D–E–F–G–A — пять букв. A♭ находится на полутон ниже A, верхней ноты чистой квинты.",
+            "incorrect": "Посчитайте буквы от D до A, включая обе крайние ноты. Сравните шесть полутонов с расстоянием от D до A без бемоля."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "new-spelling": {
+        "id": "new-spelling",
+        "objective": "Определить ступеневую величину интервала от новой исходной ноты.",
+        "instructions": "В обеих парах по шесть полутонов. Какая из них образует уменьшённую квинту?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "c-sharp",
+              "label": "G4–C♯5"
+            },
+            {
+              "value": "d-flat",
+              "label": "G4–D♭5"
+            },
+            {
+              "value": "both",
+              "label": "Обе пары"
+            }
+          ]
+        },
+        "answer": "d-flat",
+        "hints": [],
+        "feedback": {
+            "correct": "G–A–B–C–D — пять букв, поэтому G4–D♭5 образуют уменьшённую квинту. В записи G4–C♯5 четыре буквы, поэтому это увеличенная кварта.",
+          "incorrect": "Посчитайте буквы в каждой паре. Диез или бемоль меняет высоту ноты, а её буква остаётся прежней."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "match",
+        "augmented",
+        "diminished",
+        "new-spelling",
+        "takeaway"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-interval-transfer",
+    "title": "Предскажите, сыграйте и узнайте",
+    "description": "Примените правила построения интервалов к новым примерам на клавиатуре, в записи и на слух.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Построить чистую квинту и малую терцию от новых исходных нот.",
+      "Выбрать правильную запись интервала и узнать восходящий интервал на слух с возможностью повторного прослушивания."
+    ],
+    "estimatedDurationMinutes": 7,
+    "prerequisites": [
+      "exp-intervals-enharmonic-intervals"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Применяем оба способа счёта",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Выполните четыре самостоятельных задания. В каждом отталкивайтесь от начальной ноты и названия интервала в условии. Звуковые примеры можно слушать несколько раз."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "Как это устроено",
+        "completion": "acknowledge",
+        "config": {
+          "text": "При счёте букв учитывайте обе крайние ноты. Счёт клавиш начинается с нуля, а каждый переход прибавляет полутон. Для проверки записи нужны оба подсчёта, а для построения интервала на клавиатуре — расстояние в полутонах."
+        }
+      },
+      {
+        "id": "new-fifth",
+        "type": "independent-practice",
+        "title": "Сыграйте квинту от B4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-fifth"
+        }
+      },
+      {
+        "id": "new-third",
+        "type": "independent-practice",
+        "title": "Сыграйте малую терцию от F♯4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-third"
+        }
+      },
+      {
+        "id": "spelling",
+        "type": "independent-practice",
+        "title": "Запишите кварту от F4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "spelling"
+        }
+      },
+      {
+        "id": "heard-spans",
+        "type": "comparison",
+        "title": "Настройте слух на интервалы",
+        "completion": "interaction",
+        "config": {
+          "text": "Прежде чем слушать новую пару, сравните квинту и кварту от E4.",
+          "examples": [
+            {
+              "label": "Чистая квинта",
+              "text": "Послушайте более широкий интервал в семь полутонов.",
+              "notes": [
+                64,
+                71
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "Чистая кварта",
+              "text": "Послушайте более узкий интервал в пять полутонов.",
+              "notes": [
+                64,
+                69
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "identify",
+        "type": "independent-practice",
+        "title": "Узнайте новый интервал на слух",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "identify"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "Что важно запомнить",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Если перенести интервал на другую начальную ноту, расстояние сохранится. При записи проверяйте и расстояние, и буквенные названия."
+        }
+      }
+    ],
+    "exercises": {
+      "new-fifth": {
+        "id": "new-fifth",
+        "objective": "Построить чистую квинту через границу октав.",
+        "instructions": "Сыграйте B4, затем ноту на чистую квинту выше.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          71,
+          78
+        ],
+        "hints": [],
+        "feedback": {
+          "correct": "F♯5 на семь полутонов выше B4. В ряду B–C–D–E–F пять букв.",
+          "incorrect": "Оставьте B4 нижней нотой и отсчитайте семь шагов по соседним клавишам с переходом в следующую октаву."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "new-third": {
+        "id": "new-third",
+        "objective": "Построить интервал в три полутона от чёрной клавиши.",
+        "instructions": "Сыграйте F♯4, затем ноту на малую терцию выше.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          66,
+          69
+        ],
+        "hints": [],
+        "feedback": {
+          "correct": "A4 находится на три полутона выше F♯4. Буквы F–G–A образуют терцию.",
+          "incorrect": "Начните отсчёт с чёрной клавиши F♯4. Возьмите меньшее из двух расстояний для терций, которые вы разбирали."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "spelling": {
+        "id": "spelling",
+        "objective": "Выбрать запись по букве и высоте верхней ноты.",
+        "instructions": "Как записывается нота на чистую кварту выше F4?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "a-sharp",
+              "label": "A♯4"
+            },
+            {
+              "value": "b-natural",
+              "label": "B4"
+            },
+            {
+              "value": "b-flat",
+              "label": "B♭4"
+            }
+          ]
+        },
+        "answer": "b-flat",
+        "hints": [],
+        "feedback": {
+          "correct": "F–G–A–B — четыре буквы. B♭4 находится на пять полутонов выше F4. На фортепиано A♯4 звучит так же, но буква A образует терцию.",
+            "incorrect": "Проверьте, что верхняя нота обозначена четвёртой буквой от F и находится на пять полутонов выше. Одной клавише могут соответствовать разные буквенные названия."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "identify": {
+        "id": "identify",
+        "objective": "Распознать восходящий интервал по звуковому примеру без названий нот.",
+        "instructions": "Послушайте обе ноты. Какой интервал звучит?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "perfect-fourth",
+              "label": "Чистая кварта"
+            },
+            {
+              "value": "perfect-octave",
+              "label": "Чистая октава"
+            },
+            {
+              "value": "perfect-fifth",
+              "label": "Чистая квинта"
+            }
+          ]
+        },
+        "answer": "perfect-fifth",
+        "audio": {
+          "notes": [
+            70,
+            77
+          ],
+          "pattern": "sequence",
+          "durationMs": 550
+        },
+        "hints": [],
+        "feedback": {
+          "correct": "Вторая нота на семь полутонов выше первой. Прозвучала чистая квинта от B♭4 до F5.",
+          "incorrect": "Послушайте пару ещё раз. Сравните расстояние между нотами с уже знакомыми квартой и квинтой и с более широкой октавой."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "new-fifth",
+        "new-third",
+        "spelling",
+        "heard-spans",
+        "identify",
+        "takeaway"
+      ]
+    }
+  }
+]

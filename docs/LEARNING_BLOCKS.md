@@ -11,7 +11,7 @@ The request dated 2026-11-28 establishes this framework scope. The [recovered in
 | `introduction` | Orient to the objective | `text` | Prose, optional disclosure | Acknowledge |
 | `explanation` | Explain a relationship | `text` | Prose, optional disclosure | Acknowledge |
 | `definition` | Define terminology | `term`, `text` | Term and prose | Acknowledge |
-| `interactive-demonstration` | Explore musically | `text`, `component` | `piano`, `fretboard`, `interval` (knob with MIDI root and optional 0–12 value) or `explainer` (proportional diagram with `intervalStructure`) | Play, change or request playback |
+| `interactive-demonstration` | Explore musically | `text`, `component` | `piano`, `fretboard`, `interval` (knob with MIDI root and optional 0–12 value), `explainer` (proportional diagram) or `rhythm` (canonical metronome, sequencer and tap practice) | Play, change or request playback |
 | `audio-example` | Hear an example | `text`, `notes`, `pattern`, `durationMs` | Kit button / host `AudioService` | Request playback |
 | `comparison` | Contrast examples | `text`, two `examples` | Each example has `label` and audio configuration | Request both examples |
 | `practice-instructions` | Set up a task separately | `text` | Prose, optional disclosure | Acknowledge |
@@ -29,4 +29,4 @@ All text-bearing configurations accept optional `details` (except the hint block
 
 States are initial, in progress and completed; disclosure can be expanded/collapsed. Exercise states add selected, incorrect, hint revealed, retry, correct and attempt-limit exhaustion. UI feedback and answer validation stay separate. A feedback block is authored explanatory text; exercise feedback is emitted from its exercise definition. Completion is session state keyed by block ID; playback cancellation does not revoke a completed interaction. Audio interaction completion acknowledges a request and does not prove listening duration.
 
-The generic interval demonstration uses the reusable knob because the existing interval-meter embeds a fixed fifth challenge. Chord-builder and rhythm-pad also embed local exercise rules and are preserved as older widgets. Rhythm evaluation, external media, notation rendering beyond existing controls, adaptive hints and a visual editor are outside v1. Fixed instrument ranges and physical touch/audio-latency limits remain those of the UI Kit.
+The generic interval demonstration uses the reusable knob because the existing interval-meter embeds a fixed fifth challenge. Chord-builder and rhythm-pad also embed local exercise rules and are preserved as older widgets. Authored Rhythm demonstrations use the existing Playground and audio transport. Timing results stay descriptive. External media, adaptive hints and a visual editor are outside v1. Fixed instrument ranges and physical touch/audio-latency limits remain those of the UI Kit.

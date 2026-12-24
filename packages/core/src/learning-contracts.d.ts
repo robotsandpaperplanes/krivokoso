@@ -1,4 +1,5 @@
 /** Schema v1. Runtime validation is provided by validateLesson. */
+import type { Accent, MeterId, RhythmMode } from './rhythm.ts';
 export type CourseId = string;
 export type LessonId = string;
 export type BlockId = string;
@@ -12,7 +13,16 @@ export type AttemptId = string;
 export type BlockType = 'introduction' | 'explanation' | 'definition' | 'interactive-demonstration' | 'audio-example' | 'comparison' | 'practice-instructions' | 'guided-practice' | 'independent-practice' | 'knowledge-check' | 'hint' | 'feedback' | 'summary' | 'lesson-completion';
 export interface CopyConfig { text: string; details?: string; }
 export interface DefinitionConfig extends CopyConfig { term: string; }
-export type DemoConfig = CopyConfig & ({component:'piano'|'fretboard'} | {component:'interval';rootMidi:number;value?:number} | {component:'explainer';intervalStructure:{root?:number;intervals:number[];labels?:string[]}});
+export interface RhythmDemoConfig {
+  component: 'rhythm';
+  meter: MeterId;
+  bpm: number;
+  mode: RhythmMode;
+  guide?: boolean;
+  accents?: Accent[];
+  bridges?: boolean[];
+}
+export type DemoConfig = CopyConfig & ({component:'piano'|'fretboard'} | {component:'interval';rootMidi:number;value?:number} | {component:'explainer';intervalStructure:{root?:number;intervals:number[];labels?:string[]}} | RhythmDemoConfig);
 type AudioStimulus = { notes: number[]; pattern: 'sequence' | 'together'; durationMs: number; };
 export interface AudioConfig extends CopyConfig, AudioStimulus {}
 export interface ComparisonConfig extends CopyConfig { examples: [AudioConfig & {label:string}, AudioConfig & {label:string}]; }

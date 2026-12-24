@@ -18,19 +18,21 @@ export interface RhythmPlaygroundProps {
   initialMeter?: MeterId;
   initialBpm?: number;
   initialMode?: RhythmMode;
+  initialGuide?: boolean;
   /** Initial edits for the initial meter. Other meters are seeded independently. */
   initialPattern?: RhythmPattern;
   /** Optional Storybook fixture before the first measured round. */
   timingExample?: TimingExample;
   showTimingInitially?: boolean;
   disabled?: boolean;
+  onPlayRequested?: () => void;
   /** Supply a shared viewport around this instrument when composing a switching host. */
   withinViewport?: boolean;
 }
 
 export function RhythmPlayground({
-  audio, initialMeter = '4/4', initialBpm = 96, initialMode = 'sequencer', initialPattern,
-  timingExample, showTimingInitially = false, disabled = false, withinViewport = false,
+  audio, initialMeter = '4/4', initialBpm = 96, initialMode = 'sequencer', initialGuide = true, initialPattern,
+  timingExample, showTimingInitially = false, disabled = false, withinViewport = false, onPlayRequested,
 }: RhythmPlaygroundProps) {
   const copy = useRhythmCopy();
   const [meterId, setMeterId] = useState(initialMeter);
@@ -45,7 +47,7 @@ export function RhythmPlayground({
     } };
   });
   const [groupings, setGroupings] = useState<Partial<Record<MeterId, readonly number[]>>>({});
-  const [guide, setGuide] = useState(true);
+  const [guide, setGuide] = useState(initialGuide);
   const [showTiming, setShowTiming] = useState(showTimingInitially);
   const [started, setStarted] = useState(false);
   const runId = useRef(0);
@@ -120,6 +122,7 @@ export function RhythmPlayground({
       id: ++runId.current, patternRevision: revision.current, meterId, bpm, mode, guide, pattern, groups,
       countInBars: mode === 'practice' ? 1 : 0,
     }));
+    onPlayRequested?.();
   }
 
   const instrument = <div className={styles.panel}>

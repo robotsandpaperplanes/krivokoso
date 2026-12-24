@@ -1,0 +1,1229 @@
+[
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-semitone-steps",
+    "title": "Semitones across the keyboard",
+    "description": "Compare one-key and two-key distances, even when both keys are white.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Count semitones between neighboring piano keys, including E–F and B–C.",
+      "Play a whole tone above a starting note."
+    ],
+    "estimatedDurationMinutes": 5,
+    "prerequisites": [],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Measure a step",
+        "completion": "acknowledge",
+        "config": {
+          "text": "One move to the nearest key is always one semitone. Compare two short moves on the piano and try the same count from another note.",
+          "details": "The letters C, D, E, F, G, A and B correspond to Do, Re, Mi, Fa, Sol, La and Si. The number after a written note tells you its octave. The key labels show note names without octave numbers. This keyboard starts on C4, and the next C is C5. E4 is the first white key to the right of the first pair of black keys. A sharp raises a note by one semitone and a flat lowers it by one semitone."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "How it works",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Count every move to the next key, black or white. The starting key is zero. E–F and B–C are one semitone because there is no intervening black key. Two such moves make a whole tone."
+        }
+      },
+      {
+        "id": "contrast",
+        "type": "comparison",
+        "title": "One step, then two",
+        "completion": "interaction",
+        "config": {
+          "text": "Both examples start on E4. Listen for the change in the second note.",
+          "examples": [
+            {
+              "label": "E4 to F4",
+              "text": "The next key is white.",
+              "notes": [
+                64,
+                65
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "E4 to F♯4",
+              "text": "The second move reaches the black key just beyond F4.",
+              "notes": [
+                64,
+                66
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "explore",
+        "type": "interactive-demonstration",
+        "title": "Measure upward from B4",
+        "completion": "interaction",
+        "config": {
+          "text": "Listen with the dial at one semitone above B4. Then set it to two semitones and listen again.",
+          "component": "interval",
+          "rootMidi": 71,
+          "value": 1
+        }
+      },
+      {
+        "id": "predict",
+        "type": "guided-practice",
+        "title": "Cross into the next octave",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "predict"
+        }
+      },
+      {
+        "id": "build",
+        "type": "guided-practice",
+        "title": "Play a whole tone",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "build"
+        }
+      },
+      {
+        "id": "new-distance",
+        "type": "independent-practice",
+        "title": "Count from a black key",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-distance"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "What to remember",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Start your count at zero, add one per neighboring key and add two for a whole tone."
+        }
+      }
+    ],
+    "exercises": {
+      "predict": {
+        "id": "predict",
+        "objective": "Count adjacent-key moves at an octave boundary.",
+        "instructions": "How many semitones do you move up from B4 to C5?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "one",
+              "label": "One"
+            },
+            {
+              "value": "two",
+              "label": "Two"
+            },
+            {
+              "value": "three",
+              "label": "Three"
+            }
+          ]
+        },
+        "answer": "one",
+        "hints": [
+          "Look for a black key between B4 and C5."
+        ],
+        "feedback": {
+          "correct": "C5 is the first key to the right of B4. One move equals one semitone.",
+          "incorrect": "The octave number changes at C, but the key spacing stays the same."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "build": {
+        "id": "build",
+        "objective": "Construct a two-semitone interval from E4.",
+        "instructions": "Play the lower E on this keyboard, E4. Then play the note one whole tone above it. Select only the starting and ending notes.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          64,
+          66
+        ],
+        "hints": [
+          "F4 is the first step, so keep counting one more key."
+        ],
+        "feedback": {
+          "correct": "From E4, the first move reaches F4 and the second reaches F♯4. Together they make a whole tone.",
+          "incorrect": "Check that the first note is E4. Count two moves to the right and select only the key you reach."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "new-distance": {
+        "id": "new-distance",
+        "objective": "Use the same method from a different starting note.",
+        "instructions": "How many semitones do you move up from F♯4 to G♯4?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "one",
+              "label": "One"
+            },
+            {
+              "value": "two",
+              "label": "Two"
+            },
+            {
+              "value": "three",
+              "label": "Three"
+            }
+          ]
+        },
+        "answer": "two",
+        "hints": [],
+        "feedback": {
+          "correct": "The first move goes from F♯4 to G4. The second goes from G4 to G♯4. The total is two semitones.",
+          "incorrect": "Trace the moves across every key. The color of the first and last keys does not determine the distance."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "contrast",
+        "explore",
+        "predict",
+        "build",
+        "new-distance",
+        "takeaway"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-number-and-quality",
+    "title": "Count letters and key steps",
+    "description": "Use the written letters to find the interval number and the semitone count to name its quality.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Count written note letters inclusively to identify a third.",
+      "Distinguish a minor third of three semitones from a major third of four."
+    ],
+    "estimatedDurationMinutes": 6,
+    "prerequisites": [
+      "exp-intervals-semitone-steps"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Two different counts",
+        "completion": "acknowledge",
+        "config": {
+          "text": "A third can span more than one distance. Count the written letters first, then count the key movements to name the third."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "How it works",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Count both endpoints when you count letters. D–F uses D, E and F, so it is a third. D–F♯ is still a third because the sharp changes the pitch of F without changing its letter. The distances are three and four semitones, making the thirds minor and major, respectively."
+        }
+      },
+      {
+        "id": "contrast",
+        "type": "comparison",
+        "title": "Two thirds above D4",
+        "completion": "interaction",
+        "config": {
+          "text": "Replay both pairs. The first notes match, and the second note of the major third is one semitone higher.",
+          "examples": [
+            {
+              "label": "D4 to F4",
+              "text": "A minor third spans three semitones.",
+              "notes": [
+                62,
+                65
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "D4 to F♯4",
+              "text": "A major third spans four semitones.",
+              "notes": [
+                62,
+                66
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "name",
+        "type": "guided-practice",
+        "title": "Name the written pair",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "name"
+        }
+      },
+      {
+        "id": "build",
+        "type": "guided-practice",
+        "title": "Build a major third",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "build"
+        }
+      },
+      {
+        "id": "new-third",
+        "type": "independent-practice",
+        "title": "Name a third from a sharp",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-third"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "What to remember",
+        "completion": "acknowledge",
+        "config": {
+          "text": "The letter count tells you the number. For a third, three semitones make it minor and four make it major."
+        }
+      }
+    ],
+    "exercises": {
+      "name": {
+        "id": "name",
+        "objective": "Combine the letter count with the key distance.",
+        "instructions": "A4 to C5 spans three semitones. What is the full interval name?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "major-second",
+              "label": "Major second"
+            },
+            {
+              "value": "minor-third",
+              "label": "Minor third"
+            },
+            {
+              "value": "major-third",
+              "label": "Major third"
+            }
+          ]
+        },
+        "answer": "minor-third",
+        "hints": [
+          "Start at A and continue through B to C."
+        ],
+        "feedback": {
+          "correct": "A–B–C gives three letters. A third with three semitones is minor.",
+          "incorrect": "Count both written endpoints and check whether the third spans three or four semitones."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "build": {
+        "id": "build",
+        "objective": "Play a major third from the lower note to the upper note.",
+        "instructions": "Play A4, then play the note a major third above it.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          69,
+          73
+        ],
+        "hints": [
+          "Compare C5 and the black key immediately to its right."
+        ],
+        "feedback": {
+          "correct": "A–B–C gives a third. Raising C5 to C♯5 makes the distance four semitones.",
+          "incorrect": "Start on A4 and count four adjacent-key moves up. The top note has a C letter name."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "new-third": {
+        "id": "new-third",
+        "objective": "Apply both counts with an accidental on the starting note.",
+        "instructions": "What interval goes upward from C♯4 to E4?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "major-second",
+              "label": "Major second"
+            },
+            {
+              "value": "major-third",
+              "label": "Major third"
+            },
+            {
+              "value": "minor-third",
+              "label": "Minor third"
+            }
+          ]
+        },
+        "answer": "minor-third",
+        "hints": [],
+        "feedback": {
+          "correct": "Count C–D–E for the third. The three key moves are C♯–D, D–D♯ and D♯–E. This makes a minor third.",
+          "incorrect": "A sharp changes which key you start on. Include both letter names when you count and start your key count on C♯4."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "contrast",
+        "name",
+        "build",
+        "new-third",
+        "takeaway"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-perfect-family",
+    "title": "Perfect fourths, fifths and octaves",
+    "description": "Build perfect fourths and fifths and learn to recognize a twelve-semitone octave.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Construct a perfect fourth and a perfect fifth from new starting notes.",
+      "Recognize the perfect octave as a return to the same letter twelve semitones higher."
+    ],
+    "estimatedDurationMinutes": 7,
+    "prerequisites": [
+      "exp-intervals-number-and-quality"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Three distances to compare",
+        "completion": "acknowledge",
+        "config": {
+          "text": "A fourth and a fifth reach different distances from the same starting note. Compare them, then relate them to the octave."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "How it works",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Perfect is the quality name for these standard distances. A perfect fourth spans five semitones, a perfect fifth seven and a perfect octave twelve. From D4, the perfect fourth ends on G4 and the perfect fifth on A4. Add a perfect fifth above that G4 and you reach D5, since five plus seven equals twelve."
+        }
+      },
+      {
+        "id": "distance",
+        "type": "interactive-demonstration",
+        "title": "See the five-semitone gap",
+        "completion": "interaction",
+        "config": {
+          "text": "Play the diagram and follow the gap from D to G. The diagram spaces notes by semitones.",
+          "component": "explainer",
+          "intervalStructure": {
+            "root": 62,
+            "intervals": [
+              5
+            ],
+            "labels": [
+              "D",
+              "G"
+            ]
+          }
+        }
+      },
+      {
+        "id": "hear",
+        "type": "comparison",
+        "title": "Hear a fourth and a fifth",
+        "completion": "interaction",
+        "config": {
+          "text": "Both pairs start on D4. Listen for the larger gap when the upper note changes from G4 to A4.",
+          "examples": [
+            {
+              "label": "D4 to G4",
+              "text": "This perfect fourth spans five semitones.",
+              "notes": [
+                62,
+                67
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "D4 to A4",
+              "text": "This perfect fifth spans seven semitones.",
+              "notes": [
+                62,
+                69
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "fourth",
+        "type": "guided-practice",
+        "title": "Build a perfect fourth",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "fourth"
+        }
+      },
+      {
+        "id": "fifth",
+        "type": "independent-practice",
+        "title": "Build a fifth from F4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "fifth"
+        }
+      },
+      {
+        "id": "octave",
+        "type": "knowledge-check",
+        "title": "Name the larger interval",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "octave"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "What to remember",
+        "completion": "acknowledge",
+        "config": {
+          "text": "A perfect fourth spans five semitones, a perfect fifth spans seven and a perfect octave spans twelve."
+        }
+      }
+    ],
+    "exercises": {
+      "fourth": {
+        "id": "fourth",
+        "objective": "Find the upper note of a five-semitone fourth from G4.",
+        "instructions": "Play G4, then play the note a perfect fourth above it.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          67,
+          72
+        ],
+        "hints": [
+          "The fourth letter is C, and five key moves locate the exact pitch."
+        ],
+        "feedback": {
+          "correct": "G–A–B–C gives four letters. The five-semitone span from G4 lands on C5.",
+          "incorrect": "Start on G4. Count key moves across the octave boundary between B4 and C5."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "fifth": {
+        "id": "fifth",
+        "objective": "Transfer the perfect-fifth distance to a new lower note.",
+        "instructions": "Play F4, then play the note a perfect fifth above it.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          65,
+          72
+        ],
+        "hints": [],
+        "feedback": {
+          "correct": "F–G–A–B–C gives a fifth. Seven semitones above F4 is C5.",
+          "incorrect": "Count the letter F as the first letter. Count the first movement away from F4 as the first semitone."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "octave": {
+        "id": "octave",
+        "objective": "Use both the letter and distance clues to identify an octave.",
+        "instructions": "What is the ascending interval from E4 to E5?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "perfect-fifth",
+              "label": "Perfect fifth"
+            },
+            {
+              "value": "perfect-octave",
+              "label": "Perfect octave"
+            },
+            {
+              "value": "major-seventh",
+              "label": "Major seventh"
+            }
+          ]
+        },
+        "answer": "perfect-octave",
+        "hints": [],
+        "feedback": {
+          "correct": "E4 to E5 reaches the next E. It spans twelve semitones and eight letter positions, counting both Es.",
+          "incorrect": "Check where the upper E sits in relation to the lower E and count both endpoints."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "distance",
+        "hear",
+        "fourth",
+        "fifth",
+        "octave",
+        "takeaway"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-enharmonic-intervals",
+    "title": "One key, two interval names",
+    "description": "Compare augmented fourths and diminished fifths that sound the same on an equal-tempered piano.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Explain why the same six-semitone span can have two written interval names.",
+      "Distinguish an augmented fourth from a diminished fifth using a written pair."
+    ],
+    "estimatedDurationMinutes": 7,
+    "prerequisites": [
+      "exp-intervals-perfect-family"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "A sound can have two spellings",
+        "completion": "acknowledge",
+        "config": {
+          "text": "On the piano, one black key can have two written names. Listen to two pairs on the same keys, then use their letters to name their intervals."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "How it works",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Raise the upper note of a perfect fourth by one semitone while keeping its letter and you get an augmented fourth. Lower the upper note of a perfect fifth by one semitone while keeping its letter and you get a diminished fifth. Both cover six semitones. Spellings like F♯ and G♭ that sound at the same pitch on this piano are called enharmonic."
+        }
+      },
+      {
+        "id": "match",
+        "type": "comparison",
+        "title": "Hear the shared distance",
+        "completion": "interaction",
+        "config": {
+          "text": "The two examples use the same keys. Compare the written upper notes while you listen.",
+          "examples": [
+            {
+              "label": "C4 to F♯4",
+              "text": "C–D–E–F gives a fourth. The sharp raises its top note.",
+              "notes": [
+                60,
+                66
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "C4 to G♭4",
+              "text": "C–D–E–F–G gives a fifth. The flat lowers its top note.",
+              "notes": [
+                60,
+                66
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "augmented",
+        "type": "guided-practice",
+        "title": "Name D4–G♯4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "augmented"
+        }
+      },
+      {
+        "id": "diminished",
+        "type": "independent-practice",
+        "title": "Name D4–A♭4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "diminished"
+        }
+      },
+      {
+        "id": "new-spelling",
+        "type": "independent-practice",
+        "title": "Compare two spellings above G",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-spelling"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "What to remember",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Six semitones can be written as an augmented fourth or a diminished fifth. The written letters determine which name fits."
+        }
+      }
+    ],
+    "exercises": {
+      "augmented": {
+        "id": "augmented",
+        "objective": "Recognize an augmented fourth from its letter spelling.",
+        "instructions": "D4 to G♯4 spans six semitones. Which interval is written?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "augmented-fourth",
+              "label": "Augmented fourth"
+            },
+            {
+              "value": "diminished-fifth",
+              "label": "Diminished fifth"
+            },
+            {
+              "value": "perfect-fifth",
+              "label": "Perfect fifth"
+            }
+          ]
+        },
+        "answer": "augmented-fourth",
+        "hints": [
+          "G is number four when D is number one."
+        ],
+        "feedback": {
+          "correct": "D–E–F–G uses four letters. G♯ is one semitone higher than G, the upper note of the perfect fourth.",
+          "incorrect": "An augmented fourth and a diminished fifth both span six semitones. Count the written letters to choose between them."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "diminished": {
+        "id": "diminished",
+        "objective": "Distinguish the equal-sounding diminished spelling.",
+        "instructions": "D4 to A♭4 also spans six semitones. Which interval is written?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "perfect-fourth",
+              "label": "Perfect fourth"
+            },
+            {
+              "value": "diminished-fifth",
+              "label": "Diminished fifth"
+            },
+            {
+              "value": "augmented-fourth",
+              "label": "Augmented fourth"
+            }
+          ]
+        },
+        "answer": "diminished-fifth",
+        "hints": [],
+        "feedback": {
+          "correct": "D–E–F–G–A uses five letters. A♭ is one semitone below A, the upper note of the perfect fifth.",
+          "incorrect": "Start the letter count on D and include the letter A. Then compare six semitones with the perfect distance for that interval number."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "new-spelling": {
+        "id": "new-spelling",
+        "objective": "Read the written interval number from a new root.",
+        "instructions": "Both pairs span six semitones. Which is a diminished fifth?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "c-sharp",
+              "label": "G4–C♯5"
+            },
+            {
+              "value": "d-flat",
+              "label": "G4–D♭5"
+            },
+            {
+              "value": "both",
+              "label": "Both pairs"
+            }
+          ]
+        },
+        "answer": "d-flat",
+        "hints": [],
+        "feedback": {
+          "correct": "G–A–B–C–D uses five letters, so G4–D♭5 is a diminished fifth. G4–C♯5 uses four and is an augmented fourth.",
+          "incorrect": "Count the spelled letters in each pair. A sharp or flat changes the pitch without changing the letter you count."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "match",
+        "augmented",
+        "diminished",
+        "new-spelling",
+        "takeaway"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.1.0",
+    "id": "exp-intervals-interval-transfer",
+    "title": "Predict, play and identify",
+    "description": "Apply the interval rules in unfamiliar places on the keyboard, in writing and by ear.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Construct a perfect fifth and a minor third from unfamiliar starting notes.",
+      "Choose a correct written spelling and identify a replayable ascending interval by ear."
+    ],
+    "estimatedDurationMinutes": 7,
+    "prerequisites": [
+      "exp-intervals-enharmonic-intervals"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/EXPANSION.md",
+        "curriculum/unpublished/expansion-content.js"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "intro",
+        "type": "introduction",
+        "title": "Put both counts to work",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Try four independent questions. Work from the starting note and the interval named in each prompt. You can replay the audio as often as you need."
+        }
+      },
+      {
+        "id": "open",
+        "type": "explanation",
+        "title": "How it works",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Letter counts include both endpoints. Key counts start at zero and move one semitone at a time. Use both counts to check a written interval and use key distance to build it on the keyboard."
+        }
+      },
+      {
+        "id": "new-fifth",
+        "type": "independent-practice",
+        "title": "Play a fifth above B4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-fifth"
+        }
+      },
+      {
+        "id": "new-third",
+        "type": "independent-practice",
+        "title": "Play a minor third above F♯4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "new-third"
+        }
+      },
+      {
+        "id": "spelling",
+        "type": "independent-practice",
+        "title": "Spell a fourth above F4",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "spelling"
+        }
+      },
+      {
+        "id": "heard-spans",
+        "type": "comparison",
+        "title": "Calibrate your ear",
+        "completion": "interaction",
+        "config": {
+          "text": "Compare a fifth and a fourth from E4 before listening to the new pair.",
+          "examples": [
+            {
+              "label": "Perfect fifth",
+              "text": "Listen to the larger, seven-semitone span.",
+              "notes": [
+                64,
+                71
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            },
+            {
+              "label": "Perfect fourth",
+              "text": "Listen to the smaller, five-semitone span.",
+              "notes": [
+                64,
+                69
+              ],
+              "pattern": "sequence",
+              "durationMs": 550
+            }
+          ]
+        }
+      },
+      {
+        "id": "identify",
+        "type": "independent-practice",
+        "title": "Identify the new sound",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "identify"
+        }
+      },
+      {
+        "id": "takeaway",
+        "type": "summary",
+        "title": "What to remember",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Changing the starting note preserves the distance when the interval stays the same. In writing, check the letters as well as that distance."
+        }
+      }
+    ],
+    "exercises": {
+      "new-fifth": {
+        "id": "new-fifth",
+        "objective": "Construct a perfect fifth across the octave boundary.",
+        "instructions": "Play B4, then the note a perfect fifth above it.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          71,
+          78
+        ],
+        "hints": [],
+        "feedback": {
+          "correct": "F♯5 is seven semitones above B4. B–C–D–E–F gives five letters.",
+          "incorrect": "Keep B4 as the lower note and count all seven neighboring-key moves into the next octave."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "new-third": {
+        "id": "new-third",
+        "objective": "Build a three-semitone interval from a black key.",
+        "instructions": "Play F♯4, then the note a minor third above it.",
+        "type": "note-selection",
+        "initial": {
+          "notes": []
+        },
+        "interaction": {
+          "instrument": "piano",
+          "mode": "midi-sequence",
+          "count": 2
+        },
+        "answer": [
+          66,
+          69
+        ],
+        "hints": [],
+        "feedback": {
+          "correct": "A4 lies three semitones above F♯4. The letters F–G–A give a third.",
+          "incorrect": "Count from the black F♯4 key and use the smaller of the two third distances you practiced."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "spelling": {
+        "id": "spelling",
+        "objective": "Use the target letter and pitch together to choose a spelling.",
+        "instructions": "Which note correctly spells a perfect fourth above F4?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "a-sharp",
+              "label": "A♯4"
+            },
+            {
+              "value": "b-natural",
+              "label": "B4"
+            },
+            {
+              "value": "b-flat",
+              "label": "B♭4"
+            }
+          ]
+        },
+        "answer": "b-flat",
+        "hints": [],
+        "feedback": {
+          "correct": "F–G–A–B gives four letters. B♭4 is five semitones above F4. A♯4 sounds the same on the piano but uses a third’s letter.",
+          "incorrect": "Check for both the fourth letter and the five-semitone distance. A note on the correct key can have an unsuitable written name."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "identify": {
+        "id": "identify",
+        "objective": "Recognize an ascending interval from an unlabeled audio example.",
+        "instructions": "Listen to both notes. Which interval do you hear?",
+        "type": "choice",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "perfect-fourth",
+              "label": "Perfect fourth"
+            },
+            {
+              "value": "perfect-octave",
+              "label": "Perfect octave"
+            },
+            {
+              "value": "perfect-fifth",
+              "label": "Perfect fifth"
+            }
+          ]
+        },
+        "answer": "perfect-fifth",
+        "audio": {
+          "notes": [
+            70,
+            77
+          ],
+          "pattern": "sequence",
+          "durationMs": 550
+        },
+        "hints": [],
+        "feedback": {
+          "correct": "The second note is seven semitones above the first. You heard a perfect fifth from B♭4 to F5.",
+          "incorrect": "Replay the pair. Compare the size of the gap with the earlier fourth and fifth and with the larger octave."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "intro",
+        "open",
+        "new-fifth",
+        "new-third",
+        "spelling",
+        "heard-spans",
+        "identify",
+        "takeaway"
+      ]
+    }
+  }
+]

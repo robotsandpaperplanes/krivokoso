@@ -7,14 +7,14 @@ const slug = value => text(value) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 const revision = value => text(value) && /^\d+\.\d+\.\d+$/.test(value);
 
 // Both the node publication check and the browser loader use this pure reader.
-export function validateRelease(manifest, course, locales, availableAssets) {
+export function validateRelease(manifest, course, locales, availableAssets, files = { source: 'pilot.json', overlays: 'locales.json' }) {
   const errors = [];
   function check(valid, path, reason) {
     if (!valid) errors.push(`curriculum/content/${path}: ${reason}`);
   }
   const release = (valid, path, reason) => check(valid, 'release.json:' + path, reason);
-  const catalog = (valid, path, reason) => check(valid, 'pilot.json:' + path, reason);
-  const overlay = (valid, path, reason) => check(valid, 'locales.json:' + path, reason);
+  const catalog = (valid, path, reason) => check(valid, files.source + ':' + path, reason);
+  const overlay = (valid, path, reason) => check(valid, files.overlays + ':' + path, reason);
   release(record(manifest), '$', 'expected a release manifest');
   catalog(record(course), '$', 'expected a course');
   overlay(record(locales), '$', 'expected locale metadata');
@@ -27,8 +27,8 @@ export function validateRelease(manifest, course, locales, availableAssets) {
   release(manifest.status === 'published', 'status', 'expected an explicitly published release');
   release(texts(manifest.sources), 'sources', 'approval sources required');
   release(manifest.locale === 'en', 'locale', 'the source locale is en');
-  release(manifest.source === 'pilot.json', 'source', 'expected pilot.json');
-  release(manifest.overlays === 'locales.json', 'overlays', 'expected locales.json');
+  release(manifest.source === files.source, 'source', 'expected ' + files.source);
+  release(manifest.overlays === files.overlays, 'overlays', 'expected ' + files.overlays);
   release(text(manifest.illustration) && availableAssets?.includes(manifest.illustration), 'illustration', 'unknown asset');
   release(manifest.courseId === course.id, 'courseId', 'must reference the supplied course');
   release(manifest.catalogVersion === course.catalogVersion, 'catalogVersion', 'course version mismatch');
@@ -60,7 +60,7 @@ export function validateRelease(manifest, course, locales, availableAssets) {
     catalog(revision(lesson?.contentVersion), path + '.contentVersion', 'expected major.minor.patch');
     catalog(lesson?.provenance?.status === 'approved', path + '.provenance.status', 'approved lesson required');
     const issues = validateLesson(lesson, { knownLessonIds: ids });
-    for (const issue of issues) errors.push(`curriculum/content/pilot.json:${path}.${issue}`);
+    for (const issue of issues) errors.push(`curriculum/content/${files.source}:${path}.${issue}`);
     if (issues.length) continue;
     for (const exercise of Object.values(lesson.exercises)) {
       const field = path + '.exercises.' + exercise.id;

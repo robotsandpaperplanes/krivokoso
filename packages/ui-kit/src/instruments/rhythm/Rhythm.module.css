@@ -1,5 +1,6 @@
 .root {
   container: rhythm / inline-size;
+  inline-size: 100%;
   max-inline-size: 1120px;
   min-inline-size: 0;
   margin-inline: auto;
@@ -67,7 +68,7 @@
 }
 
 .pulseGlyph { font: 1.05rem/1 var(--nota-font-music), serif; color: var(--nota-accent-text); }
-.meterControls { display: grid; align-content: center; gap: var(--nota-space-2); min-inline-size: 0; }
+.meterControls { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--nota-space-2); min-inline-size: 0; }
 
 .sequence { min-inline-size: 0; padding: var(--nota-space-4); }
 .measureHeading, .sequenceFoot { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--nota-space-2); }
@@ -275,7 +276,6 @@
   touch-action: manipulation;
 }
 .padMark { color: var(--nota-amber-700); margin-inline-end: 6px; }
-.pad { touch-action: manipulation; }
 .pad:active, .pad[data-key-held='true'] { transform: translateY(2px); box-shadow: inset 0 -2px var(--nota-ivory-600), inset 0 1px var(--nota-ivory-50); }
 .pad:disabled { opacity: 0.65; cursor: default; }
 .practiceCopy { display: grid; gap: 4px; color: var(--nota-text-muted); font: var(--nota-type-caption); }
@@ -338,6 +338,13 @@
   .transport { display: grid; grid-template-columns: 1fr 1fr; }
   .transportState { grid-column: 1 / -1; }
   .practice { inline-size: 100%; }
+}
+
+@container rhythm (max-width: 320px) {
+  .settings { grid-template-columns: minmax(0, 1fr); }
+  .transport { grid-template-columns: repeat(2, minmax(0, 1fr)); min-inline-size: 0; }
+  .transport :global(nota-button) { min-inline-size: 0; }
+  .practice { flex-wrap: wrap; }
 }
 
 @media (forced-colors: active) {

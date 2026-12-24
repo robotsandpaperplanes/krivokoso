@@ -1,5 +1,5 @@
-import { chordQualityDefinitions } from './curriculum-music.js';
-import { isMidi } from './music.js';
+import { chordQualityDefinitions, pitchCurriculumNote, spellCurriculumInterval } from './curriculum-music.js';
+import { isMidi, KIT_NOTES } from './music.js';
 
 const scales = {
   major: [0, 2, 4, 5, 7, 9, 11, 12],
@@ -27,4 +27,23 @@ export function patternNotes(root, { mode, scale, chord, interval }) {
   const notes = offsets.map(offset => root + offset);
   if (!notes.every(isMidi)) throw new RangeError('Pattern outside MIDI range.');
   return notes;
+}
+
+const simpleIntervalDegrees = [1, 2, 2, 3, 3, 4, 4, 5, 6, 6, 7, 7, 8];
+
+/** Written pitches for the theory summary. The keyboard's generic labels stay independent. */
+export function patternSpellings(root, selection) {
+  const notes = patternNotes(root, selection);
+  if (!notes.length) return [];
+  const { mode, chord, interval } = selection;
+  const degrees = mode === 'scale' ? notes.map((_, index) => index + 1)
+    : mode === 'chord' ? chordQualityDefinitions[chord].intervals.map(tone => tone.number)
+    : [1, simpleIntervalDegrees[interval]];
+  const rootName = KIT_NOTES[root % 12];
+  const octave = Math.floor(root / 12) - 1;
+  return notes.map((midi, index) => {
+    const { spelling } = spellCurriculumInterval(rootName, degrees[index], midi - root, octave);
+    const writtenOctave = (midi - pitchCurriculumNote(spelling, 0).midi) / 12;
+    return spelling.replaceAll('#', '♯').replaceAll('b', '♭') + writtenOctave;
+  });
 }

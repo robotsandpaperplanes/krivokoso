@@ -1,0 +1,1257 @@
+[
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-pulse",
+    "title": "Find the pulse",
+    "description": "Keep a steady beat through a gap in the sound.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Distinguish a steady pulse from the sounds played over it."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "An evenly spaced beat",
+        "completion": "acknowledge",
+        "config": {
+          "text": "The pulse is the steady beat you can count, tap or walk to. Rhythms can fill some beats and leave others empty. Keep the same spacing between your counts, even when you hear no sound."
+        }
+      },
+      {
+        "id": "steady-clicks",
+        "type": "interactive-demonstration",
+        "title": "Count with the clicks",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play and count 1, 2, 3, 4 with the clicks. Repeat the count and lightly tap on every beat. Watch the steps advance at equal intervals.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "metronome",
+          "accents": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Count through a gap",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Apply it to a new sound",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Keep counting",
+        "completion": "acknowledge",
+        "config": {
+          "text": "The pulse is the regular beat you keep underneath the rhythm."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Keep the pulse when a sound is missing.",
+        "instructions": "Imagine a click on 1, silence on 2 and a click on 3. What do you do on beat 2?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "count",
+              "label": "Count 2 at the usual time."
+            },
+            {
+              "value": "wait",
+              "label": "Wait and count 2 on the next click."
+            },
+            {
+              "value": "double",
+              "label": "Count 2 and 3 together on the next click."
+            }
+          ]
+        },
+        "answer": "count",
+        "hints": [
+          "Imagine your foot stepping at exactly the same rate."
+        ],
+        "feedback": {
+          "correct": "Beat 2 still has a place in time. Keep that count even when there is no click.",
+          "incorrect": "The clicks mark some beats. Your count gives every beat its own evenly spaced moment."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Identify a steady pulse under uneven sounds.",
+        "instructions": "A drummer plays two quick sounds between your foot taps and then leaves a gap. Your foot taps are evenly spaced. Which action keeps the pulse?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "copy",
+              "label": "Put a foot tap on every drum sound."
+            },
+            {
+              "value": "keep",
+              "label": "Keep the foot taps equally spaced."
+            },
+            {
+              "value": "pause",
+              "label": "Pause the foot taps during every gap."
+            }
+          ]
+        },
+        "answer": "keep",
+        "hints": [],
+        "feedback": {
+          "correct": "The drum sounds can be uneven while your foot keeps a regular pulse.",
+          "incorrect": "Follow the equal spacing of your foot taps, even when the drum adds sounds or leaves space."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "steady-clicks",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-tempo",
+    "title": "Change the tempo",
+    "description": "Hear how BPM changes the time between beats.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Relate tempo in beats per minute to the spacing between clicks."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-pulse"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "How fast is the pulse?",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Tempo tells you how fast the pulse goes. For the quarter-note pulse in these examples, 60 BPM means 60 quarter-note beats in one minute. Increase the BPM and the same count takes less time."
+        }
+      },
+      {
+        "id": "slow-clicks",
+        "type": "interactive-demonstration",
+        "title": "Count at 60 BPM",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play and count four clicks. Each quarter-note beat lasts one second. Stop before moving on.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 60,
+          "mode": "metronome",
+          "accents": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "fast-clicks",
+        "type": "interactive-demonstration",
+        "title": "Compare at 120 BPM",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play and count four clicks again. You count the same number of beats, with less time between them.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 120,
+          "mode": "metronome",
+          "accents": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Compare the spacing",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Choose a practice tempo",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "BPM sets the spacing",
+        "completion": "acknowledge",
+        "config": {
+          "text": "With the same reference note, a higher BPM puts beats closer together. A lower BPM spreads them farther apart."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Explain what doubling BPM does to beat length.",
+        "instructions": "Both examples use a quarter-note pulse. When you go from 60 BPM to 120 BPM, what happens to the time from one click to the next?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "same",
+              "label": "It stays one second."
+            },
+            {
+              "value": "half",
+              "label": "It drops to half a second."
+            },
+            {
+              "value": "twice",
+              "label": "It grows to two seconds."
+            }
+          ]
+        },
+        "answer": "half",
+        "hints": [
+          "At 120 BPM there are two beats in each second."
+        ],
+        "feedback": {
+          "correct": "Twice as many beats fit into a minute, so each beat lasts half as long.",
+          "incorrect": "A minute stays the same length. When twice as many beats fit into it, they must be closer together."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Apply a BPM ratio to a new tempo.",
+        "instructions": "You are practising at 80 BPM. You want exactly twice as much time between quarter-note clicks. Which tempo gives you that space?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "faster",
+              "label": "160 BPM"
+            },
+            {
+              "value": "a-little-slower",
+              "label": "60 BPM"
+            },
+            {
+              "value": "half-speed",
+              "label": "40 BPM"
+            }
+          ]
+        },
+        "answer": "half-speed",
+        "hints": [],
+        "feedback": {
+          "correct": "At 40 BPM you have half as many clicks per minute and twice the time between clicks.",
+          "incorrect": "To double the time between clicks, halve the number of clicks per minute."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "slow-clicks",
+        "fast-clicks",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-note-durations",
+    "title": "Count note durations",
+    "description": "Compare quarter notes and half notes over the same pulse.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Identify half-note and quarter-note durations in a quarter-note pulse."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-tempo"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "One sound can span several beats",
+        "completion": "acknowledge",
+        "config": {
+          "text": "A duration tells you how long a note lasts. When a quarter note gets one beat, a half note gets two. The pulse continues underneath a note as it sounds."
+        }
+      },
+      {
+        "id": "quarter-notes",
+        "type": "interactive-demonstration",
+        "title": "Four one-beat sounds",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play. Count 1, 2, 3, 4 with the high clicks. Listen for a new low drum sound on every count.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "id": "half-notes",
+        "type": "interactive-demonstration",
+        "title": "Two two-beat sounds",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play and keep the same count. The first pair and the second pair of steps are joined. Listen for a new low sound only on 1 and 3. Each lasts two beats.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "bridges": [
+            true,
+            false,
+            true
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Follow a held note",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Fill the last beat",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Count the full length",
+        "completion": "acknowledge",
+        "config": {
+          "text": "A quarter note lasts one quarter-note beat. A half note lasts two, with one start and no new attack on its second beat."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Track the beats spanned by a half note.",
+        "instructions": "A half note starts on beat 2 in 4/4. What happens on beat 3?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "second-half",
+              "label": "The same note continues."
+            },
+            {
+              "value": "new-note",
+              "label": "Another half note starts."
+            },
+            {
+              "value": "rest",
+              "label": "There is a beat of silence."
+            }
+          ]
+        },
+        "answer": "second-half",
+        "hints": [
+          "Count the starting beat as the first beat of the note."
+        ],
+        "feedback": {
+          "correct": "The note lasts through beats 2 and 3. There is only one start, on beat 2.",
+          "incorrect": "Count two beats from the start. The note occupies beats 2 and 3, even though it only starts once."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Calculate the remaining duration in a new meter.",
+        "instructions": "A 3/4 measure contains three quarter-note beats. A half note begins on beat 1 and lasts through beat 2. Which note duration exactly fills the final beat?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "half-note",
+              "label": "Half note"
+            },
+            {
+              "value": "whole-note",
+              "label": "Whole note"
+            },
+            {
+              "value": "quarter-note",
+              "label": "Quarter note"
+            }
+          ]
+        },
+        "answer": "quarter-note",
+        "hints": [],
+        "feedback": {
+          "correct": "After two of the three beats, one quarter-note beat remains.",
+          "incorrect": "The 3/4 measure holds three quarter-note beats. Subtract the two used by the half note."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "quarter-notes",
+        "half-notes",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-rests",
+    "title": "Count through rests",
+    "description": "Keep the beat during measured silence.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Count quarter and half rests without changing the pulse."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-note-durations"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Silence has a length",
+        "completion": "acknowledge",
+        "config": {
+          "text": "A rest tells you how long to leave space in a part. In a quarter-note pulse, a quarter rest lasts one beat and a half rest lasts two. The count keeps moving during a rest."
+        }
+      },
+      {
+        "id": "alternating-rests",
+        "type": "interactive-demonstration",
+        "title": "Play beats 1 and 3",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play and count 1, 2, 3, 4. The low drum sounds on 1 and 3. Listen for its rests on 2 and 4. The higher guide clicks continue through the rests.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            2,
+            0,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Leave enough silence",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Finish the measure",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Keep a place for silence",
+        "completion": "acknowledge",
+        "config": {
+          "text": "A rest takes time. Count its full duration, even when you make no sound."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Count a rest from its first beat.",
+        "instructions": "In 4/4, you play on beat 1. A half rest begins on beat 2, and you play again as soon as it ends. When is your next sound?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "beat-three",
+              "label": "Beat 3"
+            },
+            {
+              "value": "beat-four",
+              "label": "Beat 4"
+            },
+            {
+              "value": "next-one",
+              "label": "Beat 1 of the next measure"
+            }
+          ]
+        },
+        "answer": "beat-four",
+        "hints": [
+          "A half rest takes two beats. Include beat 2 when you count them."
+        ],
+        "feedback": {
+          "correct": "Beats 2 and 3 belong to the rest. The next sound starts on beat 4.",
+          "incorrect": "Count both silent beats, 2 and 3. The next sound comes immediately after them."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Determine a silent duration in a new meter.",
+        "instructions": "A 3/4 measure contains three quarter-note beats. A part plays a quarter note on beat 1 and stays silent for the rest of the measure. Which rest fills the remaining time?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "quarter-rest",
+              "label": "Quarter rest"
+            },
+            {
+              "value": "half-rest",
+              "label": "Half rest"
+            },
+            {
+              "value": "full-rest",
+              "label": "Whole-measure rest"
+            }
+          ]
+        },
+        "answer": "half-rest",
+        "hints": [],
+        "feedback": {
+          "correct": "The half rest accounts for beats 2 and 3. The sound on beat 1 stays.",
+          "incorrect": "Two of the three beats remain. A whole-measure rest would also silence beat 1."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "alternating-rests",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-accents",
+    "title": "Hear the accents",
+    "description": "Recognize emphasis without changing the beat spacing.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Distinguish an emphasized beat from a longer beat or extra beat."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-rests"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Give one beat emphasis",
+        "completion": "acknowledge",
+        "config": {
+          "text": "An accent makes a sound stand out. It might be louder or have a sharper sound. You can emphasize a beat while keeping its start and duration the same."
+        }
+      },
+      {
+        "id": "even-strength",
+        "type": "interactive-demonstration",
+        "title": "Start with four equal sounds",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play and count four low drum sounds. They are equally spaced and have the same emphasis.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "guide": false
+        }
+      },
+      {
+        "id": "strong-first-beat",
+        "type": "interactive-demonstration",
+        "title": "Listen for a stronger start",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play and count at the same pace. The first low sound is stronger. See if you can hear where the count starts without watching.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "guide": false
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Move the emphasis",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Read a new cue",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Emphasis can mark a group",
+        "completion": "acknowledge",
+        "config": {
+          "text": "An accent changes which sound stands out. Repeated accents can help you hear where groups begin."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Shift an accent while preserving the beat count.",
+        "instructions": "Count 1, 2, 3, 4 evenly. You want beat 3 to stand out instead of beat 1. What should you change?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "lengthen",
+              "label": "Make beat 3 last twice as long."
+            },
+            {
+              "value": "add",
+              "label": "Add a beat before beat 3."
+            },
+            {
+              "value": "emphasize",
+              "label": "Emphasize the sound on beat 3 and keep counting evenly."
+            }
+          ]
+        },
+        "answer": "emphasize",
+        "hints": [
+          "Accent describes emphasis. Duration describes how much time a sound takes."
+        ],
+        "feedback": {
+          "correct": "You can move the accent to beat 3 without changing the timing of any beat.",
+          "incorrect": "Change which sound stands out. Lengthening a beat or adding a beat changes the timing."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Infer grouping from a recurring accent at a steady tempo.",
+        "instructions": "You hear equal one-beat sounds. Every third sound is stronger, forming strong–soft–soft groups. What stays the same from one sound to the next?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "level",
+              "label": "The strength of every sound."
+            },
+            {
+              "value": "spacing",
+              "label": "The time between their starts."
+            },
+            {
+              "value": "count-position",
+              "label": "The position in the group."
+            }
+          ]
+        },
+        "answer": "spacing",
+        "hints": [],
+        "feedback": {
+          "correct": "The strong sound marks a repeating group of three, while the pulse remains equally spaced.",
+          "incorrect": "The strength and the position in the group change. The equal beat spacing does not."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "even-strength",
+        "strong-first-beat",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-meter",
+    "title": "Group the beats into measures",
+    "description": "Compare the three quarter-note beats of 3/4 with the two pulses of 6/8.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Recognize meter as recurring beat grouping and compare the pulse in 3/4 and 6/8."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-accents"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Where does the count start again?",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Meter groups pulses in a recurring pattern. A measure holds one complete cycle of that pattern. A time signature describes the measure using note values. 3/4 holds three quarter notes. 6/8 holds six eighth notes, usually felt as two groups of three."
+        }
+      },
+      {
+        "id": "three-quarter-beats",
+        "type": "interactive-demonstration",
+        "title": "Count three beats in 3/4",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play and count 1, 2, 3, then start again. The stronger first click helps you hear each new measure.",
+          "component": "rhythm",
+          "meter": "3/4",
+          "bpm": 72,
+          "mode": "metronome",
+          "accents": [
+            3,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "two-dotted-quarter-beats",
+        "type": "interactive-demonstration",
+        "title": "Feel two pulses in 6/8",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play and count 1-and-a, 2-and-a, with three evenly spaced syllables per main beat. The high guide clicks land on 1 and 2. Each group lasts a dotted quarter, or three eighth notes. The tempo here counts dotted-quarter pulses.",
+          "component": "rhythm",
+          "meter": "6/8",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            3,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Find the next pulse",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Recognize a different group",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Hear the grouping",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Count three quarter-note beats in 3/4. In common 6/8, hear two dotted-quarter pulses, with three eighth notes in each."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Locate the second main beat in a common 6/8 grouping.",
+        "instructions": "The measure in the 6/8 example has six eighth-note steps. The first main pulse lands on step 1. Which step starts the second three-eighth-note group?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "step-three",
+              "label": "Step 3"
+            },
+            {
+              "value": "step-four",
+              "label": "Step 4"
+            },
+            {
+              "value": "step-five",
+              "label": "Step 5"
+            }
+          ]
+        },
+        "answer": "step-four",
+        "hints": [
+          "The first group already includes steps 1, 2 and 3."
+        ],
+        "feedback": {
+          "correct": "Step 4 begins the second group. You can feel two broad pulses over the six steps.",
+          "incorrect": "Divide the six steps into two groups of three. The second group starts right after step 3."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Apply a time signature to a new quarter-note pattern.",
+        "instructions": "You count equal quarter-note beats. The accent returns every two beats. Which time signature fits one accented beat followed by one unaccented beat per measure?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "three-four",
+              "label": "3/4"
+            },
+            {
+              "value": "six-eight",
+              "label": "6/8"
+            },
+            {
+              "value": "two-four",
+              "label": "2/4"
+            }
+          ]
+        },
+        "answer": "two-four",
+        "hints": [],
+        "feedback": {
+          "correct": "2/4 puts two quarter-note beats in each measure. The first can carry the accent.",
+          "incorrect": "There are two quarter-note beats in the group. In 6/8 the two usual broad pulses each contain three eighth notes, a different beat value."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "three-quarter-beats",
+        "two-dotted-quarter-beats",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-tap-along",
+    "title": "Tap along with a steady beat",
+    "description": "Use a count-in and compare your taps with the reference.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Keep an even tap-along pulse and interpret early, late, missed and extra taps."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-meter"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Listen before you join in",
+        "completion": "acknowledge",
+        "config": {
+          "text": "A count-in establishes the tempo before you start. In this exercise, listen through one measure of four guide clicks. Then tap once per low drum sound for two measures. Aim for even spacing and compare what you hear with the timing display afterward."
+        }
+      },
+      {
+        "id": "tap-round",
+        "type": "interactive-demonstration",
+        "title": "Try a two-measure round",
+        "completion": "interaction",
+        "config": {
+          "text": "Press Play. Count four guide clicks without tapping, then tap with each low drum sound. Use the pad or focus it and press Space. After the round, compare the expected sounds and your taps. Repeat at the same tempo if you want another try.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "practice",
+          "accents": [
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Read the sign",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Spot a miss and an extra",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Use the comparison to practise",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Listen to the count-in, tap with the sounds and then look for a pattern in the timing display. Treat small offsets as estimates. Your device and audio setup can affect the measurements."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Explain the sign of a tap offset.",
+        "instructions": "The display shows an offset of −35 ms for a tap matched to an expected sound. What did it measure?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "late",
+              "label": "The tap came 35 ms after the sound."
+            },
+            {
+              "value": "early",
+              "label": "The tap came 35 ms before the sound."
+            },
+            {
+              "value": "unmatched",
+              "label": "The tap had no matching sound."
+            }
+          ]
+        },
+        "answer": "early",
+        "hints": [
+          "The display subtracts the target time from the tap time."
+        ],
+        "feedback": {
+          "correct": "The negative number means the recorded tap time was before its target. A positive offset means the recorded tap was later.",
+          "incorrect": "Compare the two times. An earlier tap time minus the target time is negative."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Interpret unmatched events in a new round.",
+        "instructions": "One expected sound has no tap within the matching window. Later, you tap twice near one target and the display matches only one of those taps. How are the two unmatched events reported?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "both-misses",
+              "label": "Both are missed taps."
+            },
+            {
+              "value": "extra-then-miss",
+              "label": "An extra tap, then a miss."
+            },
+            {
+              "value": "miss-then-extra",
+              "label": "A miss, then an extra tap."
+            }
+          ]
+        },
+        "answer": "miss-then-extra",
+        "hints": [],
+        "feedback": {
+          "correct": "A target without a match is a miss. A recorded tap that matches no target is extra.",
+          "incorrect": "Separate the reference sounds from your taps. The first unmatched event is a reference sound. The second is your tap."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "tap-round",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  }
+]

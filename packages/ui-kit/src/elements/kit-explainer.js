@@ -58,11 +58,14 @@ function sceneRenderer({ language, note: kitNote, spelling: kitSpelling, semiton
     return `<g class="nx-mini-piano">${white.map((midi,i)=>`<g class="nx-note ${active.includes(midi)?'is-revealed':'is-pending'}" data-midi="${midi}"><rect class="nx-key" x="${160+i*85}" y="75" width="81" height="160" rx="5"/>${nxLabel(200.5+i*85,209,nxNote(midi),'nx-key-label')}</g>`).join('')}${black.map(([midi,i])=>`<g class="nx-note ${active.includes(midi)?'is-revealed':'is-pending'}" data-midi="${midi}"><rect class="nx-black-key" x="${160+i*85-27}" y="75" width="50" height="99" rx="4"/>${nxLabel(158+i*85,146,nxNote(midi),'nx-black-label')}</g>`).join('')}</g>`;
   }
 
+  const nxPitchLabels=(notes,labels)=>notes.map((note,i)=>labels?kitSpelling(labels[i]):kitNote(note));
+  const nxLabelUnit=(labels,minimum)=>Math.max(minimum,...labels.map(label=>label.length*14+24));
+
   // All three layers use the same cumulative-pitch x coordinates.
   function nxPitchStructure(notes,{unit=120,start,y=100,radius=33,active=()=>true,roles=[],labels,group='',numeric=false}={}) {
-    const displayed=notes.map((note,i)=>labels?kitSpelling(labels[i]):kitNote(note));
+    const displayed=nxPitchLabels(notes,labels);
     // Allow long explicit spellings without squeezing or redistributing markers.
-    unit=Math.max(unit,...displayed.map(label=>label.length*14+24));
+    unit=nxLabelUnit(displayed,unit);
     const width=Math.max(1000,(notes.at(-1)-notes[0])*unit+160);
     const layout=intervalPitchLayout(notes,{unit,start:start??(width-(notes.at(-1)-notes[0])*unit)/2});
     const drawing=layout.intervals.map((interval,index)=>`<g class="nx-interval" data-semitones="${interval.semitones}">${interval.segments.map((segment,j)=>`<line class="nx-semitone" data-unit="${j+1}" x1="${segment.start+5}" x2="${segment.end-5}" y1="${y}" y2="${y}"/>${nxLabel((segment.start+segment.end)/2,195,String(j+1),'nx-count-label')}`).join('')}${nxBracket(layout.positions[index],layout.positions[index+1],235,numeric?String(interval.semitones):kitSemitones(interval.semitones))}</g>`).join('')+notes.map((midi,i)=>nxNode(layout.positions[i],y,midi,{radius,active:active(i),role:roles[i],label:displayed[i],group})).join('');
@@ -94,12 +97,17 @@ function sceneRenderer({ language, note: kitNote, spelling: kitSpelling, semiton
       return nxPitchSvg(diagram.drawing+nxLabel(diagram.width/2,285,`${nxNote(60)} ${nxText(NX_COPY.major)}`,'nx-result'),diagram.width,description);
     }
     if(topic==='quality'){
-      drawing=nxLine(500,30,500,280,'nx-guide');
-      for(const [side,notes] of [[0,[60,64,67]],[1,[60,63,67]]]){
+      const examples=[[60,64,67],[60,63,67]], spellings=[undefined,['C','E♭','G']];
+      const unit=nxLabelUnit(examples.flatMap((notes,i)=>nxPitchLabels(notes,spellings[i])),55);
+      const sideWidth=Math.max(500,7*unit+2*Math.max(57.5,unit/2+12));
+      drawing=nxLine(sideWidth,30,sideWidth,280,'nx-guide');
+      for(const [side,notes] of examples.entries()){
         const group=side?'minor':'major',active=step===2||step===side;
-        const diagram=nxPitchStructure(notes,{unit:55,start:side*500+57.5,active:()=>active,group,numeric:true,labels:side?['C','E♭','G']:undefined});
-        drawing+=`<g class="${active?'':'nx-dim'}">`+diagram.drawing+nxLabel(side*500+250,285,`${nxNote(60)} ${t(group)}`,'nx-result')+'</g>';
+        const diagram=nxPitchStructure(notes,{unit,start:side*sideWidth+(sideWidth-7*unit)/2,active:()=>active,
+          group,numeric:true,labels:spellings[side]});
+        drawing+=`<g class="${active?'':'nx-dim'}">`+diagram.drawing+nxLabel((side+.5)*sideWidth,285,`${nxNote(60)} ${t(group)}`,'nx-result')+'</g>';
       }
+      return nxPitchSvg(drawing,2*sideWidth,description);
     }
     if(topic==='scale'){
       const notes=[60,62,64,65,67,69,71,72];

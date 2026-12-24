@@ -1,12 +1,11 @@
-import { useReducer, useState } from 'react';
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fireEvent } from 'storybook/test';
 import { loadLesson } from '@nota/core/content';
-import { LessonEngine, type LessonAction } from '@nota/core/lesson';
+import { LessonEngine } from '@nota/core/lesson';
 import { lessonTemplates, validationLessons } from '../../../../curriculum/unpublished/lesson-content.js';
 import { Button, Select, TextField } from '../primitives';
-import { useScopedAudio } from '../sound/scopedAudio';
-import { LearningBlock } from './LearningBlock';
+import { LessonPreview } from './LessonPreviewFixtures';
 
 const fixtures = [...lessonTemplates, ...validationLessons].map(item => loadLesson(item));
 const options = fixtures.map(({ id, title }) => ({ label: title, value: id }));
@@ -26,22 +25,9 @@ function Authoring() {
   const [draft, setDraft] = useState(() => JSON.stringify(fixtures[0], null, 2));
   const [error, setError] = useState('');
   const [engine, setEngine] = useState(() => new LessonEngine(fixtures[0], { runId: 'draft-1' }));
-  const [, redraw] = useReducer(value => value + 1, 0);
-  const audio = useScopedAudio({ muted: false, volume: 65, feedback: true });
-  const { block, progress, lesson } = engine;
-  const last = progress.currentBlockIndex === lesson.blocks.length - 1;
-  const acknowledge = block.completion === 'acknowledge';
-
-  function dispatch(action: LessonAction) {
-    if (action.type === 'previous' || action.type === 'next') audio.current?.stop();
-    engine.act(action);
-    redraw();
-  }
-
   function preview(source: string) {
     try {
       const definition = loadLesson(JSON.parse(source));
-      audio.current?.stop();
       setEngine(new LessonEngine(definition, { runId: crypto.randomUUID() }));
       setError('');
     } catch (problem) {
@@ -82,32 +68,7 @@ function Authoring() {
         <Button label="Download JSON" onActivate={() => download(draft)} />
       </div>
     </div>
-    <div style={{ minWidth: 0 }}>
-      <p role="status">{lesson.title} · Block {progress.currentBlockIndex + 1} of {lesson.blocks.length}
-        {progress.complete && ' · Complete'}</p>
-      <LearningBlock key={JSON.stringify([engine.runId, block.id])}
-        block={block} exercises={lesson.exercises} contentLanguage="en"
-        interaction={{ state: engine.blockState, dispatch }}
-        onPlay={request => audio.current?.play(request)}
-        onStartPlayback={() => audio.current?.prepare()}
-        onStopPlayback={() => audio.current?.stop()}
-        onNoteOn={note => audio.current?.noteOn(note)}
-        onNoteOff={({ voiceId }) => audio.current?.noteOff(voiceId)} />
-      <div style={actions}>
-        <Button label="Previous" disabled={progress.currentBlockIndex === 0} onActivate={() => dispatch({ type: 'previous' })} />
-        {(!last || acknowledge) && <Button label={last ? 'Finish' : 'Next'} tone="amber"
-          disabled={(!acknowledge && !engine.canAdvance) || (last && progress.completedBlockIds.includes(block.id))}
-          onActivate={() => {
-            if (acknowledge) dispatch({ type: 'acknowledge' });
-            if (!last) dispatch({ type: 'next' });
-          }} />}
-        <Button label="Restart preview" tone="dark" onActivate={() => preview(JSON.stringify(lesson))} />
-      </div>
-      <details>
-        <summary>Progress and attempts</summary>
-        <pre style={{ overflow: 'auto' }}>{JSON.stringify(progress, null, 2)}</pre>
-      </details>
-    </div>
+    <LessonPreview engine={engine} contentLanguage="en" onRestart={() => preview(JSON.stringify(engine.lesson))} />
   </section>;
 }
 
