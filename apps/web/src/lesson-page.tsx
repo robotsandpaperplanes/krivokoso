@@ -6,7 +6,7 @@ import type { AudioService } from '@nota/platform/audio';
 import type { LearnerDocument, Preferences } from '@nota/platform/learner';
 import { Button, ProgressIndicator } from '@nota/ui-kit/primitives';
 import { LearningBlock } from '@nota/ui-kit/learning';
-import { blockTranslator, type translator } from './i18n';
+import type { translator } from './i18n';
 import { SaveNotice } from './save-status';
 import type { LessonWrite, LessonWriter } from './lesson-writer';
 
@@ -61,7 +61,7 @@ export function LessonPage(props: LessonPageProps) {
   </>;
 
   if (!restored) return <>
-    <h1 tabIndex={-1}>{props.lesson.title}</h1>
+    <h1 lang="en" tabIndex={-1}>{props.lesson.title}</h1>
     <p role="alert">{props.text('sessionRestoreError')}</p>
     <Button label={props.text('restartSession')} onActivate={restart} />
   </>;
@@ -71,7 +71,7 @@ export function LessonPage(props: LessonPageProps) {
     hasCredit={Boolean(props.document.completions[key])} write={write} />;
 }
 
-function LessonJourney({ courseUrl, engine, restart, initialRevision, hasCredit, write, writer, instrument, audio, language, text, onSaved, startEditing }: LessonPageProps & {
+function LessonJourney({ courseUrl, engine, restart, initialRevision, hasCredit, write, writer, instrument, audio, text, onSaved, startEditing }: LessonPageProps & {
   engine: LessonEngine; restart: () => void; startEditing: () => void; initialRevision: number; hasCredit: boolean; write?: LessonWrite;
 }) {
   const [, redraw] = useState(0);
@@ -131,9 +131,10 @@ function LessonJourney({ courseUrl, engine, restart, initialRevision, hasCredit,
         <ProgressIndicator label={text('lessonProgress')} value={completedBlockIds.length} max={lesson.blocks.length} />
       </div>
       <div className="block-focus" ref={heading} tabIndex={-1} aria-label={block.title}>
-        <LearningBlock key={block.id} block={block} exercises={lesson.exercises} inLesson text={blockTranslator(language)} contentLanguage="en" instrumentPreference={instrument}
+        <LearningBlock key={block.id} block={block} exercises={lesson.exercises} inLesson contentLanguage="en" instrumentPreference={instrument}
           interaction={{ state: engine.blockState, dispatch }}
-          onPlay={audio.play} onStartPlayback={audio.prepare} onStopPlayback={audio.stop} onNoteOn={audio.noteOn} onNoteOff={({ voiceId }) => audio.noteOff(voiceId)} />
+          onPlay={audio.play} onStartPlayback={audio.prepare} onStopPlayback={audio.stop} rhythmAudio={audio}
+          onNoteOn={audio.noteOn} onNoteOff={({ voiceId }) => audio.noteOff(voiceId)} />
       </div>
       <nav className="lesson-actions" aria-label={text('lessonNavigation')}>
         <Button label={text('previous')} tone="dark" disabled={currentBlockIndex === 0 || locked} onActivate={() => dispatch({ type: 'previous' })} />

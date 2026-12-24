@@ -135,3 +135,7 @@ The user's “Autonomous Curriculum Expansion & Exercise Variability” brief au
 ## Single application consolidation
 
 The product owner retired the requirement for simultaneous production generations after PR #15. The ten Pilot revisions and answer semantics remain unchanged. The learner catalog at root uses only the published manifest. Experimental courses, recovered lessons, proposals and translation evidence remain separate. References above to old paths describe the decision at that time and can be resolved in `archive/nota-v1-final`. See [recovery and approval status](content/README.md).
+
+## Curriculum expansion and educational review
+
+The Curriculum Expansion & Educational Review brief authorizes preparing the five existing Intervals lessons and a new introductory Rhythm & Time course in English and Russian. They remain unpublished candidates pending explicit product-owner approval. Existing lesson IDs and approved Pilot revisions stay intact. The five-direction map and recommended preparation are proposals for review. The review does not introduce mandatory prerequisites, timers or mastery thresholds. [Candidates](CANDIDATE_MAP.md) · [Experimental audit](CANDIDATE_AUDIT.md)

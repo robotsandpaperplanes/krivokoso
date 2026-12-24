@@ -1,4 +1,4 @@
-import { kitSemitones, kitText } from '@nota/ui-kit/locale';
+import { kitText } from '@nota/ui-kit/locale';
 import type { Preferences } from '@nota/platform/learner';
 
 const copy = {
@@ -14,9 +14,6 @@ const copy = {
   returnToCourse: ['Return to course', 'Вернуться к курсу', 'Volver al curso'],
   repeatLesson: ['Repeat lesson', 'Повторить урок', 'Repetir lección'],
   resumeLesson: ['Resume lesson', 'Продолжить урок', 'Reanudar lección'],
-  listenToClip: ['Listen: {label}', 'Послушать: {label}', 'Escuchar: {label}'],
-  listenToRoot: ['Listen to root', 'Послушать основной тон', 'Escuchar la fundamental'],
-  semitones: ['semitones', 'пт', 'semitonos'],
   skipToContent: ['Skip to content', 'К содержанию', 'Ir al contenido'],
   preferences: ['Preferences', 'Настройки', 'Preferencias'],
   accountSignOut: ['Sign out', 'Выйти', 'Cerrar sesión'],
@@ -56,13 +53,6 @@ const copy = {
     'La lección cambió en otra pestaña. Recarga para retomar el progreso guardado.',
   ],
   preferencesSaveError: ['Preferences could not be saved.', 'Не удалось сохранить настройки.', 'No se pudieron guardar las preferencias.'],
-  exploreFurther: ['Explore further', 'Подробнее', 'Más información'],
-  checkAnswer: ['Check answer', 'Проверить ответ', 'Comprobar respuesta'],
-  clearAnswer: ['Clear answer', 'Очистить ответ', 'Borrar respuesta'],
-  hint: ['Hint', 'Подсказка', 'Pista'],
-  listen: ['Listen', 'Послушать', 'Escuchar'],
-  selectedChoice: ['Selected: {choice}', 'Выбрано: {choice}', 'Selección: {choice}'],
-  selectedNotes: ['Selected ({count}/{total}): {notes}', 'Выбрано ({count}/{total}): {notes}', 'Selección ({count}/{total}): {notes}'],
   sound: ['Sound'],
   instrument: ['Instrument'],
   piano: ['Piano'],
@@ -85,16 +75,5 @@ export function translator(language: Preferences['language']) {
   return (id: MessageId, values: Values = {}) => {
     const translations: [string, string?, string?] = copy[id];
     return kitText(translations[index] ?? translations[0], values, language);
-  };
-}
-
-// The Kit's existing block callback identifies inherited UI strings by English source.
-const blockMessages = new Map(Object.entries(copy).map(([id, [source]]) => [source, id as MessageId]));
-export function blockTranslator(language: Preferences['language']) {
-  const text = translator(language);
-  return (source: string, values?: Values) => {
-    if (source === '{count} semitones' && typeof values?.count === 'number') return kitSemitones(values.count, language);
-    const id = blockMessages.get(source);
-    return id ? text(id, values) : kitText(source, values, language);
   };
 }

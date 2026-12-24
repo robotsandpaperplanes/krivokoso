@@ -1,6 +1,7 @@
 import { isMidi, pitchClass } from './music.js';
 import { blockRegistry, exerciseBlockTypes } from './learning-block-registry.js';
 import { validateIntervalStructure } from './kit-interval-layout.js';
+import { RHYTHM_METERS, RHYTHM_MODES, TEMPO_MIN, TEMPO_MAX } from './rhythm-meters.js';
 
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const textValue = value => typeof value === 'string' && value.trim().length > 0;
@@ -143,12 +144,26 @@ export function validateLesson(lesson, { knownLessonIds } = {}) {
     if (block.type === 'definition') check(textValue(config.term), field + '.term', 'required string');
     if (block.type === 'feedback') check(['success', 'retry'].includes(config.tone), field + '.tone', 'success or retry required');
     if (block.type === 'interactive-demonstration') {
-      check(['piano', 'fretboard', 'interval', 'explainer'].includes(config.component), field + '.component', 'unsupported control');
+      check(['piano', 'fretboard', 'interval', 'explainer', 'rhythm'].includes(config.component), field + '.component', 'unsupported control');
       check(config.value === undefined || (Number.isInteger(config.value) && config.value >= 0 && config.value <= 12), field + '.value', 'interval 0–12 required');
       if (config.component === 'interval') check(Number.isInteger(config.rootMidi) && config.rootMidi >= 0 && config.rootMidi <= 115, field + '.rootMidi', 'MIDI root 0–115 required');
       if (config.component === 'explainer') {
         try { validateIntervalStructure(config.intervalStructure); }
         catch (error) { check(false, field + '.intervalStructure', error.message); }
+      }
+      if (config.component === 'rhythm') {
+        const meter = Object.hasOwn(RHYTHM_METERS, config.meter) ? RHYTHM_METERS[config.meter] : undefined;
+        check(Boolean(meter), field + '.meter', 'supported meter required');
+        check(Number.isInteger(config.bpm) && config.bpm >= TEMPO_MIN && config.bpm <= TEMPO_MAX,
+          field + '.bpm', `integer ${TEMPO_MIN}–${TEMPO_MAX} required`);
+        check(RHYTHM_MODES.includes(config.mode), field + '.mode', 'metronome, sequencer or practice required');
+        check(config.guide === undefined || typeof config.guide === 'boolean', field + '.guide', 'expected boolean');
+        if (config.accents !== undefined) check(Array.isArray(config.accents) &&
+          config.accents.length === meter?.numerator && [...config.accents].every(value => [0, 1, 2, 3].includes(value)),
+        field + '.accents', 'one accent from 0 to 3 per grid step required');
+        if (config.bridges !== undefined) check(Array.isArray(config.bridges) &&
+          config.bridges.length === (meter?.numerator ?? 0) - 1 && [...config.bridges].every(value => typeof value === 'boolean'),
+        field + '.bridges', 'one boolean per adjacent pair of steps required');
       }
     }
     if (block.type === 'audio-example') audio(config, field);

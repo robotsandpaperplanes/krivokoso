@@ -40,6 +40,12 @@ npm run build
 
 Changes introducing a new capability require a typed contract, validator, block implementation/registry entry, documentation and meaningful rule tests. Content authors using existing capabilities need only JSON. Do not mark fixture content approved or expand the curriculum as part of implementation maintenance.
 
+## Reviewing the unpublished candidates
+
+Open **06 Learning Blocks → Curriculum Review → Candidates** in protected Storybook. Select Intervals or Rhythm & Time, then choose any lesson. Use the language toolbar to change between the two authored versions. The preview runs the Learning Engine and canonical blocks in memory. It retains each lesson’s run while the reviewer switches courses. Reloading clears those runs.
+
+Keep the English and Russian candidate JSON arrays in the same lesson order under [unpublished/candidates](../curriculum/unpublished/candidates). Translate prose and choice labels while retaining stable choice IDs, MIDI, rhythm settings and completion rules. Correct spelling is explicit in the authored text and diagram labels when a keyboard cannot disambiguate enharmonic equivalents. See the [candidate map](../curriculum/CANDIDATE_MAP.md) and [Rhythm block contract](LESSON_SCHEMA.md).
+
 ## Publishing a content release
 
 Use Node.js 22.12 or newer, run `npm ci` at the repository root, and review the [release contract](architecture/CONTENT_SCHEMA.md). The current ten-lesson Pilot is the approved research sequence. Keep new work in an isolated test catalog until its course membership and publication are approved.
@@ -49,6 +55,7 @@ Use Node.js 22.12 or newer, run `npm ci` at the repository root, and review the 
 3. For an approved edition, place the reviewed lesson in `curriculum/content/pilot.json` in course order. Include it once on the corresponding advisory day. Add the same ordered ID and revision to `release.json`. Set the new release version and approval sources. Set classification to `approved` and status to `published` only with authorization. Leave the research Pilot fixed at ten lessons unless its protocol changes. A different course requires a separate release and host selection.
 4. Update `locales.json` to the same course and release after reviewing compatibility. Include only existing approved metadata. Omit an unavailable Russian lesson title for the English fallback. Grading keys, notes and prose belong in the authored lesson. Keep existing typography and independent notation settings.
 5. For any change to an already published lesson, increment its content revision in both files. Run `npm run check:content -- --record-new` and review the new entries in `revisions.json`. The command never replaces an existing digest. Keep historical entries. Run `npm run check:content` without flags to verify the result. Fix the cited source property on any error. Never reuse an earlier version to restore incompatible sessions.
+   Compare the edition with its checked-out review base using `npm run check:content -- --against origin/main`. This checks every prior digest and requires an edition increment for changes to published content, overlays or manifest flags. The standard build keeps its independent checks for shallow checkouts.
 6. Run `npm run check`, `npm test`, `npm run build:vercel` and `npm run test:browser`. Run the [Storybook checks](design-system/CONTRIBUTING.md) and inspect the deployed preview before requesting publication approval. Review any intentionally changed regression snapshots against their original evidence. Commit the reviewed JSON together and use the normal pull request process. The application loads the built release on the next deployment.
 
 Storybook reads the same Pilot JSON. Use the [study recovery utility](RESEARCH.md) for earlier questionnaires and feedback. The learner app stores independent evidence.

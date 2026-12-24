@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { patternNotes } from '@nota/core/patterns';
+import { patternNotes, patternSpellings } from '@nota/core/patterns';
 import type { AudioService } from '@nota/platform/audio';
 import type { Preferences } from '@nota/platform/learner';
 import { GuitarFretboard, InstrumentViewport, PianoRoll } from '@nota/ui-kit/instruments';
@@ -114,7 +114,7 @@ function InstrumentWorkspace({ id, title, audio, preferences, onLabelsChange }:
   const Instrument = piano ? PianoRoll : GuitarFretboard;
   const baseNote = piano ? 60 : 48;
   const notes = patternNotes(baseNote + root, selection);
-  const names = notes.map(midi => locale.note(midi)).join(' · ');
+  const names = patternSpellings(baseNote + root, selection).map(locale.spelling).join(' · ');
   const options = (...values: (keyof typeof labels)[]) => values.map(value => ({ value, label: labels[value] }));
 
   function update(patch: Partial<typeof defaults>) {

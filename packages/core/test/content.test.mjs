@@ -65,3 +65,34 @@ test('assets and translations must resolve to compatible presentation fields', (
   invalid('locales.json:ru.answer', (_, __, l) => { l.ru.answer = [60]; });
   invalid('locales.json:introduction.fr', (_, __, l) => { l.introduction.fr = 'unsupported'; });
 });
+
+test('loads two independent courses and rejects collisions or unpublished material', async () => {
+  const { loadPublications, lessonVersionKey } = await import('../src/content.ts');
+  const { pilotLearningPolicy } = await import('../src/learning.ts');
+  const [manifest, course, metadata, availableAssets] = structuredClone(inputs);
+  const first = { manifest, course, locales: metadata, availableAssets };
+  const independent = structuredClone(course.lessons[0]);
+  independent.id = 'publication-fixture-lesson';
+  const files = { source: 'other-course.json', overlays: 'other-locales.json' };
+  const second = {
+    availableAssets, files,
+    course: { ...course, id: 'publication-fixture-course', lessons: [independent], advisorySchedule: [{ day: 1, lessonIds: [independent.id] }] },
+    manifest: { ...manifest, ...files, courseId: 'publication-fixture-course', lessons: [{ id: independent.id, contentVersion: independent.contentVersion }] },
+    locales: { ...metadata, courseId: 'publication-fixture-course', ru: { ...metadata.ru, lessons: {} } },
+  };
+  const [original, other] = loadPublications([first, second]);
+  assert.equal(original.course.lessons.length, 10);
+  assert.deepEqual(other.course.lessons.map(lesson => lesson.id), [independent.id]);
+  const originalLesson = original.course.lessons[0];
+  const evidence = { sessions: {}, completions: { [lessonVersionKey(originalLesson)]: {
+    lessonId: originalLesson.id, contentVersion: originalLesson.contentVersion, runId: 'proof', completedAt: '2026-01-01T00:00:00.000Z',
+  } } };
+  assert.equal(pilotLearningPolicy.lessonStatus(originalLesson, evidence), 'completed');
+  assert.equal(pilotLearningPolicy.lessonStatus(independent, evidence), 'available');
+  assert.throws(() => loadPublications([first, first]), /Duplicate published course ID/);
+  const duplicate = structuredClone(second);
+  duplicate.course.lessons[0].id = duplicate.manifest.lessons[0].id = duplicate.course.advisorySchedule[0].lessonIds[0] = originalLesson.id;
+  assert.throws(() => loadPublications([first, duplicate]), /Duplicate published lesson ID/);
+  second.manifest.status = 'unpublished';
+  assert.throws(() => loadPublications([first, second]), /explicitly published/);
+});

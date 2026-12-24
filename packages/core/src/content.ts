@@ -51,10 +51,33 @@ export interface LocaleOverlays {
   ru: { title: string; description: string; lessons: Record<string, string> };
 }
 
-export function loadRelease(manifest: unknown, course: unknown, locales: unknown, availableAssets: readonly string[]) {
-  const errors = validateRelease(manifest, course, locales, availableAssets);
+interface ReleaseFiles { source: string; overlays: string; }
+
+export function loadRelease(manifest: unknown, course: unknown, locales: unknown, availableAssets: readonly string[], files?: ReleaseFiles) {
+  const errors = validateRelease(manifest, course, locales, availableAssets, files);
   if (errors.length) throw new Error(errors.join('\n'));
   return structuredClone({ manifest, course, locales }) as {
     manifest: ReleaseManifest; course: CourseDefinition; locales: LocaleOverlays;
   };
+}
+
+export function loadPublications(inputs: readonly {
+  manifest: unknown;
+  course: unknown;
+  locales: unknown;
+  availableAssets: readonly string[];
+  files?: ReleaseFiles;
+}[]) {
+  const courses = new Set<string>();
+  const lessons = new Set<string>();
+  return inputs.map(input => {
+    const published = loadRelease(input.manifest, input.course, input.locales, input.availableAssets, input.files);
+    if (courses.has(published.course.id)) throw new Error('Duplicate published course ID: ' + published.course.id);
+    courses.add(published.course.id);
+    for (const lesson of published.course.lessons) {
+      if (lessons.has(lesson.id)) throw new Error('Duplicate published lesson ID: ' + lesson.id);
+      lessons.add(lesson.id);
+    }
+    return published;
+  });
 }

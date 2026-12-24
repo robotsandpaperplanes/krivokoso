@@ -236,6 +236,20 @@ class NotaInstrument extends NotaControl {
       b.setAttribute('aria-label',highlighted?this.notaLocale.text('{note} · highlighted',{note:label}):label);
     });
     if(this.disabled||this.hidden)this.allNotesOff();
+    this.syncScrollFocus();
+  }
+  syncScrollFocus(){
+    const scroller=this.querySelector('.nk-instrument-scroll');
+    if(!scroller)return;
+    if(this.disabled&&scroller.scrollWidth-scroller.clientWidth>=2){
+      scroller.tabIndex=0;
+      scroller.setAttribute('role','region');
+      scroller.setAttribute('aria-label',this.notaLocale.text(this.timbre==='piano'?'Piano keyboard':'Guitar fretboard'));
+    }else{
+      scroller.removeAttribute('tabindex');
+      scroller.removeAttribute('role');
+      scroller.removeAttribute('aria-label');
+    }
   }
   noteStart(token,element,source){
     if(!element||this.disabled||this.hidden||this.active.get(token)?.element===element)return;
@@ -308,7 +322,7 @@ class NotaInstrument extends NotaControl {
     this.on(window,'blur',()=>this.allNotesOff());
     this.on(document,'visibilitychange',()=>{if(document.hidden)this.allNotesOff();});
     const scroller=this.querySelector('.nk-instrument-scroll'),rail=this.querySelector('.nk-scroll-control'),input=rail.querySelector('input');
-    const update=()=>{const overflow=scroller.scrollWidth-scroller.clientWidth;rail.hidden=overflow<2;input.value=overflow>0?Math.round(scroller.scrollLeft/overflow*100):0;};
+    const update=()=>{const overflow=scroller.scrollWidth-scroller.clientWidth;rail.hidden=overflow<2;input.value=overflow>0?Math.round(scroller.scrollLeft/overflow*100):0;this.syncScrollFocus();};
     this.on(input,'input',()=>{scroller.scrollLeft=Number(input.value)/100*(scroller.scrollWidth-scroller.clientWidth);});
     this.on(scroller,'scroll',update,{passive:true});
     this.resizeObserver=new ResizeObserver(update);this.resizeObserver.observe(scroller);this.resizeObserver.observe(scroller.firstElementChild);update();

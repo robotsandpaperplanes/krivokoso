@@ -1,0 +1,1257 @@
+[
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-pulse",
+    "title": "Найдите пульс",
+    "description": "Удерживайте ровный счёт, даже когда звук пропадает.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Отличать ровный пульс от звуков, которые звучат на его фоне."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Ровный счёт",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Музыкальный пульс — это последовательность равномерных долей. Их можно считать, отмечать рукой или шагать под них. На одних долях звучит ритм, на других может быть тихо. Сохраняйте одинаковые промежутки между долями, даже когда звука нет."
+        }
+      },
+      {
+        "id": "steady-clicks",
+        "type": "interactive-demonstration",
+        "title": "Считайте вместе с метрономом",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и считайте «раз, два, три, четыре» в такт щелчкам. Начните счёт заново и легко постукивайте на каждую долю. Посмотрите, как шаги сменяют друг друга через равные промежутки.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "metronome",
+          "accents": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Считайте и в тишине",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Примените счёт к новому ритму",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Продолжайте считать",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Пульс — это ровные доли, которые вы продолжаете считать на фоне ритма."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Сохранять пульс, когда пропущен звук.",
+        "instructions": "Представьте, что на «раз» прозвучал щелчок, на «два» было тихо, а на «три» снова прозвучал щелчок. Как считать вторую долю?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "count",
+              "label": "Сказать «два» в обычный момент."
+            },
+            {
+              "value": "wait",
+              "label": "Подождать щелчка и сказать «два»."
+            },
+            {
+              "value": "double",
+              "label": "На следующем щелчке сразу сказать «два, три»."
+            }
+          ]
+        },
+        "answer": "count",
+        "hints": [
+          "Представьте, что продолжаете шагать в том же темпе."
+        ],
+        "feedback": {
+          "correct": "У второй доли есть своё место во времени. Считайте её, даже если на неё не приходится щелчок.",
+          "incorrect": "Щелчки отмечают некоторые доли. Счёт сохраняет место каждой доли и равные промежутки между ними."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Находить ровный пульс на фоне неравномерных звуков.",
+        "instructions": "Барабанщик играет два быстрых удара между вашими шагами, а затем делает паузу. Вы шагаете ровно. Как сохранить пульс?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "copy",
+              "label": "Шагать на каждый удар барабана."
+            },
+            {
+              "value": "keep",
+              "label": "Сохранять равные промежутки между шагами."
+            },
+            {
+              "value": "pause",
+              "label": "Останавливаться на каждой паузе."
+            }
+          ]
+        },
+        "answer": "keep",
+        "hints": [],
+        "feedback": {
+          "correct": "Удары барабана могут звучать неравномерно, пока шаги сохраняют ровный пульс.",
+          "incorrect": "Сохраняйте равные промежутки между шагами, даже если барабанщик добавляет удары или делает паузы."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "steady-clicks",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-tempo",
+    "title": "Измените темп",
+    "description": "Услышьте, как значение BPM меняет промежутки между долями.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Связывать число долей в минуту с промежутком между щелчками."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-pulse"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Как быстро идут доли?",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Темп показывает, как быстро идут доли. В этих примерах доля равна четверти. При 60 BPM за минуту проходят 60 четвертных долей. Чем выше BPM, тем меньше времени займёт тот же счёт."
+        }
+      },
+      {
+        "id": "slow-clicks",
+        "type": "interactive-demonstration",
+        "title": "Посчитайте при 60 BPM",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и отсчитайте четыре щелчка. Каждая четвертная доля длится одну секунду. Остановите метроном перед следующим примером.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 60,
+          "mode": "metronome",
+          "accents": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "fast-clicks",
+        "type": "interactive-demonstration",
+        "title": "Сравните со 120 BPM",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и снова отсчитайте четыре щелчка. Число долей то же, а времени между ними меньше.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 120,
+          "mode": "metronome",
+          "accents": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Сравните промежутки",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Выберите темп для практики",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "BPM задаёт промежуток между долями",
+        "completion": "acknowledge",
+        "config": {
+          "text": "При той же единице пульса более высокое значение BPM сближает доли, а более низкое раздвигает их."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Объяснять, как удвоение BPM влияет на длительность доли.",
+        "instructions": "В обоих примерах доля равна четверти. Что происходит с промежутком между щелчками при переходе с 60 BPM на 120 BPM?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "same",
+              "label": "Остаётся одна секунда."
+            },
+            {
+              "value": "half",
+              "label": "Сокращается до половины секунды."
+            },
+            {
+              "value": "twice",
+              "label": "Увеличивается до двух секунд."
+            }
+          ]
+        },
+        "answer": "half",
+        "hints": [
+          "При 120 BPM за одну секунду проходят две доли."
+        ],
+        "feedback": {
+          "correct": "В минуту укладывается вдвое больше долей, поэтому каждая длится вдвое меньше.",
+          "incorrect": "Минута остаётся той же длины. Чтобы в неё поместилось вдвое больше долей, промежутки должны стать короче."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Применять отношение BPM к новому темпу.",
+        "instructions": "Вы упражняетесь при 80 BPM. Нужно ровно вдвое больше времени между щелчками на каждую четверть. Какой темп подойдёт?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "faster",
+              "label": "160 BPM"
+            },
+            {
+              "value": "a-little-slower",
+              "label": "60 BPM"
+            },
+            {
+              "value": "half-speed",
+              "label": "40 BPM"
+            }
+          ]
+        },
+        "answer": "half-speed",
+        "hints": [],
+        "feedback": {
+          "correct": "При 40 BPM щелчков в минуту вдвое меньше, а промежуток между ними вдвое больше.",
+          "incorrect": "Чтобы удвоить промежуток между щелчками, сократите число щелчков в минуту вдвое."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "slow-clicks",
+        "fast-clicks",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-note-durations",
+    "title": "Считайте длительности нот",
+    "description": "Сравните четвертные и половинные ноты при одном и том же пульсе.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Определять длительность четвертной и половинной ноты при счёте четвертями."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-tempo"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Один звук может тянуться несколько долей",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Длительность показывает, сколько времени звучит нота. Если четвертная нота занимает одну долю, половинная занимает две. Пока нота звучит, отсчёт долей продолжается."
+        }
+      },
+      {
+        "id": "quarter-notes",
+        "type": "interactive-demonstration",
+        "title": "Четыре звука по одной доле",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и считайте «раз, два, три, четыре» по высоким щелчкам. На каждый счёт начинается новый низкий удар барабана.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "id": "half-notes",
+        "type": "interactive-demonstration",
+        "title": "Два звука по две доли",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и считайте так же. Соединены первый и второй шаги, а также третий и четвёртый. Новый низкий звук начинается только на «раз» и «три». Каждый длится две доли.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "bridges": [
+            true,
+            false,
+            true
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Проследите, как тянется нота",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Заполните последнюю долю",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Считайте всю длительность",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Четвертная нота длится одну четвертную долю. Половинная длится две и продолжается на второй доле без нового удара."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Считать доли, которые занимает половинная нота.",
+        "instructions": "В размере 4/4 половинная нота начинается на второй доле. Что происходит на третьей доле?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "second-half",
+              "label": "Та же нота продолжает звучать."
+            },
+            {
+              "value": "new-note",
+              "label": "Начинается новая половинная нота."
+            },
+            {
+              "value": "rest",
+              "label": "Наступает пауза на одну долю."
+            }
+          ]
+        },
+        "answer": "second-half",
+        "hints": [
+          "Первая доля звучания — та, на которой начинается нота."
+        ],
+        "feedback": {
+          "correct": "Нота длится на второй и третьей долях. У неё одно начало, на второй доле.",
+          "incorrect": "Отсчитайте две доли от начала ноты. Она занимает вторую и третью доли, хотя начинается только один раз."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Вычислять оставшуюся длительность в новом размере.",
+        "instructions": "В такте 3/4 три четвертные доли. Половинная нота начинается на первой доле и звучит до конца второй. Нота какой длительности займёт ровно последнюю долю?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "half-note",
+              "label": "Половинная"
+            },
+            {
+              "value": "whole-note",
+              "label": "Целая"
+            },
+            {
+              "value": "quarter-note",
+              "label": "Четвертная"
+            }
+          ]
+        },
+        "answer": "quarter-note",
+        "hints": [],
+        "feedback": {
+          "correct": "Из трёх долей две уже заняты. Остаётся одна четвертная доля.",
+          "incorrect": "В такте 3/4 три четвертные доли. Вычтите две, которые заняла половинная нота."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "quarter-notes",
+        "half-notes",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-rests",
+    "title": "Считайте доли во время пауз",
+    "description": "Сохраняйте пульс во время тишины.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Считать четвертные и половинные паузы, сохраняя ровный пульс."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-note-durations"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "У паузы есть длительность",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Пауза показывает, сколько времени партия должна молчать. Если доля равна четверти, четвертная пауза длится одну долю, а половинная — две. Пока длится пауза, счёт продолжается."
+        }
+      },
+      {
+        "id": "alternating-rests",
+        "type": "interactive-demonstration",
+        "title": "Играйте на первую и третью доли",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и считайте «раз, два, три, четыре». Низкий барабан звучит на «раз» и «три» и молчит на «два» и «четыре». Высокие щелчки продолжают отмечать доли во время пауз.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            2,
+            0,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Отсчитайте паузу целиком",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Досчитайте такт",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Считайте и во время паузы",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Пауза занимает время. Отсчитайте всю её длительность, даже когда ничего не играете."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Считать паузу с её первой доли.",
+        "instructions": "В размере 4/4 вы играете на первой доле. На второй начинается половинная пауза. После паузы вы сразу играете снова. На какой доле прозвучит следующий звук?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "beat-three",
+              "label": "На третьей доле."
+            },
+            {
+              "value": "beat-four",
+              "label": "На четвёртой доле."
+            },
+            {
+              "value": "next-one",
+              "label": "На первой доле следующего такта."
+            }
+          ]
+        },
+        "answer": "beat-four",
+        "hints": [
+          "Половинная пауза занимает две доли. Вторую долю уже нужно включить в счёт."
+        ],
+        "feedback": {
+          "correct": "Пауза занимает вторую и третью доли. Следующий звук начинается на четвёртой.",
+          "incorrect": "Отсчитайте вторую и третью доли в тишине. Следующий звук приходится сразу после них."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Определять длительность паузы в новом размере.",
+        "instructions": "В такте 3/4 три четвертные доли. На первой доле звучит четвертная нота, а до конца такта эта партия молчит. Какая пауза заполнит оставшееся время?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "quarter-rest",
+              "label": "Четвертная пауза"
+            },
+            {
+              "value": "half-rest",
+              "label": "Половинная пауза"
+            },
+            {
+              "value": "full-rest",
+              "label": "Пауза на целый такт"
+            }
+          ]
+        },
+        "answer": "half-rest",
+        "hints": [],
+        "feedback": {
+          "correct": "Половинная пауза занимает вторую и третью доли. Звук на первой доле остаётся.",
+          "incorrect": "Из трёх долей осталось две. Пауза на целый такт убрала бы и звук на первой доле."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "alternating-rests",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-accents",
+    "title": "Услышьте акценты",
+    "description": "Научитесь слышать выделенные звуки при ровном счёте.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Отличать акцент на доле от удлинения доли или добавления новой."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-rests"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Выделите одну долю",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Акцент выделяет звук. Он может прозвучать громче или резче. При этом момент начала звука и его длительность могут остаться прежними."
+        }
+      },
+      {
+        "id": "even-strength",
+        "type": "interactive-demonstration",
+        "title": "Начните с четырёх одинаковых ударов",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и отсчитайте четыре низких удара барабана. Промежутки между ударами равны, и все удары одинаковы по силе.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "guide": false
+        }
+      },
+      {
+        "id": "strong-first-beat",
+        "type": "interactive-demonstration",
+        "title": "Услышьте сильное начало",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и считайте в том же темпе. Первый низкий удар сильнее остальных. Попробуйте услышать начало счёта, не глядя на экран.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "guide": false
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Перенесите акцент",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Услышьте новую группу",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Акцент помогает услышать группу",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Акцент выделяет звук. Повторяющиеся акценты помогают услышать, где начинаются группы."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Переносить акцент, сохраняя число долей и их равномерность.",
+        "instructions": "Ровно считайте «раз, два, три, четыре». Нужно выделить третью долю вместо первой. Что следует изменить?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "lengthen",
+              "label": "Удлинить третью долю вдвое."
+            },
+            {
+              "value": "add",
+              "label": "Добавить долю перед третьей."
+            },
+            {
+              "value": "emphasize",
+              "label": "Выделить звук на третьей доле и продолжать считать ровно."
+            }
+          ]
+        },
+        "answer": "emphasize",
+        "hints": [
+          "Акцент выделяет звук, а длительность показывает, сколько времени он занимает."
+        ],
+        "feedback": {
+          "correct": "Акцент можно перенести на третью долю, сохранив моменты начала всех долей.",
+          "incorrect": "Измените только то, какой звук выделяется. Удлинение или добавление доли изменит счёт."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Распознавать группы по повторяющемуся акценту при постоянном темпе.",
+        "instructions": "Вы слышите звуки по одной доле каждый. Через каждые два слабых звука звучит сильный. Получаются группы «сильный, слабый, слабый». Что от звука к звуку остаётся прежним?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "level",
+              "label": "Сила каждого звука."
+            },
+            {
+              "value": "spacing",
+              "label": "Промежуток между началами звуков."
+            },
+            {
+              "value": "count-position",
+              "label": "Место звука в группе."
+            }
+          ]
+        },
+        "answer": "spacing",
+        "hints": [],
+        "feedback": {
+          "correct": "Сильный звук отмечает начало каждой группы из трёх, а доли идут через равные промежутки.",
+          "incorrect": "Положение в группе и сила звука меняются, а промежутки между долями остаются равными."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "even-strength",
+        "strong-first-beat",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-meter",
+    "title": "Объедините доли в такты",
+    "description": "Сравните три четвертные доли в 3/4 с двумя основными долями в 6/8.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Распознавать повторяющуюся группировку долей и сравнивать пульс в 3/4 и 6/8."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-accents"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Где счёт начинается заново?",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Метр организует доли в повторяющийся рисунок. Один такт охватывает полный цикл этого рисунка. Размер описывает такт через длительности нот. В 3/4 помещаются три четверти. В 6/8 помещаются шесть восьмых, которые обычно ощущаются как две группы по три."
+        }
+      },
+      {
+        "id": "three-quarter-beats",
+        "type": "interactive-demonstration",
+        "title": "Посчитайте три доли в 3/4",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и считайте «раз, два, три», затем начните заново. По более сильному первому щелчку слышно начало каждого такта.",
+          "component": "rhythm",
+          "meter": "3/4",
+          "bpm": 72,
+          "mode": "metronome",
+          "accents": [
+            3,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "two-dotted-quarter-beats",
+        "type": "interactive-demonstration",
+        "title": "Почувствуйте две доли в 6/8",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск» и считайте «раз-и-а, два-и-а». На каждую основную долю произносите три слога с равными промежутками. Высокие щелчки приходятся на «раз» и «два». Каждая группа занимает четверть с точкой, то есть три восьмые. Здесь темп указан в четвертях с точкой в минуту.",
+          "component": "rhythm",
+          "meter": "6/8",
+          "bpm": 72,
+          "mode": "sequencer",
+          "accents": [
+            3,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Найдите вторую основную долю",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Распознайте другую группировку",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Прислушивайтесь к группировке",
+        "completion": "acknowledge",
+        "config": {
+          "text": "В 3/4 считайте три четвертные доли. В обычном делении 6/8 слышны две четверти с точкой, по три восьмые в каждой."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Определять начало второй группы в обычном делении 6/8.",
+        "instructions": "В примере 6/8 один такт состоит из шести шагов по восьмой. Первая основная доля приходится на шаг 1. С какого шага начинается вторая группа из трёх восьмых?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "step-three",
+              "label": "С шага 3."
+            },
+            {
+              "value": "step-four",
+              "label": "С шага 4."
+            },
+            {
+              "value": "step-five",
+              "label": "С шага 5."
+            }
+          ]
+        },
+        "answer": "step-four",
+        "hints": [
+          "В первую группу уже входят шаги 1, 2 и 3."
+        ],
+        "feedback": {
+          "correct": "Вторая группа начинается с шага 4. На шести шагах можно почувствовать две основные доли.",
+          "incorrect": "Разделите шесть шагов на две группы по три. Вторая группа начинается сразу после шага 3."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Соотносить новый рисунок четвертных долей с размером.",
+        "instructions": "Вы считаете ровные четвертные доли. Акцент повторяется через каждые две доли. В каком размере на такт приходится одна доля с акцентом и одна без него?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "three-four",
+              "label": "3/4"
+            },
+            {
+              "value": "six-eight",
+              "label": "6/8"
+            },
+            {
+              "value": "two-four",
+              "label": "2/4"
+            }
+          ]
+        },
+        "answer": "two-four",
+        "hints": [],
+        "feedback": {
+          "correct": "В размере 2/4 в такте две четвертные доли. Первую можно выделить акцентом.",
+          "incorrect": "В группе две четвертные доли. В 6/8 основных долей тоже обычно две, но каждая длится три восьмые."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "three-quarter-beats",
+        "two-dotted-quarter-beats",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "contentVersion": "1.0.0",
+    "id": "rhythm-tap-along",
+    "title": "Попадайте в ровный пульс",
+    "description": "Послушайте отсчёт и сравните свои удары с образцом.",
+    "track": null,
+    "chapter": null,
+    "objectives": [
+      "Ровно отбивать доли и различать ранние, поздние, пропущенные и лишние удары."
+    ],
+    "estimatedDurationMinutes": null,
+    "prerequisites": [
+      "rhythm-meter"
+    ],
+    "provenance": {
+      "status": "prototype",
+      "sources": [
+        "curriculum/CURRICULUM.md",
+        "docs/design-system/RHYTHM_PLAYGROUND.md"
+      ]
+    },
+    "blocks": [
+      {
+        "id": "introduction",
+        "type": "introduction",
+        "title": "Сначала послушайте отсчёт",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Предварительный отсчёт помогает почувствовать темп. В этом упражнении сначала прозвучит такт из четырёх щелчков. После него отбивайте по одному удару на каждый низкий звук барабана в течение двух тактов. Держите ровный пульс, а затем сравните удары на схеме."
+        }
+      },
+      {
+        "id": "tap-round",
+        "type": "interactive-demonstration",
+        "title": "Отбейте два такта",
+        "completion": "interaction",
+        "config": {
+          "text": "Нажмите «Пуск». Прослушайте четыре щелчка, затем отбивайте каждый низкий звук барабана. Нажимайте на пэд или переведите на него фокус и нажимайте пробел. После упражнения сравните ожидаемые и записанные удары. При желании повторите в том же темпе.",
+          "component": "rhythm",
+          "meter": "4/4",
+          "bpm": 72,
+          "mode": "practice",
+          "accents": [
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "id": "guided-practice",
+        "type": "guided-practice",
+        "title": "Прочитайте знак отклонения",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "guided-practice"
+        }
+      },
+      {
+        "id": "knowledge-check",
+        "type": "knowledge-check",
+        "title": "Найдите пропуск и лишний удар",
+        "completion": "correct",
+        "config": {
+          "exerciseId": "knowledge-check"
+        }
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "title": "Используйте схему для практики",
+        "completion": "acknowledge",
+        "config": {
+          "text": "Послушайте отсчёт, отбейте удары и посмотрите, повторяются ли отклонения на схеме. Малые отклонения — приблизительные измерения. На результат влияют устройство и настройки звука."
+        }
+      }
+    ],
+    "exercises": {
+      "guided-practice": {
+        "id": "guided-practice",
+        "type": "choice",
+        "objective": "Объяснять знак отклонения записанного удара.",
+        "instructions": "Для удара, сопоставленного с ожидаемым звуком, показано отклонение −35 мс. Что это значит?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "late",
+              "label": "Удар пришёлся на 35 мс позже звука."
+            },
+            {
+              "value": "early",
+              "label": "Удар пришёлся на 35 мс раньше звука."
+            },
+            {
+              "value": "unmatched",
+              "label": "Удар не сопоставлен ни с одним звуком."
+            }
+          ]
+        },
+        "answer": "early",
+        "hints": [
+          "Из времени удара вычитается ожидаемое время."
+        ],
+        "feedback": {
+          "correct": "Отрицательное значение означает, что удар записан раньше ожидаемого момента. Положительное значение означало бы, что удар записан позже.",
+          "incorrect": "Сравните два момента. Если удар раньше ожидаемого момента, разность отрицательна."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      },
+      "knowledge-check": {
+        "id": "knowledge-check",
+        "type": "choice",
+        "objective": "Объяснять, какие события остались без пары в новой попытке.",
+        "instructions": "Рядом с одним ожидаемым звуком в допустимом интервале нет ни одного вашего удара. Позже вы ударяете дважды рядом с другим звуком, и схема сопоставляет с ним только один удар. Как обозначаются два события без пары?",
+        "initial": {
+          "choice": null
+        },
+        "interaction": {
+          "options": [
+            {
+              "value": "both-misses",
+              "label": "Оба обозначены как пропуски."
+            },
+            {
+              "value": "extra-then-miss",
+              "label": "Сначала лишний удар, затем пропуск."
+            },
+            {
+              "value": "miss-then-extra",
+              "label": "Сначала пропуск, затем лишний удар."
+            }
+          ]
+        },
+        "answer": "miss-then-extra",
+        "hints": [],
+        "feedback": {
+          "correct": "Ожидаемый звук без пары считается пропуском. Ваш записанный удар без пары считается лишним.",
+          "incorrect": "Различайте ожидаемые звуки и свои удары. Первое событие без пары — ожидаемый звук. Второе — ваш удар."
+        },
+        "retry": {
+          "maxAttempts": null
+        },
+        "completion": {
+          "correctAnswers": 1
+        }
+      }
+    },
+    "completion": {
+      "requiredBlockIds": [
+        "introduction",
+        "tap-round",
+        "guided-practice",
+        "knowledge-check",
+        "summary"
+      ]
+    }
+  }
+]

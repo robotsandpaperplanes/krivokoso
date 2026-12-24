@@ -1,12 +1,15 @@
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import ts from 'typescript';
 import { validateRelease } from '../packages/core/src/release-schema.js';
+import { publishedHistoryErrors } from './published-history.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const content = resolve(root, 'curriculum/content');
 const recordNew = process.argv.includes('--record-new');
+const against = process.argv.indexOf('--against');
 const errors = [];
 
 function read(name) {
@@ -83,6 +86,18 @@ for (const [index, lesson] of course.lessons.entries()) {
       : 'unrecorded revision, review and run npm run check:content -- --record-new';
     errors.push(`curriculum/content/${path}.contentVersion: ${key}: ${message}`);
   }
+}
+if (against !== -1) {
+  const ref = process.argv[against + 1];
+  if (!ref) throw new Error('--against requires a checked-out review base.');
+  const sha = execFileSync('git', ['rev-parse', '--verify', '--end-of-options', ref + '^{commit}'],
+    { cwd: root, encoding: 'utf8' }).trim();
+  const readBase = name => JSON.parse(execFileSync('git', ['show', sha + ':curriculum/content/' + name],
+    { cwd: root, encoding: 'utf8' }));
+  errors.push(...publishedHistoryErrors({
+    manifest: readBase('release.json'), course: readBase('pilot.json'),
+    locales: readBase('locales.json'), revisions: readBase('revisions.json'),
+  }, { manifest, course, locales, revisions }));
 }
 if (errors.length) throw new Error(errors.join('\n'));
 if (recordNew) writeFileSync(resolve(content, 'revisions.json'), JSON.stringify(revisions, null, 2) + '\n');

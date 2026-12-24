@@ -3,11 +3,15 @@ import { applyExerciseAction, canSubmit, createExerciseState } from '@nota/core/
 import type { Attempt, BlockAction, BlockState, CopyConfig, Exercise, LearningBlock as BlockDefinition } from '@nota/core/contracts';
 import { useNotaLocale } from '../locale';
 import { GuitarFretboard, InstrumentViewport, PianoRoll, type InstrumentNoteOn, type InstrumentNoteOff } from '../instruments';
+import { RhythmPlayground, type RhythmAudio } from '../instruments/rhythm';
+import { defaultPattern, RHYTHM_METERS } from '@nota/core/rhythm';
 import { Button, RotaryKnob, SegmentedControl } from '../primitives';
 import { TheoryExplainer } from '../theory';
+import { learningBlockText, type LearningBlockText } from './messages';
 import styles from './LearningBlock.module.css';
 
-export type LearningBlockText = (source: string, values?: Readonly<Record<string, string | number>>) => string;
+export type { LearningBlockText } from './messages';
+
 export type LearningInstrument = 'piano' | 'fretboard';
 export interface BlockAudioRequest { notes: readonly number[]; pattern: 'sequence' | 'together'; durationMs: number; }
 
@@ -27,6 +31,7 @@ export interface LearningBlockProps {
   onPlay?: (request: BlockAudioRequest) => void;
   onStartPlayback?: () => void;
   onStopPlayback?: () => void;
+  rhythmAudio?: RhythmAudio;
   onNoteOn?: (note: InstrumentNoteOn) => void;
   onNoteOff?: (note: InstrumentNoteOff) => void;
 }
@@ -34,13 +39,13 @@ export interface LearningBlockProps {
 function Copy({ config, text, lang }: { config: CopyConfig; text: LearningBlockText; lang?: string }) {
   return <>
     <p lang={lang}>{config.text}</p>
-    {config.details && <details><summary>{text('Explore further')}</summary><p lang={lang}>{config.details}</p></details>}
+    {config.details && <details><summary>{text('exploreFurther')}</summary><p lang={lang}>{config.details}</p></details>}
   </>;
 }
 
 function BlockContent({
   block, exercises, interaction, inLesson, text, contentLanguage, instrumentPreference,
-  onPlay, onStartPlayback, onStopPlayback, onNoteOn, onNoteOff, onAttempt, onComplete,
+  onPlay, onStartPlayback, onStopPlayback, rhythmAudio, onNoteOn, onNoteOff, onAttempt, onComplete,
 }: LearningBlockProps & { text: LearningBlockText }) {
   const { note } = useNotaLocale();
   const [local, setLocal] = useState<BlockState>({});
@@ -69,7 +74,7 @@ function BlockContent({
 
   function instrument(kind: LearningInstrument, disabled = false, highlightedPitches?: readonly number[], matchPitchClass = false) {
     const Control = kind === 'piano' ? PianoRoll : GuitarFretboard;
-    return <InstrumentViewport label={text(kind === 'piano' ? 'Piano' : 'Guitar')}>
+    return <InstrumentViewport label={text(kind === 'piano' ? 'piano' : 'guitar')}>
       <Control disabled={disabled} highlightedPitches={highlightedPitches} matchPitchClass={matchPitchClass}
         onNoteOff={onNoteOff} onNoteOn={note => {
         onNoteOn?.(note);
@@ -83,8 +88,8 @@ function BlockContent({
     const locked = !canSubmit(exercise, current);
     const choice = exercise.type === 'choice';
     const selected = choice
-      ? text('Selected: {choice}', { choice: exercise.interaction.options.find(option => option.value === current.answer)?.label ?? '—' })
-      : text('Selected ({count}/{total}): {notes}', {
+      ? text('selectedChoice', { choice: exercise.interaction.options.find(option => option.value === current.answer)?.label ?? '—' })
+      : text('selectedNotes', {
         count: Array.isArray(current.answer) ? current.answer.length : 0,
         total: exercise.interaction.count,
         notes: Array.isArray(current.answer) && current.answer.length ? current.answer.map(midi => note(midi)).join(' · ') : '—',
@@ -109,23 +114,23 @@ function BlockContent({
       <p className="block-objective" lang={contentLanguage}>{exercise.objective}</p>
       <p lang={contentLanguage}>{exercise.instructions}</p>
       {choice && (exercise.referenceAudio || exercise.audio) && <div className="block-actions">
-        {exercise.referenceAudio && <Listen text={text('Listen to root')} request={exercise.referenceAudio} onPlay={onPlay} />}
-        {exercise.audio && <Listen text={text('Listen')} request={exercise.audio} onPlay={onPlay} />}
+        {exercise.referenceAudio && <Listen text={text('listenToRoot')} request={exercise.referenceAudio} onPlay={onPlay} />}
+        {exercise.audio && <Listen text={text('listen')} request={exercise.audio} onPlay={onPlay} />}
       </div>}
       {response}
       <p className="block-answer" aria-live="polite">{selected}</p>
       <div className="block-actions">
-        <Button label={text('Check answer')} tone="amber" disabled={locked} onActivate={() => dispatch({ type: 'submit' })} />
-        <Button label={text('Clear answer')} tone="dark" disabled={locked} onActivate={() => dispatch({ type: 'clear' })} />
+        <Button label={text('checkAnswer')} tone="amber" disabled={locked} onActivate={() => dispatch({ type: 'submit' })} />
+        <Button label={text('clearAnswer')} tone="dark" disabled={locked} onActivate={() => dispatch({ type: 'clear' })} />
         {block.type !== 'independent-practice' && exercise.hints.length > 0 &&
-          <Button label={text('Hint')} disabled={current.correct || current.hintsUsed >= exercise.hints.length} onActivate={() => dispatch({ type: 'hint' })} />}
+          <Button label={text('hint')} disabled={locked || current.hintsUsed >= exercise.hints.length} onActivate={() => dispatch({ type: 'hint' })} />}
       </div>
       <p className="block-hint" lang={contentLanguage} aria-live="polite">{exercise.hints.slice(0, current.hintsUsed).join(' ')}</p>
       <p role="status" className="block-result" data-tone={current.correct ? 'success' : 'retry'}>
         {current.checked && <>
           <span aria-hidden="true">{current.correct ? '✓ ' : '↺ '}</span>
           <span lang={contentLanguage}>{current.correct ? exercise.feedback.correct : exercise.feedback.incorrect}</span>
-          {exhausted && ` ${text('Attempt limit reached. Restart the {view} to try again.', { view: text(inLesson ? 'lesson' : 'preview') })}`}
+          {exhausted && ` ${text(inLesson ? 'exhaustedLesson' : 'exhaustedPreview')}`}
         </>}
       </p>
     </>;
@@ -135,15 +140,24 @@ function BlockContent({
     case 'definition': return <><strong lang={contentLanguage}>{block.config.term}</strong><Copy config={block.config} text={text} lang={contentLanguage} /></>;
     case 'hint': return <details lang={contentLanguage}><summary>{block.title}</summary><p>{block.config.text}</p></details>;
     case 'audio-example': return <><Copy config={block.config} text={text} lang={contentLanguage} /><div className="block-actions">
-      <Listen text={text('Listen')} request={block.config} onPlay={onPlay} onInteraction={() => dispatch({ type: 'interact' })} />
+      <Listen text={text('listen')} request={block.config} onPlay={onPlay} onInteraction={() => dispatch({ type: 'interact' })} />
     </div></>;
     case 'comparison': return <><Copy config={block.config} text={text} lang={contentLanguage} />{block.config.examples.map((example, index) =>
       <section key={index} className="block-comparison"><h3 lang={contentLanguage}>{example.label}</h3><Copy config={example} text={text} lang={contentLanguage} />
-        <div className="block-actions"><Listen text={text('Listen: {label}', { label: example.label })} request={example} onPlay={onPlay}
+        <div className="block-actions"><Listen text={text('listenToClip', { label: example.label })} request={example} onPlay={onPlay}
           onInteraction={() => dispatch({ type: 'interact', example: index })} /></div>
       </section>)}</>;
     case 'interactive-demonstration': {
       const demo = block.config;
+      if (demo.component === 'rhythm') {
+        const defaults = defaultPattern(RHYTHM_METERS[demo.meter]);
+        return <><Copy config={demo} text={text} lang={contentLanguage} />
+          {rhythmAudio && <RhythmPlayground audio={rhythmAudio} initialMeter={demo.meter} initialBpm={demo.bpm}
+            initialMode={demo.mode} initialGuide={demo.guide}
+            initialPattern={{ accents: demo.accents ?? defaults.accents, bridges: demo.bridges ?? defaults.bridges }}
+            onPlayRequested={() => dispatch({ type: 'interact' })} />}
+        </>;
+      }
       const value = state.value ?? (demo.component === 'interval' ? demo.value ?? 0 : 0);
       return <><Copy config={demo} text={text} lang={contentLanguage} />
         {demo.component === 'interval' ? <>
@@ -151,8 +165,8 @@ function BlockContent({
             <RotaryKnob min={0} max={12} positions={13} label={block.title} value={value} unit={` ${text('semitones')}`}
               onValueInput={({ value }) => dispatch({ type: 'interact', value })} />
           </div>
-          <p>{text('{count} semitones', { count: value })}</p>
-          <div className="block-actions"><Listen text={text('Listen')} request={{ notes: [demo.rootMidi, demo.rootMidi + value], pattern: 'sequence', durationMs: 500 }}
+          <p>{text('semitoneCount', { count: value })}</p>
+          <div className="block-actions"><Listen text={text('listen')} request={{ notes: [demo.rootMidi, demo.rootMidi + value], pattern: 'sequence', durationMs: 500 }}
             onPlay={onPlay} onInteraction={() => dispatch({ type: 'interact' })} /></div>
         </> : demo.component === 'explainer' ? <TheoryExplainer intervals={demo.intervalStructure}
           onStart={() => { onStopPlayback?.(); onStartPlayback?.(); dispatch({ type: 'interact' }); }}
@@ -174,10 +188,10 @@ function Listen({ text, request, onPlay, onInteraction }: { text: string; reques
 /** Storybook and application render the same presentation and instrument controls. */
 export function LearningBlock({ inLesson = false, ...props }: LearningBlockProps) {
   const locale = useNotaLocale();
-  const { block, text = locale.text, contentLanguage } = props;
+  const { block, text = learningBlockText(locale.language), contentLanguage } = props;
   return <div className={styles.host}>
     <section className="learning-block" data-block-id={block.id} data-block-type={block.type} data-tone={block.type === 'feedback' ? block.config.tone : undefined}>
-      {!inLesson && <p className="kit-eyebrow">{text(block.type.replaceAll('-', ' '))}</p>}
+      {!inLesson && <p className="kit-eyebrow">{locale.text(block.type.replaceAll('-', ' '))}</p>}
       <h2 lang={contentLanguage}>{block.title}</h2>
       <BlockContent key={JSON.stringify([block.id, block.type])} {...props} text={text} inLesson={inLesson} />
     </section>

@@ -1,3 +1,6 @@
+import { RHYTHM_METERS, RHYTHM_MODES, TEMPO_MIN, TEMPO_MAX } from './rhythm-meters.js';
+export { RHYTHM_METERS, TEMPO_MIN, TEMPO_MAX } from './rhythm-meters.js';
+
 export type Accent = 0 | 1 | 2 | 3;
 export type TempoUnit = 'quarter' | 'eighth' | 'dottedQuarter';
 export type RhythmMode = 'metronome' | 'sequencer' | 'practice';
@@ -10,26 +13,8 @@ export interface Meter {
   readonly pulseSteps: number;
 }
 
-export const RHYTHM_METERS = {
-  '4/4': { numerator: 4, denominator: 4, groups: [1, 1, 1, 1], tempoUnit: 'quarter', pulseSteps: 1 },
-  '3/4': { numerator: 3, denominator: 4, groups: [1, 1, 1], tempoUnit: 'quarter', pulseSteps: 1 },
-  '2/4': { numerator: 2, denominator: 4, groups: [1, 1], tempoUnit: 'quarter', pulseSteps: 1 },
-  '6/8': { numerator: 6, denominator: 8, groups: [3, 3], tempoUnit: 'dottedQuarter', pulseSteps: 3 },
-  '5/4': { numerator: 5, denominator: 4, groups: [3, 2], tempoUnit: 'quarter', pulseSteps: 1 },
-  '6/4': { numerator: 6, denominator: 4, groups: [3, 3], tempoUnit: 'quarter', pulseSteps: 1 },
-  '8/8': { numerator: 8, denominator: 8, groups: [3, 3, 2], tempoUnit: 'eighth', pulseSteps: 1 },
-} as const satisfies Record<string, Meter>;
-
-for (const meter of Object.values(RHYTHM_METERS)) {
-  Object.freeze(meter.groups);
-  Object.freeze(meter);
-}
-Object.freeze(RHYTHM_METERS);
-
 export type MeterId = keyof typeof RHYTHM_METERS;
 export const METER_IDS = Object.freeze(Object.keys(RHYTHM_METERS) as MeterId[]);
-export const TEMPO_MIN = 40;
-export const TEMPO_MAX = 200;
 
 const REFERENCE_EIGHTHS = { eighth: 1, quarter: 2, dottedQuarter: 3 } as const;
 const ALTERNATE_GROUPS: Record<MeterId, readonly (readonly number[])[]> = {
@@ -199,7 +184,7 @@ export function createRhythmRun({
   const meter = configureMeter(meterId, groups, tempoUnit);
   if (!Number.isFinite(bpm) || bpm < TEMPO_MIN || bpm > TEMPO_MAX) throw new RangeError('Invalid rhythm tempo');
   if (!Number.isSafeInteger(id) || id < 0 || !Number.isSafeInteger(patternRevision) || patternRevision < 0 ||
-      !['metronome', 'sequencer', 'practice'].includes(mode) || typeof guide !== 'boolean') {
+      !RHYTHM_MODES.includes(mode) || typeof guide !== 'boolean') {
     throw new RangeError('Invalid rhythm run');
   }
   if (![practiceBars, countInBars].every(bars => Number.isSafeInteger(bars) && bars >= 0 && bars <= 64) ||

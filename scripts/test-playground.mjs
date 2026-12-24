@@ -27,7 +27,7 @@ export async function checkPlayground(page, open) {
   await click('Scale');
   await click('Natural minor');
   await role('slider', 'Root note').press('Home');
-  await page.getByText('C4 · D4 · D♯4 · F4 · G4 · G♯4 · A♯4 · C5', { exact: true }).waitFor();
+  await page.getByText('C4 · D4 · E♭4 · F4 · G4 · A♭4 · B♭4 · C5', { exact: true }).waitFor();
   await role('switch', 'Note labels').click();
   await page.locator('nota-piano:not([labels])').waitFor();
   await role('button', 'Listen').click();
@@ -43,7 +43,7 @@ export async function checkPlayground(page, open) {
   assert.equal(await guitar.getAttribute('aria-current'), 'page');
   assert(await guitar.evaluate(link => link === document.activeElement));
   assert.deepEqual(await geometry(), piano);
-  await page.getByText('C3 · D3 · D♯3 · F3 · G3 · G♯3 · A♯3 · C4', { exact: true }).waitFor();
+  await page.getByText('C3 · D3 · E♭3 · F3 · G3 · A♭3 · B♭3 · C4', { exact: true }).waitFor();
   await page.waitForFunction(() => window.notaQa.notes.at(-1)?.length === 0);
   await page.goBack();
   await page.locator('nota-piano:not([labels])').waitFor();
@@ -62,7 +62,7 @@ export async function checkPlayground(page, open) {
   await page.locator('nota-fretboard:not([labels])').waitFor();
   await click('Chord');
   await click('Diminished');
-  await page.getByText('C3 · D♯3 · F♯3', { exact: true }).waitFor();
+  await page.getByText('C3 · E♭3 · G♭3', { exact: true }).waitFor();
   await fits();
   await role('button', 'Listen').click();
   await page.waitForFunction(() => window.notaQa.notes.some(notes => notes.join() === '48,51,54'));
