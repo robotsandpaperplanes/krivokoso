@@ -13,14 +13,18 @@ async function select(page, label, name) {
   await page.getByRole('option', { name, exact: true }).click();
 }
 
+async function openRhythm(page, origin) {
+  const response = await page.goto(new URL(path, origin).href);
+  assert(response?.ok());
+  await page.getByRole('heading', { name: 'Rhythm Playground', exact: true }).waitFor();
+}
+
 async function visit(browser, origin, options, run) {
   const page = await browser.newPage({ baseURL: origin, viewport: { width: 1440, height: 900 }, ...options });
   try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const response = await page.goto(path);
-    assert(response?.ok());
-    await page.getByRole('heading', { name: 'Rhythm Playground', exact: true }).waitFor();
+    await openRhythm(page, origin);
     await run(page);
     assert.deepEqual(errors, [], 'Browser page errors');
   } finally {
@@ -28,8 +32,26 @@ async function visit(browser, origin, options, run) {
   }
 }
 
+export async function testAuthenticatedRhythm(page, origin, verifySession) {
+  for (const check of [checkLoop, checkPractice]) {
+    await openRhythm(page, origin);
+    // Opening Preferences can activate audio through the control cue.
+    await observeClock(page);
+    await verifySession(page);
+    await check(page);
+  }
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  try {
+    await checkLayout(page);
+  } finally {
+    await page.setViewportSize(viewport);
+  }
+}
+
 async function observeClock(page) {
   await page.evaluate(() => {
+    if (window.rhythmQa) return;
     const probe = window.rhythmQa = { contexts: [], starts: [], cancels: [] };
     const Audio = window.AudioContext;
     window.AudioContext = class extends Audio {

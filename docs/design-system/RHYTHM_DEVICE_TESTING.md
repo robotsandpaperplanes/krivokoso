@@ -16,3 +16,9 @@ The timing comparison uses a Web Audio output timestamp when available and a ren
 For end-to-end measurements, record the audible click and a sensor or electrical marker for the physical tap on the same independent recorder. Use the same input/output configuration throughout a series. Compare those offsets with the signed browser results. Record the capture sample rate, the audio route, the onset-detection method, the number of trials, median, spread and outliers. A high-frame-rate camera or photocell can separately check screen-to-audio alignment. Repeat after changing audio routes or enabling battery saving.
 
 These checks require physical hardware. The automated [verification report](RHYTHM_ENGINE_VERIFICATION.md) logs scheduling, clock correlation and input behavior in a browser test environment.
+
+## Evidence needed for acceptance
+
+- Record one passing run per supported device and browser combination for touch or keyboard input, meter and accent playback, Stop, route changes and audio interruption recovery. Record failures with the exact audio route and reproduction steps.
+- Measure built-in, wired and Bluetooth outputs separately. Compare the signed app result with the independently recorded tap-to-click offset. Report signed bias and the spread of absolute error, including the 95th percentile, alongside cursor-to-audio offset and any audio dropouts.
+- Review the observed timing distributions against the agreed limits for each supported audio route before accepting device timing. The automated tests leave these hardware checks and numerical acceptance limits open.

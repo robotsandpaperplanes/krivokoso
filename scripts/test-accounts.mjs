@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { pilotCatalog } from '../curriculum/content/pilot.js';
+import { testAuthenticatedRhythm } from './test-rhythm-engine.mjs';
 
 function loopback(value, name) {
   let url;
@@ -468,6 +469,26 @@ async function accessPolicies(user, token, otherUser, otherToken) {
   console.log('Verified real RLS, RPC privileges, rejected protocol writes, idempotent replay and disabled public signup.');
 }
 
+async function rhythmWithAccount({ page, original }, user, token, otherToken) {
+  const guestBefore = await readGuest(page);
+  const [learnerBefore, otherBefore] = await Promise.all([cloudRecords(token), cloudRecords(otherToken)]);
+  assert.deepEqual(guestBefore, original);
+  await testAuthenticatedRhythm(page, appOrigin, async () => {
+    await account(page);
+    await loggedIn(page, user);
+    await synced(page);
+    await closePreferences(page);
+  });
+  await account(page);
+  await loggedIn(page, user);
+  await synced(page);
+  await closePreferences(page);
+  assert.deepEqual(await readGuest(page), guestBefore, 'Rhythm leaves the guest learner snapshot intact');
+  assert.deepEqual(await cloudRecords(token), learnerBefore, 'Rhythm makes no account learner writes');
+  assert.deepEqual(await cloudRecords(otherToken), otherBefore, 'Rhythm leaves the other learner’s records intact');
+  console.log('Verified authenticated Rhythm scheduling, timing results, navigation, responsive accessibility and learner isolation.');
+}
+
 function safeError(error) {
   let message = error instanceof Error ? error.stack ?? error.message : String(error);
   for (const secret of sensitive) message = message.replaceAll(secret, '[redacted]');
@@ -482,6 +503,7 @@ try {
   const first = await guestAndImport(browser, user, token);
   const second = await twoDevices(browser, first.page, user, token);
   await second.close();
+  await rhythmWithAccount(first, user, token, otherToken);
   await accountSwitch(first, user, otherUser, otherToken);
   const updatedToken = await expireAndChangePassword(first, user, token);
   await first.context.close();

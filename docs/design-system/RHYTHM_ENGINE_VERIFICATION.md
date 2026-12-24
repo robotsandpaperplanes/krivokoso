@@ -1,6 +1,6 @@
 # Rhythm Engine verification
 
-The local `feature/rhythm-engine` base is `3968807`, which combines the checked-in design at `2eb5056` and Accounts & Cloud Sync at `c330264`. GitHub `main` was `1bed25d` and both prerequisite PRs were open. The integration branch stays local until both prerequisites merge. [Rhythm design PR](https://github.com/robotsandpaperplanes/krivokoso/pull/20) · [Accounts & Cloud Sync PR](https://github.com/robotsandpaperplanes/krivokoso/pull/21)
+The first integration used local base `3968807`, combining the checked-in design at `2eb5056` and Accounts & Cloud Sync at `c330264`. Both prerequisite PRs subsequently merged. The feature branch merged `main` at `b58780f` in `1747bfb` without conflicts. The merge retains implementation commit `ba64c19` and has the same source tree. [Rhythm design PR](https://github.com/robotsandpaperplanes/krivokoso/pull/20) · [Accounts & Cloud Sync PR](https://github.com/robotsandpaperplanes/krivokoso/pull/21)
 
 ## Automated checks
 
@@ -36,6 +36,15 @@ The guest app, account-enabled fixture and deployment-form Storybook were built 
 
 The automated runs verify scheduled graph times, browser clock correlation and input behavior. The [physical-device test requirements](RHYTHM_DEVICE_TESTING.md) cover listening, real touch, audio-route recovery and calibrated latency measurements.
 
+## Verification on the merged base
+
+- The application rerun passed the static checks, all 170 unit tests, the guest production build, and the complete Chromium suite. This includes all ten Pilot lessons in English desktop and Russian mobile emulation, instrument and audio lifecycle checks, measured Rhythm practice, and responsive axe checks.
+- The protected Storybook deployment build passed locally. The rerun covered all 111 stories, 16 focused browser checks and nine Rhythm checks.
+- The account-enabled build used a disposable loopback gateway with Supabase Auth v2.200.0, PostgREST v16.8 and PostgreSQL 17. Both repository migrations were applied to the fixture. The full Rhythm browser checks also passed in guest mode on this account-enabled build.
+- The complete account suite passed. It covered guest restoration and consent, interrupted import and replay, independent devices, offline attempts, completion, cross-tab account switching, expiry, password changes, database row-level security and RPC privileges. It also checked authenticated Rhythm scheduling, signed timing results, shared instrument navigation and axe at 390 px. The authenticated run preserved the original guest snapshot and both learners’ cloud records exactly.
+
 ## Reproduce the targeted checks
 
 Run `npm run test:browser` against the guest build. The suite includes `scripts/test-rhythm-engine.mjs`. Serve `storybook-static` on port 6006 after building, then run `node scripts/test-rhythm-design.mjs http://127.0.0.1:6006`. Run the catalog checks with `npm run test:storybook -- --all`.
+
+The account integration harness runs authenticated Rhythm in the same suite as account switching, lesson sync, and database access policies. Use a disposable loopback provider, build the account-enabled app against it, then run `node scripts/test-accounts.mjs` with that provider's test environment. Keep the service key in the test process. [Isolated account setup](../ACCOUNT_PERSISTENCE.md#configure-nota-and-vercel)
